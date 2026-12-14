@@ -38,6 +38,7 @@ WindUI = LoadWindUI()
 local Players             = game:GetService("Players")
 local RunService          = game:GetService("RunService")
 local UserInputService    = game:GetService("UserInputService")
+local UIS                 = UserInputService
 local GuiService          = game:GetService("GuiService")
 local TweenService        = game:GetService("TweenService")
 local ReplicatedStorage   = game:GetService("ReplicatedStorage")
@@ -46,6 +47,7 @@ local Workspace           = game:GetService("Workspace")
 local Lighting            = game:GetService("Lighting")
 local CoreGui             = game:GetService("CoreGui")
 local HttpService         = game:GetService("HttpService")
+local CollectionService   = game:GetService("CollectionService")
 
 local Player    = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
@@ -323,7 +325,6 @@ local function GetGuiParents()
 end
 
 local function StyleElement(obj)
-	do return end
 	pcall(function()
 		if not (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) then return end
 
@@ -414,6 +415,12 @@ local function ApplyNexusBackground()
 
 		local function Decorate(gui)
 			if not gui or not gui.Parent then return end
+
+			for _, item in ipairs(gui:GetDescendants()) do
+				if item:IsA("TextLabel") or item:IsA("TextButton") or item:IsA("TextBox") then
+					StyleElement(item)
+				end
+			end
 
 			local vp = Vector2.new(1920, 1080)
 			pcall(function() vp = Workspace.CurrentCamera.ViewportSize end)
@@ -2077,7 +2084,7 @@ local function Start()
 		local nowBC = tickFn()
 		if nowBC - BCLast >= 0.1 then BCLast = nowBC CheckBallControl() end
 
-		if Cfg.ReachActive and not BallControlled then
+		if Cfg.ReachActive and not BallControlled and Root and Root.Parent then
 			local ball = GetBall()
 			if ball then
 				local dist = (ball.Position - Root.Position).Magnitude
@@ -4024,20 +4031,20 @@ local NAI_ALLOWED_INTENTS = {
 
 local function NAI_ClassifyIntent(raw)
 	local text = NAI_Normalize(raw)
-	local best, bestScore, hits = nil, 0, {}
+	local best, bestScore, bestHits = nil, 0, {}
 	for _, rule in ipairs(NAI_INTENT_RULES) do
-		local score = 0
+		local score, currentHits = 0, {}
 		for _, term in ipairs(rule.Terms) do
 			if string.find(text, term, 1, true) then
 				score = score + (string.find(term, " ", 1, true) and 2 or 1)
-				table.insert(hits, term)
+				table.insert(currentHits, term)
 			end
 		end
 		if score > bestScore then
-			best, bestScore = rule.Name, score
+			best, bestScore, bestHits = rule.Name, score, currentHits
 		end
 	end
-	return best, bestScore, hits
+	return best, bestScore, bestHits
 end
 
 local function NAI_Confidence(score, hits)
@@ -4058,6 +4065,12 @@ local function NAI_ExtractRequestedName(raw, intent)
 			local rest = string.sub(text, i + #p)
 			rest = string.gsub(rest, "^%s+", "")
 			rest = string.gsub(rest, "%s+$", "")
+			for _, suffix in ipairs({ " pra mim", " para mim", " por favor", " agora", " please" }) do
+				if #rest > #suffix and rest:sub(-#suffix) == suffix then
+					rest = rest:sub(1, -#suffix - 1)
+				end
+			end
+			rest = string.gsub(rest, "[%.,!%?]+$", "")
 			if #rest > 0 then return rest end
 		end
 	end
@@ -4126,12 +4139,14 @@ local function NAI_AuthorizeIntent(intent, command)
 		local name = NAI_ExtractRequestedName(command, intent)
 		if name then
 			local target = NAI_Normalize(name)
-			for _, container in ipairs({ Player:FindFirstChildOfClass("Backpack"), Character }) do
-				if container then
-					for _, obj in ipairs(container:GetChildren()) do
-						if obj:IsA("Tool") and string.find(NAI_Normalize(obj.Name), target, 1, true) then
-							return true, "equipar local"
-						end
+			local containers = {}
+			local backpack = Player:FindFirstChildOfClass("Backpack")
+			if backpack then table.insert(containers, backpack) end
+			if Character then table.insert(containers, Character) end
+			for _, container in ipairs(containers) do
+				for _, obj in ipairs(container:GetChildren()) do
+					if obj:IsA("Tool") and string.find(NAI_Normalize(obj.Name), target, 1, true) then
+						return true, "equipar local"
 					end
 				end
 			end
@@ -4159,14 +4174,16 @@ local function NAI_TryEquipLocal(name)
 	if not hum then return false, "sem personagem" end
 	local target = NAI_Normalize(name)
 	if target == "" then return false, "nome vazio" end
-	for _, container in ipairs({ Player:FindFirstChildOfClass("Backpack"), Character }) do
-		if container then
-			for _, obj in ipairs(container:GetChildren()) do
-				if obj:IsA("Tool") and string.find(NAI_Normalize(obj.Name), target, 1, true) then
-					local ok = pcall(function() hum:EquipTool(obj) end)
-					if ok then return true, obj.Name end
-					return false, "falha ao equipar"
-				end
+	local containers = {}
+	local backpack = Player:FindFirstChildOfClass("Backpack")
+	if backpack then table.insert(containers, backpack) end
+	if Character then table.insert(containers, Character) end
+	for _, container in ipairs(containers) do
+		for _, obj in ipairs(container:GetChildren()) do
+			if obj:IsA("Tool") and string.find(NAI_Normalize(obj.Name), target, 1, true) then
+				local ok = pcall(function() hum:EquipTool(obj) end)
+				if ok then return true, obj.Name end
+				return false, "falha ao equipar"
 			end
 		end
 	end
@@ -4175,11 +4192,13 @@ end
 
 local function NAI_GetGearList()
 	local out = {}
-	for _, container in ipairs({ Player:FindFirstChildOfClass("Backpack"), Character }) do
-		if container then
-			for _, obj in ipairs(container:GetChildren()) do
-				if obj:IsA("Tool") then table.insert(out, obj.Name) end
-			end
+	local containers = {}
+	local backpack = Player:FindFirstChildOfClass("Backpack")
+	if backpack then table.insert(containers, backpack) end
+	if Character then table.insert(containers, Character) end
+	for _, container in ipairs(containers) do
+		for _, obj in ipairs(container:GetChildren()) do
+			if obj:IsA("Tool") then table.insert(out, obj.Name) end
 		end
 	end
 	return out
@@ -4373,38 +4392,41 @@ local function NAI_ProcessCommand(raw)
 	if NAI_Normalize(text) == "" then return end
 	NexusAI.Busy = true
 
-	local intent, score, hits = NAI_ClassifyIntent(text)
-	local conf = NAI_Confidence(score, hits)
+	local ok, err = pcall(function()
+		local intent, score, hits = NAI_ClassifyIntent(text)
+		local conf = NAI_Confidence(score, hits)
 
-	if not intent then
-		NAI_Show("Nao entendi", "Sem funcao correspondente. Use 'ajuda'.", "Encaixe: nenhum | 0%")
-		NexusAI.Busy = false
-		return
-	end
+		if not intent then
+			NAI_Show("Nao entendi", "Sem funcao correspondente. Use 'ajuda'.", "Correspondencia: nenhuma")
+			return
+		end
 
-	local auth, reason = NAI_AuthorizeIntent(intent, text)
-	if not auth then
-		NAI_Show("Bloqueado", "Intencao reconhecida mas sem permissao.\nMotivo: " .. tostring(reason),
-			"Encaixe: " .. intent .. " | " .. conf .. "%")
-		NexusAI.Busy = false
-		return
-	end
+		local auth, reason = NAI_AuthorizeIntent(intent, text)
+		if not auth then
+			NAI_Show("Bloqueado", "Intencao reconhecida mas sem permissao.\nMotivo: " .. tostring(reason),
+				"Intencao: " .. intent .. " | pontuacao: " .. conf)
+			return
+		end
 
-	local evidence = NAI_GatherEvidence(intent, text)
-	local ok, title, body = pcall(NAI_ExecuteIntent, intent, text)
-	if not ok then
-		title, body = "Erro na execucao", tostring(title)
-	end
+		local evidence = NAI_GatherEvidence(intent, text)
+		local execOk, title, body = pcall(NAI_ExecuteIntent, intent, text)
+		if not execOk then
+			title, body = "Erro na execucao", tostring(title)
+		end
 
-	local meta = "Encaixe: " .. tostring(intent) .. " | " .. conf .. "% | termos: " .. table.concat(hits, ", ") ..
-		"\nVerificacao: " .. tostring(reason) .. "\nEvidencia: " .. tostring(#evidence) .. " linhas"
+		local meta = "Intencao: " .. tostring(intent) .. " | pontuacao: " .. conf .. " (nao e probabilidade)" ..
+			"\nVerificacao: " .. tostring(reason) .. "\nEvidencia coletada: " .. tostring(#evidence) .. " linhas"
 
-	table.insert(AIHistory, { Command = text, Intent = intent, Confidence = conf })
-	while #AIHistory > 30 do table.remove(AIHistory, 1) end
-	NAI_RecordEvent(intent, text)
+		table.insert(AIHistory, { Command = text, Intent = intent, Confidence = conf })
+		while #AIHistory > 30 do table.remove(AIHistory, 1) end
+		NAI_RecordEvent(intent, text)
+		NAI_Show(tostring(title), tostring(body), meta)
+	end)
 
-	NAI_Show(tostring(title), tostring(body), meta)
 	NexusAI.Busy = false
+	if not ok then
+		NAI_Show("Falha interna", "O comando foi interrompido com erro: " .. tostring(err))
+	end
 end
 
 -- ===== RADAR LIVE =====
@@ -4611,7 +4633,9 @@ local GEO_ID = "geo" .. tostring(tickFn()) .. tostring(math.random(1000, 9999))
 local function GeoAlive() return _G.NexusGeoRunId == GEO_ID end
 _G.NexusGeoRunId = GEO_ID
 
-local GeoUI = loadstring(httpGet(WINDUI_URL))()
+local GeoLoader = loadstringFn
+if type(GeoLoader) ~= "function" then error("Executor sem loadstring/load para carregar WindUI GEO") end
+local GeoUI = GeoLoader(httpGet(WINDUI_URL))()
 
 local function GeoTheme(lib)
 	lib:AddTheme({
@@ -4661,6 +4685,7 @@ local GEO = {
 	Gui = nil,
 	Busy = false,
 	Out = nil,
+	TextSignals = {},
 }
 
 local GEO_CACHE = 1.2
@@ -4779,44 +4804,173 @@ local function GeoClear()
 	table.clear(GEO.Parts)
 end
 
-local function GeoCollect(force)
-	local now = os.clock()
-	if GEO.Cache and not force and now - GEO.CacheAt < GEO_CACHE then return GEO.Cache end
-	local root = GeoRoot()
-	if not root then return {} end
-	local origin = root.Position
-	local list, seen = {}, {}
-	local ok, desc = pcall(function() return Workspace:GetDescendants() end)
-	if not ok or not desc then return {} end
+local function GeoReadEvidence(instance)
+	local bestCat, confidence, source = nil, 0, nil
+	local function test(value, weight, kind)
+		if value == nil then return end
+		local cat = GeoProfile(tostring(value))
+		if cat and weight > confidence then
+			bestCat, confidence, source = cat, weight, kind
+		end
+	end
+
+	-- Nome proprio e ValueBase: evidencias fracas/medias, dependendo do estado replicado.
+	test(instance.Name, 0.35, "nome")
+	if instance:IsA("ValueBase") then
+		test(instance.Value, 0.72, "valor-replicado")
+	end
+
+	-- Tags e atributos costumam representar o estado real melhor que nomes.
+	local okTags, tags = pcall(function() return CollectionService:GetTags(instance) end)
+	if okTags then
+		for _, tag in ipairs(tags) do test(tag, 0.92, "tag") end
+	end
+	local okAttrs, attrs = pcall(function() return instance:GetAttributes() end)
+	if okAttrs then
+		for key, value in pairs(attrs) do
+			local k = NAI_Normalize(key)
+			if k == "disaster" or k == "hazard" or k == "event" or k == "hazardtype" or k == "disastertype" or k == "eventtype" or k == "type" then
+				test(value, 0.98, "atributo:" .. key)
+			elseif k == "name" or k == "displayname" then
+				test(value, 0.78, "atributo:" .. key)
+			end
+		end
+	end
+
+	-- Alguns jogos guardam o nome do evento no Model/Folder pai.
+	local ancestor = instance.Parent
+	for depth = 1, 3 do
+		if not ancestor or ancestor == Workspace then break end
+		test(ancestor.Name, 0.52 - (depth * 0.06), "ancestral")
+		local ok, parentAttrs = pcall(function() return ancestor:GetAttributes() end)
+		if ok then
+			for key, value in pairs(parentAttrs) do
+				local k = NAI_Normalize(key)
+				if k == "disaster" or k == "hazard" or k == "event" or k == "hazardtype" or k == "disastertype" or k == "eventtype" then
+					test(value, 0.94, "atributo-pai:" .. key)
+				end
+			end
+		end
+		ancestor = ancestor.Parent
+	end
+
+	-- Um estado explicitamente desligado invalida a evidência do objeto.
+	local function disabledFlag(obj)
+		local ok, a = pcall(function() return obj:GetAttributes() end)
+		if not ok then return false end
+		for key, value in pairs(a) do
+			local k = NAI_Normalize(key)
+			if (k == "active" or k == "isactive" or k == "enabled" or k == "running" or k == "started") and (value == false or value == 0 or NAI_Normalize(value) == "false") then
+				return true
+			end
+		end
+		return false
+	end
+	if disabledFlag(instance) then return nil, 0, "desativado" end
+	return bestCat, confidence, source
+end
+
+local function GeoObjectPosition(obj)
+	if obj:IsA("BasePart") then return obj.Position end
+	if obj:IsA("Model") then
+		local ok, pivot = pcall(function() return obj:GetPivot() end)
+		if ok and pivot then return pivot.Position end
+		local part = obj:FindFirstChildWhichIsA("BasePart", true)
+		return part and part.Position or nil
+	end
+	local parent = obj.Parent
+	for _ = 1, 4 do
+		if not parent then break end
+		if parent:IsA("BasePart") then return parent.Position end
+		if parent:IsA("Model") then
+			local ok, pivot = pcall(function() return parent:GetPivot() end)
+			if ok and pivot then return pivot.Position end
+		end
+		parent = parent.Parent
+	end
+	return nil
+end
+
+local function GeoCollectTextSignals()
+	local signals, seen = {}, {}
+	local roots = { PlayerGui, Workspace, Lighting }
 	local scanned = 0
-	for _, obj in ipairs(desc) do
-		if obj:IsA("BasePart") then
-			scanned += 1
-			if scanned > 4000 then break end
-			local cat = GeoProfile(obj.Name)
-			if cat then
-				local pos = obj.Position
-				local dist = (pos - origin).Magnitude
-				if dist <= GEO_RADIUS then
-					local key = cat .. math.floor(pos.X / 8) .. "_" .. math.floor(pos.Z / 8)
-					if not seen[key] then
-						seen[key] = true
-						local vel = obj.AssemblyLinearVelocity
-						local closing = dist > 0.5 and vel:Dot((origin - pos).Unit) or 0
-						local eta = closing > 1 and dist / closing or nil
-						local prox = math.clamp(1 - dist / GEO_RADIUS, 0, 1)
-						local appr = closing > 0 and math.clamp(closing / 60, 0, 1) or 0
-						local risk = (prox * 0.6 + appr * 0.4) * (GEO_WEIGHT[cat] or 0.6)
-						if eta then risk += math.clamp((1.2 - math.min(eta, 1.2)) * 0.35, 0, 0.35) end
-						table.insert(list, {
-							Category = cat, Name = obj.Name, Position = pos,
-							Distance = dist, Eta = eta, Risk = math.clamp(risk, 0, 1.6),
-						})
+	for _, root in ipairs(roots) do
+		local ok, descendants = pcall(function() return root:GetDescendants() end)
+		if ok and descendants then
+			for _, obj in ipairs(descendants) do
+				scanned += 1
+				if scanned > 5000 then break end
+				if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+					local visible = true
+					pcall(function() visible = obj.Visible end)
+					local content = tostring(obj.Text or "")
+					local cat = visible and NAI_ClassifyLiveText(content) or nil
+					if cat and cat ~= "GENERAL_WARNING" then
+						local normalized = NAI_Normalize(content)
+						if #normalized > 2 and not seen[cat .. normalized] then
+							seen[cat .. normalized] = true
+						table.insert(signals, { Category = cat, Text = string.sub(content, 1, 90), Source = obj:GetFullName() })
+						end
 					end
 				end
 			end
 		end
 	end
+	while #signals > 12 do table.remove(signals) end
+	GEO.TextSignals = signals
+	return signals
+end
+
+local function GeoCollect(force)
+	local now = os.clock()
+	if GEO.Cache and not force and now - GEO.CacheAt < GEO_CACHE then return GEO.Cache end
+	local root = GeoRoot()
+	if not root then GEO.TextSignals = {} return {} end
+	local origin = root.Position
+	local list, seen = {}, {}
+	local ok, desc = pcall(function() return Workspace:GetDescendants() end)
+	if ok and desc then
+		local scanned = 0
+		for _, obj in ipairs(desc) do
+			if obj:IsA("BasePart") or obj:IsA("Model") or obj:IsA("ValueBase") then
+				scanned += 1
+				if scanned > 6500 then break end
+				local cat, confidence, evidence = GeoReadEvidence(obj)
+				if cat and confidence >= 0.30 then
+					local pos = GeoObjectPosition(obj)
+					if pos then
+						local dist = (pos - origin).Magnitude
+						if dist <= GEO_RADIUS then
+							local key = cat .. ":" .. math.floor(pos.X / 10) .. ":" .. math.floor(pos.Y / 10) .. ":" .. math.floor(pos.Z / 10)
+							local prior = seen[key]
+							if not prior or confidence > prior.Confidence then
+								local movingPart = obj:IsA("BasePart") and obj or (obj.Parent and obj.Parent:IsA("BasePart") and obj.Parent or nil)
+								local vel = movingPart and movingPart.AssemblyLinearVelocity or Vector3.zero
+								local closing = dist > 0.5 and vel:Dot((origin - pos).Unit) or 0
+								local eta = closing > 1 and dist / closing or nil
+								local prox = math.clamp(1 - dist / GEO_RADIUS, 0, 1)
+								local appr = closing > 0 and math.clamp(closing / 60, 0, 1) or 0
+								local rawRisk = (prox * 0.6 + appr * 0.4) * (GEO_WEIGHT[cat] or 0.6)
+								if eta then rawRisk += math.clamp((1.2 - math.min(eta, 1.2)) * 0.35, 0, 0.35) end
+								local entry = {
+									Category = cat, Name = obj.Name, Position = pos,
+									Distance = dist, Eta = eta,
+									Confidence = confidence, Evidence = evidence,
+									Risk = math.clamp(rawRisk * confidence, 0, 1.6),
+								}
+								if prior then
+									for i, item in ipairs(list) do if item == prior then list[i] = entry break end end
+								else table.insert(list, entry) end
+								seen[key] = entry
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	GeoCollectTextSignals()
 	table.sort(list, function(a, b) return a.Risk > b.Risk end)
 	while #list > 40 do table.remove(list) end
 	GEO.Cache, GEO.CacheAt = list, now
@@ -5024,9 +5178,9 @@ local GEO_RULES = {
 
 local function GeoClassify(raw)
 	local text = GeoAlias(NAI_Normalize(raw))
-	local best, bestScore, hits = nil, 0, {}
+	local best, bestScore, bestHits = nil, 0, {}
 	for _, rule in ipairs(GEO_RULES) do
-		local score = 0
+		local score, currentHits = 0, {}
 		for _, term in ipairs(rule.Terms) do
 			local factor = 0
 			if string.find(text, term, 1, true) then
@@ -5038,12 +5192,12 @@ local function GeoClassify(raw)
 			end
 			if factor > 0 then
 				score += (string.find(term, " ", 1, true) and 2 or 1) * factor
-				table.insert(hits, term)
+				table.insert(currentHits, term)
 			end
 		end
-		if score > bestScore then best, bestScore, hits = rule.Name, score, hits end
+		if score > bestScore then best, bestScore, bestHits = rule.Name, score, currentHits end
 	end
-	return best, bestScore, hits
+	return best, bestScore, bestHits
 end
 
 local function GeoRouteRun()
@@ -5057,8 +5211,8 @@ local function GeoRouteRun()
 	GeoDraw(points)
 	local risk = GeoRiskAt(root.Position, hazards)
 	local dom = hazards[1]
-	return "Rota tracada",
-		"Direcao escolhida por menor densidade de perigo e maior elevacao.\n\nRisco atual: " .. GeoRiskLabel(risk) ..
+	return "Rota estimada",
+		"Estimativa local baseada em objetos, atributos/tags replicados quando disponiveis, terreno amostrado e elevacao; nao valida todo o percurso.\n\nRisco estimado atual: " .. GeoRiskLabel(risk) ..
 		" (" .. string.format("%.2f", risk) .. ")\n" ..
 		(dom and ("Ameaca dominante: " .. dom.Category .. " - " .. (GEO_ADVICE[dom.Category] or "manter distancia") .. "\n") or "") ..
 		"\nPontos no mundo: " .. #points .. ". Marcadores sao visuais e nao movem voce."
@@ -5067,17 +5221,31 @@ end
 local function GeoHazardRun()
 	local hazards = GeoCollect(true)
 	if #hazards == 0 then
-		return "Perigos proximos", "Nenhum objeto com nome de perigo em ate " .. GEO_RADIUS .. " studs."
+		local signals = GEO.TextSignals or {}
+		local signalLines = {}
+		for i = 1, math.min(#signals, 6) do
+			local sig = signals[i]
+			signalLines[#signalLines + 1] = sig.Category .. " | texto: " .. sig.Text
+		end
+		return "Perigos proximos", "Nenhum objeto espacial classificado em ate " .. GEO_RADIUS .. " studs. Isso nao prova ausencia de perigo." ..
+			(#signalLines > 0 and ("\n\nSinais em textos da interface (sem posicao):\n" .. table.concat(signalLines, "\n")) or "\n\nNenhum texto visivel de evento foi reconhecido.")
 	end
 	local lines = {}
 	for i = 1, math.min(#hazards, 12) do
 		local h = hazards[i]
 		lines[#lines + 1] = h.Category .. " - " .. math.floor(h.Distance) .. " studs | " .. GeoRiskLabel(h.Risk) ..
-			(h.Eta and (" | ETA " .. string.format("%.1fs", h.Eta)) or "") .. " | " .. h.Name
+			(h.Eta and (" | ETA " .. string.format("%.1fs", h.Eta)) or "") .. " | evidencia: " .. tostring(h.Evidence) ..
+			" (" .. math.floor((h.Confidence or 0) * 100) .. "%) | " .. h.Name
+	end
+	local signals = GEO.TextSignals or {}
+	for i = 1, math.min(#signals, 5) do
+		local sig = signals[i]
+		lines[#lines + 1] = "SINAL UI: " .. sig.Category .. " | " .. sig.Text
 	end
 	local root = GeoRoot()
-	return "Perigos proximos (" .. #hazards .. ")",
-		table.concat(lines, "\n") .. "\n\nRisco total: " .. GeoRiskLabel(root and GeoRiskAt(root.Position, hazards) or 0)
+	return "Leitura multimodal local (" .. #hazards .. " objetos / " .. #signals .. " textos)",
+		table.concat(lines, "\n") .. "\n\nRisco total estimado: " .. GeoRiskLabel(root and GeoRiskAt(root.Position, hazards) or 0) ..
+		"\nEvidencias mais fortes: atributos/tags/valores replicados; evidencias fracas: nomes. Texto de UI indica evento, mas nao localiza o perigo."
 end
 
 local function GeoAnalyzeRun(disaster)
@@ -5104,7 +5272,7 @@ local function GeoShelterRun()
 	for _, s in ipairs(list) do
 		lines[#lines + 1] = s.Name .. " - " .. math.floor(s.Distance) .. " studs | desnivel " .. string.format("%.1f", s.Height)
 	end
-	return "Abrigos proximos", table.concat(lines, "\n") .. "\n\nPriorize elevacao e estrutura fechada."
+	return "Estruturas candidatas", table.concat(lines, "\n") .. "\n\nNomes e dimensoes sao apenas pistas; confirme cobertura e acessibilidade no mapa."
 end
 
 local function GeoRiskRun()
@@ -5145,40 +5313,50 @@ local function GeoRun(raw)
 	local text = tostring(raw or "")
 	if NAI_Normalize(text) == "" or GEO.Busy then return end
 	GEO.Busy = true
-	local intent, score, hits = GeoClassify(text)
-	local title, body
 
-	if not intent then
-		title, body = "Nao entendi", "Sem funcao GEO correspondente. Use 'ajuda geo'."
-	elseif intent == "ROUTE" then
-		title, body = GeoRouteRun()
-	elseif intent == "HAZARD_NEAR" then
-		title, body = GeoHazardRun()
-	elseif intent == "ANALYZE" then
-		title, body = GeoAnalyzeRun(NAI_ExtractDisaster(text))
-	elseif intent == "SHELTER" then
-		title, body = GeoShelterRun()
-	elseif intent == "RISK" then
-		title, body = GeoRiskRun()
-	elseif intent == "HARM" then
-		title, body = GeoHarmRun()
-	elseif intent == "STATUS" then
-		local root = GeoRoot()
-		title = "Status GEO"
-		body = "Risco: " .. GeoRiskLabel(root and GeoRiskAt(root.Position, GeoCollect()) or 0) ..
-			"\nAbrigos: " .. #GeoShelters(20) ..
-			"\nRota desenhada: " .. (#GEO.Parts > 0 and "sim" or "nao") ..
-			"\nEvasao: " .. (GEO.EvadeConn and "ligada" or "desligada") ..
-			"\nFerramentas: " .. #NAI_GetGearList()
-	elseif intent == "HELP" then
-		title = "Comandos GEO"
-		body = "Detecta os perigos proximos\nAnalisa o tsunami\nQual e a rota mais segura\nOnde me esconder\nNivel de risco\nAniquila todos\nStatus geo"
-	end
+	local ok, err = pcall(function()
+		local intent, score, hits = GeoClassify(text)
+		local title, body
 
-	if not title then title, body = "Sem resposta", "Tente novamente." end
-	GeoSet(title, body .. "\n\nEncaixe: " .. tostring(intent) .. " | " .. math.min(94, 50 + score * 8) .. "% | termos: " .. table.concat(hits, ", "))
-	Notify({ Title = title, Content = string.sub(body, 1, 90), Duration = 3 })
+		if not intent then
+			title, body = "Nao entendi", "Sem funcao GEO correspondente. Use 'ajuda geo'."
+		elseif intent == "ROUTE" then
+			title, body = GeoRouteRun()
+		elseif intent == "HAZARD_NEAR" then
+			title, body = GeoHazardRun()
+		elseif intent == "ANALYZE" then
+			title, body = GeoAnalyzeRun(NAI_ExtractDisaster(text))
+		elseif intent == "SHELTER" then
+			title, body = GeoShelterRun()
+		elseif intent == "RISK" then
+			title, body = GeoRiskRun()
+		elseif intent == "HARM" then
+			title, body = GeoHarmRun()
+		elseif intent == "STATUS" then
+			local root = GeoRoot()
+			title = "Status GEO"
+			body = "Risco: " .. GeoRiskLabel(root and GeoRiskAt(root.Position, GeoCollect()) or 0) ..
+				"\nAbrigos candidatos: " .. #GeoShelters(20) ..
+				"\nRota desenhada: " .. (#GEO.Parts > 0 and "sim" or "nao") ..
+				"\nEvasao: " .. (GEO.EvadeConn and "ligada" or "desligada") ..
+				"\nFerramentas locais: " .. #NAI_GetGearList()
+		elseif intent == "HELP" then
+			title = "Comandos GEO"
+			body = "Detecta os perigos proximos\nAnalisa o tsunami\nQual e a rota mais segura\nOnde me esconder\nNivel de risco\nAniquila todos (simulacao)\nStatus geo"
+		end
+
+		if not title then title, body = "Sem resposta", "Tente novamente." end
+		local meta = "Intencao: " .. tostring(intent) .. " | pontuacao: " .. math.min(100, score * 20) ..
+			" (nao e probabilidade) | termos: " .. table.concat(hits, ", ")
+		GeoSet(title, tostring(body) .. "\n\n" .. meta)
+		Notify({ Title = title, Content = string.sub(tostring(body), 1, 90), Duration = 3 })
+	end)
+
 	GEO.Busy = false
+	if not ok then
+		GeoSet("Falha interna", "A leitura foi interrompida: " .. tostring(err))
+		Notify({ Title = "NEXUS GEO", Content = "Falha ao processar o comando.", Duration = 3 })
+	end
 end
 
 _G.NexusGEO = {
@@ -5195,6 +5373,15 @@ _G.NexusGEO = {
 local function GeoBuild()
 	if GEO.Window then pcall(function() GEO.Window:Destroy() end) GEO.Window = nil end
 
+	local existingGuis = {}
+	for _, parent in ipairs(GetGuiParents()) do
+		pcall(function()
+			for _, gui in ipairs(parent:GetChildren()) do
+				if IsWindUiGui(gui) then existingGuis[gui] = true end
+			end
+		end)
+	end
+
 	GEO.Window = GeoUI:CreateWindow({
 		Title = "NEXUS GEO",
 		Author = "Angel e PH | addon",
@@ -5204,13 +5391,16 @@ local function GeoBuild()
 		HasOutline = false,
 	})
 
-	pcall(function()
-		for _, parent in ipairs({ CoreGui, PlayerGui }) do
+	GEO.Gui = nil
+	for _, parent in ipairs({ CoreGui, PlayerGui }) do
+		pcall(function()
 			for _, gui in ipairs(parent:GetChildren()) do
-				if gui.Name:find("WindUI") then GEO.Gui = gui end
+				if IsWindUiGui(gui) and not existingGuis[gui] then
+					GEO.Gui = gui
+				end
 			end
-		end
-	end)
+		end)
+	end
 
 	local main = AddTab(GEO.Window, { Title = "Perigos", Border = true })
 	local route = AddTab(GEO.Window, { Title = "Rota", Border = true })
@@ -5226,7 +5416,7 @@ local function GeoBuild()
 	AddSection(route, { Title = "Deslocamento" })
 	AddButton(route, { Title = "Tracar rota mais segura", Desc = "Marca pontos sem mover voce.", Callback = function() GeoSet(GeoRouteRun()) end })
 	AddButton(route, { Title = "Procurar abrigo", Callback = function() GeoSet(GeoShelterRun()) end })
-	AddToggle(route, { Title = "Evasao automatica", Desc = "Move so acima do limite de risco.", Value = false, Callback = function(v)
+	AddToggle(route, { Title = "Evasao automatica", Desc = "Move o personagem com Humanoid:Move quando o risco estimado supera o limite. Pode interferir no controle manual.", Value = false, Callback = function(v)
 		if v then GeoEvadeOn() else GeoEvadeOff() end
 	end })
 	AddButton(route, { Title = "Limpar marcadores", Callback = function()
@@ -5263,10 +5453,8 @@ local geoKeyConn = UIS.InputBegan:Connect(function(input, gp)
 	if input.KeyCode == Enum.KeyCode.G then
 		geoOpen = not geoOpen
 		pcall(function()
-			for _, parent in ipairs({ CoreGui, PlayerGui }) do
-				for _, gui in ipairs(parent:GetChildren()) do
-					if gui.Name:find("WindUI") then gui.Enabled = geoOpen end
-				end
+			if GEO.Gui and GEO.Gui.Parent then
+				GEO.Gui.Enabled = geoOpen
 			end
 		end)
 	end
