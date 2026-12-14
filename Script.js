@@ -2,8 +2,9 @@
 -- JOVIZEIRA AI | Natural Disaster Survival
 -- Base estrutural reutilizada de NEXUS HUB
 -- Creditos da base original: Angel e PH
--- Adaptacao NDS: JOVIZEIRA AI
--- v5.0 | Fundo original + anti-fling + assistencia para veiculos e tools
+-- Adaptacao NDS + OVERPOWERED: JOVIZEIRA AI
+-- v6.0 | Fundo corrigido + GodMode + Fly + Fling + Pull Tools/Vehicles
+--       + tentativa de ativacao de desastres via remotes + nilinstances
 --=====================================================================
 
 -- NOTA SOBRE A KEY:
@@ -55,6 +56,7 @@ local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
 local CoreGui = game:GetService("CoreGui")
+local Stats = game:GetService("Stats")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
@@ -88,6 +90,7 @@ local function AddSection(t, d) return CallFirst(t, {"Section", "AddSection", "C
 local function AddParagraph(t, d) return CallFirst(t, {"Paragraph", "AddParagraph", "CreateParagraph"}, d) end
 local function AddButton(t, d) return CallFirst(t, {"Button", "AddButton", "CreateButton"}, d) end
 local function AddInput(t, d) return CallFirst(t, {"Input", "AddInput", "CreateInput", "TextBox"}, d) end
+local function AddToggle(t, d) return CallFirst(t, {"Toggle", "AddToggle", "CreateToggle"}, d) end
 
 local function SetParagraph(p, title, desc)
     if not p or p == true then return end
@@ -236,8 +239,7 @@ local function RemoveKeyBlur()
     end)
 end
 
--- [4] Fundo visual original da NEXUS HUB
--- Asset preservado da Source enviada pelo usuario.
+-- [4] Fundo visual ORIGINAL - CORRIGIDO (bug de AbsoluteSize/timing/ZIndex)
 local Log
 local NEXUS_IMG = "rbxassetid://6031091004"
 local NexusBgThread = nil
@@ -249,6 +251,11 @@ end
 
 local function ApplyJovizeiraBackground()
     if NexusBgThread then pcall(task.cancel, NexusBgThread) end
+    for _, h in ipairs(NexusBgs) do
+        pcall(function() if h and h.Parent then h:Destroy() end end)
+    end
+    table.clear(NexusBgs)
+
     NexusBgThread = task.spawn(function()
         local function parents()
             local out = {}
@@ -257,36 +264,51 @@ local function ApplyJovizeiraBackground()
             pcall(function() if gethui then local h = gethui(); if h then table.insert(out, h) end end end)
             return out
         end
+
         local function decorate(gui)
             if not gui or not gui.Parent then return end
             local vp = Vector2.new(1920, 1080)
             pcall(function() vp = Workspace.CurrentCamera.ViewportSize end)
+
+            -- Espera frames com tamanho real (corrige bug de AbsoluteSize == 0)
             local root, areaMax = nil, 0
-            for _, obj in ipairs(gui:GetDescendants()) do
-                if (obj:IsA("Frame") or obj:IsA("CanvasGroup")) and obj.Visible then
-                    local a = obj.AbsoluteSize
-                    local pos = obj.AbsolutePosition
-                    if a.X >= 300 and a.Y >= 250 and a.X <= vp.X * 0.95 and a.Y <= vp.Y * 0.95 and pos.X >= 0 and pos.Y >= 0 then
-                        local area = a.X * a.Y
-                        if area > areaMax then root, areaMax = obj, area end
+            for _ = 1, 8 do
+                root, areaMax = nil, 0
+                for _, obj in ipairs(gui:GetDescendants()) do
+                    if (obj:IsA("Frame") or obj:IsA("CanvasGroup")) and obj.Visible then
+                        local a = obj.AbsoluteSize
+                        local pos = obj.AbsolutePosition
+                        if a.X >= 280 and a.Y >= 200 and a.X <= vp.X * 0.98 and a.Y <= vp.Y * 0.98 then
+                            local area = a.X * a.Y
+                            if area > areaMax then
+                                root, areaMax = obj, area
+                            end
+                        end
                     end
                 end
+                if root and areaMax > 50000 then break end
+                task.wait(0.12)
             end
             if not root then return end
+
             local rootPos = root.AbsolutePosition
             local panel, panelArea = nil, 0
             for _, obj in ipairs(root:GetDescendants()) do
                 if (obj:IsA("Frame") or obj:IsA("CanvasGroup") or obj:IsA("ScrollingFrame")) and obj.Visible then
                     local pos, a = obj.AbsolutePosition, obj.AbsoluteSize
-                    if pos.X >= rootPos.X + 90 and a.X >= 180 and a.Y >= 140 and a.X <= vp.X * 0.95 and a.Y <= vp.Y * 0.95 then
+                    if pos.X >= rootPos.X + 60 and a.X >= 160 and a.Y >= 120 and a.X <= vp.X * 0.98 and a.Y <= vp.Y * 0.98 then
                         local area = a.X * a.Y
-                        if area > panelArea then panel, panelArea = obj, area end
+                        if area > panelArea then
+                            panel, panelArea = obj, area
+                        end
                     end
                 end
             end
             local container = panel or root
             if container:FindFirstChild("JovizeiraOriginalBackground") then return end
+
             pcall(function() container.ClipsDescendants = true end)
+
             local holder = Instance.new("Frame")
             holder.Name = "JovizeiraOriginalBackground"
             holder.BackgroundTransparency = 1
@@ -297,47 +319,88 @@ local function ApplyJovizeiraBackground()
             holder.Selectable = false
             holder.ClipsDescendants = true
             holder.Parent = container
+
             local corner = Instance.new("UICorner")
             corner.CornerRadius = UDim.new(0, 8)
             corner.Parent = holder
+
             local img = Instance.new("ImageLabel")
             img.Name = "JovizeiraOriginalImage"
             img.Image = NEXUS_IMG
-            img.ImageTransparency = 0.55
+            img.ImageTransparency = 0.42
             img.ImageColor3 = Color3.fromRGB(255, 255, 255)
             img.BackgroundTransparency = 1
             img.Size = UDim2.fromScale(1, 1)
             img.Position = UDim2.fromScale(0, 0)
             img.ZIndex = 0
-            img.ScaleType = Enum.ScaleType.Fit
+            img.ScaleType = Enum.ScaleType.Crop
             img.Active = false
             img.Parent = holder
+
             local grad = Instance.new("UIGradient")
             grad.Transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 0.05),
-                NumberSequenceKeypoint.new(0.5, 0.35),
-                NumberSequenceKeypoint.new(1, 0.65),
+                NumberSequenceKeypoint.new(0, 0.08),
+                NumberSequenceKeypoint.new(0.45, 0.28),
+                NumberSequenceKeypoint.new(1, 0.55),
             })
             grad.Rotation = 90
             grad.Parent = img
+
             table.insert(NexusBgs, holder)
         end
+
+        -- Varias passadas para garantir que a janela ja renderizou
+        for pass = 1, 12 do
+            if not Alive() then return end
+            for _, parent in ipairs(parents()) do
+                pcall(function()
+                    for _, gui in ipairs(parent:GetChildren()) do
+                        if IsWindUiGui(gui) then
+                            decorate(gui)
+                        end
+                    end
+                end)
+            end
+            task.wait(0.35)
+        end
+
+        -- Loop leve de manutencao (reaplica se a GUI for recriada)
         while Alive() do
             for _, parent in ipairs(parents()) do
                 pcall(function()
                     for _, gui in ipairs(parent:GetChildren()) do
-                        if IsWindUiGui(gui) then decorate(gui) end
+                        if IsWindUiGui(gui) then
+                            local has = false
+                            for _, d in ipairs(gui:GetDescendants()) do
+                                if d.Name == "JovizeiraOriginalBackground" then
+                                    has = true
+                                    break
+                                end
+                            end
+                            if not has then decorate(gui) end
+                        end
                     end
                 end)
             end
-            task.wait(0.8)
+            task.wait(1.4)
         end
     end)
 end
 
--- [5] Anti-fling defensivo: limita apenas a velocidade extrema do proprio personagem.
+-- [5] Anti-fling defensivo + estado OP
 local AntiFlingEnabled = false
 local AntiFlingConnection = nil
+local GodModeEnabled = false
+local GodModeConnection = nil
+local FlyEnabled = false
+local FlyConnection = nil
+local FlyBV, FlyBG = nil, nil
+local NoclipEnabled = false
+local NoclipConnection = nil
+local AutoCollectTools = false
+local AutoCollectConnection = nil
+local FlingPower = 180
+
 local function SetAntiFling(enabled)
     AntiFlingEnabled = enabled and true or false
     if AntiFlingConnection then
@@ -365,15 +428,158 @@ local function SetAntiFling(enabled)
     Notify({Title = "Anti-fling", Content = AntiFlingEnabled and "Protecao local ativada." or "Protecao desativada.", Duration = 3})
 end
 
--- [4] Scanner NDS: leitura de objetos replicados, sem alterar o jogo
+-- GodMode OVERPOWERED: trava Health + bloqueia estado de morte + regenera
+local function SetGodMode(enabled)
+    GodModeEnabled = enabled and true or false
+    if GodModeConnection then
+        pcall(function() GodModeConnection:Disconnect() end)
+        GodModeConnection = nil
+    end
+    if GodModeEnabled then
+        GodModeConnection = RunService.Heartbeat:Connect(function()
+            if not Alive() then return end
+            local char = Player.Character
+            if not char then return end
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            if not hum then return end
+            pcall(function()
+                if hum.Health < hum.MaxHealth then
+                    hum.Health = hum.MaxHealth
+                end
+                hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+                hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+                hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+                if hum.Health <= 0 then
+                    hum.Health = hum.MaxHealth
+                end
+            end)
+        end)
+        Log("GodMode OVERPOWERED ativado")
+        Notify({Title = "GodMode", Content = "Modo deus OVERPOWERED ativo (cliente).", Duration = 3})
+    else
+        Log("GodMode desativado")
+        Notify({Title = "GodMode", Content = "Desativado.", Duration = 2})
+    end
+end
+
+-- Fly OVERPOWERED
+local function CleanupFly()
+    if FlyBV then pcall(function() FlyBV:Destroy() end) FlyBV = nil end
+    if FlyBG then pcall(function() FlyBG:Destroy() end) FlyBG = nil end
+    if FlyConnection then pcall(function() FlyConnection:Disconnect() end) FlyConnection = nil end
+    local char = Player.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if hum then
+        pcall(function() hum.PlatformStand = false end)
+    end
+end
+
+local function SetFly(enabled)
+    FlyEnabled = enabled and true or false
+    CleanupFly()
+    if not FlyEnabled then
+        Log("Fly desativado")
+        Notify({Title = "Fly", Content = "Desativado.", Duration = 2})
+        return
+    end
+
+    local char = Player.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if not hrp or not hum then
+        Log("Fly falhou: personagem indisponivel")
+        FlyEnabled = false
+        return
+    end
+
+    pcall(function()
+        hum.PlatformStand = true
+        FlyBV = Instance.new("BodyVelocity")
+        FlyBV.Name = "JovizeiraFlyBV"
+        FlyBV.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        FlyBV.Velocity = Vector3.zero
+        FlyBV.P = 1250
+        FlyBV.Parent = hrp
+
+        FlyBG = Instance.new("BodyGyro")
+        FlyBG.Name = "JovizeiraFlyBG"
+        FlyBG.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        FlyBG.P = 3000
+        FlyBG.D = 500
+        FlyBG.Parent = hrp
+    end)
+
+    local speed = 90
+    FlyConnection = RunService.RenderStepped:Connect(function()
+        if not Alive() or not FlyEnabled then return end
+        local cam = Workspace.CurrentCamera
+        local c = Player.Character
+        local root = c and c:FindFirstChild("HumanoidRootPart")
+        local humanoid = c and c:FindFirstChildOfClass("Humanoid")
+        if not root or not humanoid or not FlyBV or not FlyBG or not cam then return end
+
+        pcall(function()
+            humanoid.PlatformStand = true
+            local dir = Vector3.zero
+            local look = cam.CFrame.LookVector
+            local right = cam.CFrame.RightVector
+
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir = dir + look end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir = dir - look end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir = dir - right end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir = dir + right end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir = dir + Vector3.new(0, 1, 0) end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                dir = dir - Vector3.new(0, 1, 0)
+            end
+
+            if dir.Magnitude > 0 then
+                dir = dir.Unit * speed
+            end
+            FlyBV.Velocity = dir
+            FlyBG.CFrame = CFrame.new(root.Position, root.Position + look)
+        end)
+    end)
+
+    Log("Fly OVERPOWERED ativado (WASD + Space/Ctrl)")
+    Notify({Title = "Fly", Content = "Fly ativo. WASD + Space/Ctrl.", Duration = 4})
+end
+
+-- Noclip
+local function SetNoclip(enabled)
+    NoclipEnabled = enabled and true or false
+    if NoclipConnection then
+        pcall(function() NoclipConnection:Disconnect() end)
+        NoclipConnection = nil
+    end
+    if NoclipEnabled then
+        NoclipConnection = RunService.Stepped:Connect(function()
+            if not Alive() then return end
+            local char = Player.Character
+            if not char then return end
+            for _, part in ipairs(char:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    pcall(function() part.CanCollide = false end)
+                end
+            end
+        end)
+        Log("Noclip ativado")
+        Notify({Title = "Noclip", Content = "Ativado.", Duration = 2})
+    else
+        Log("Noclip desativado")
+        Notify({Title = "Noclip", Content = "Desativado.", Duration = 2})
+    end
+end
+
+-- Scanner NDS + OP helpers
 local KEYWORDS = {
     GEAR = {"apple", "heal", "health", "medkit", "gear", "tool", "balloon",
-        "coil", "gravity", "speed", "trowel", "bomb", "rocket", "item"},
+        "coil", "gravity", "speed", "trowel", "bomb", "rocket", "item", "pizza", "sandwich"},
     VEHICLES = {"car", "vehicle", "truck", "boat", "bus", "plane",
-        "helicopter", "kart", "jeep", "van"},
+        "helicopter", "kart", "jeep", "van", "seat", "vehicleseat"},
     DISASTERS = {"tsunami", "wave", "tornado", "earthquake", "lightning",
         "thunder", "flood", "volcano", "meteor", "sandstorm", "avalanche",
-        "blizzard", "fire", "acid", "virus"},
+        "blizzard", "fire", "acid", "virus", "disaster"},
 }
 
 local disasterNames = {
@@ -384,13 +590,13 @@ local disasterNames = {
 
 local logs = {}
 local lastScan = {}
-local MAX_DESCENDANTS = 6500
+local MAX_DESCENDANTS = 8000
 local MAX_VISIBLE_RESULTS = 80
 
 Log = function(message)
     local stamp = os.date("%H:%M:%S")
     table.insert(logs, 1, "[" .. stamp .. "] " .. tostring(message))
-    while #logs > 80 do table.remove(logs) end
+    while #logs > 100 do table.remove(logs) end
 end
 
 local function GetPath(obj)
@@ -442,6 +648,7 @@ local function Scan(category, query)
                     class = "Player",
                     path = "Players." .. target.Name,
                     detail = "Jogador conectado",
+                    instance = target,
                 })
             end
         end
@@ -451,7 +658,7 @@ local function Scan(category, query)
                 local descendants = root:GetDescendants()
                 for _, obj in ipairs(descendants) do
                     if examined >= MAX_DESCENDANTS then break end
-                    examined += 1
+                    examined = examined + 1
 
                     if not seen[obj] then
                         seen[obj] = true
@@ -467,6 +674,8 @@ local function Scan(category, query)
                         elseif category == "VEHICLES" then
                             matched = ContainsAny(name, "VEHICLES")
                                 or (obj:IsA("Model") and ContainsAny(GetPath(obj), "VEHICLES"))
+                                or obj:IsA("VehicleSeat")
+                                or (obj:IsA("Seat") and ContainsAny(name, "VEHICLES"))
                         elseif category == "DISASTERS" then
                             matched = ContainsAny(name, "DISASTERS")
                         elseif category == "UNANCHORED" then
@@ -482,10 +691,10 @@ local function Scan(category, query)
                         if matched then
                             local detail = className
                             if obj:IsA("BasePart") then
-                                detail ..= " | Anchored=" .. tostring(obj.Anchored)
+                                detail = detail .. " | Anchored=" .. tostring(obj.Anchored)
                             end
                             local pos = GetObjectPosition(obj)
-                            if pos then detail ..= " | Pos=" .. pos end
+                            if pos then detail = detail .. " | Pos=" .. pos end
                             table.insert(found, {
                                 name = name,
                                 class = className,
@@ -522,7 +731,6 @@ local function Summarize(found, examined)
         #found, examined or 0, table.concat(lines, "\n\n"))
 end
 
--- Assistencias locais: caminhar ate alvos replicados e equipar Tools proprias.
 local function GetRootPart()
     local char = Player.Character
     return char and char:FindFirstChild("HumanoidRootPart")
@@ -587,6 +795,266 @@ local function EquipFirstOwnedTool()
     return false, "Nenhuma Tool disponivel na mochila. Use o scanner para procurar no mapa."
 end
 
+-- ========== FUNCOES OVERPOWERED ==========
+
+-- Puxa TODAS as Tools (Workspace + ReplicatedStorage + nilinstances se disponivel)
+local function PullAllTools()
+    local count = 0
+    local backpack = Player:FindFirstChildOfClass("Backpack")
+    if not backpack then
+        return 0, "Backpack indisponivel"
+    end
+
+    local function tryParent(tool)
+        if tool and tool:IsA("Tool") and tool.Parent ~= backpack and tool.Parent ~= Player.Character then
+            local ok = pcall(function()
+                tool.Parent = backpack
+            end)
+            if ok then
+                count = count + 1
+            end
+        end
+    end
+
+    for _, root in ipairs(GetRoots()) do
+        if root then
+            for _, obj in ipairs(root:GetDescendants()) do
+                tryParent(obj)
+            end
+        end
+    end
+
+    -- Delta / executors: instancias "escondidas" (nil parent)
+    if type(getnilinstances) == "function" then
+        local ok, list = pcall(getnilinstances)
+        if ok and type(list) == "table" then
+            for _, obj in pairs(list) do
+                if typeof(obj) == "Instance" then
+                    tryParent(obj)
+                end
+            end
+        end
+    end
+
+    Log("PullAllTools: " .. count .. " tool(s) puxada(s) para a mochila")
+    return count, count .. " Tool(s) movida(s) para a Backpack (cliente)."
+end
+
+-- Puxa a Tool mais proxima (forca Parent)
+local function PullNearestTool()
+    if not lastScan["GEAR"] or #lastScan["GEAR"] == 0 then
+        Scan("GEAR", "")
+    end
+    local target = FindNearestResult("GEAR")
+    if not target or not target.object then
+        return false, "Nenhuma Tool fisica encontrada. Rode o scanner Gear."
+    end
+    local backpack = Player:FindFirstChildOfClass("Backpack")
+    if not backpack then return false, "Backpack indisponivel" end
+    local ok = pcall(function()
+        target.object.Parent = backpack
+    end)
+    if ok then
+        Log("Tool puxada: " .. target.object.Name)
+        return true, "Puxada: " .. target.object.Name
+    end
+    return false, "Falha ao puxar (servidor pode bloquear Parent)."
+end
+
+-- Traz veiculo mais proximo ate o jogador (CFrame)
+local function BringNearestVehicle()
+    if not lastScan["VEHICLES"] or #lastScan["VEHICLES"] == 0 then
+        Scan("VEHICLES", "")
+    end
+    local target = FindNearestResult("VEHICLES")
+    local root = GetRootPart()
+    if not target or not target.part or not root then
+        return false, "Nenhum veiculo localizado. Rode o scanner Veiculos."
+    end
+
+    local dest = root.CFrame * CFrame.new(0, 3, -12)
+    local ok = pcall(function()
+        local obj = target.object
+        if obj:IsA("Model") then
+            if obj.PrimaryPart then
+                obj:SetPrimaryPartCFrame(dest)
+            else
+                local pp = obj:FindFirstChildWhichIsA("BasePart", true)
+                if pp then
+                    local offset = dest.Position - pp.Position
+                    for _, p in ipairs(obj:GetDescendants()) do
+                        if p:IsA("BasePart") then
+                            p.CFrame = p.CFrame + offset
+                        end
+                    end
+                end
+            end
+        elseif obj:IsA("BasePart") then
+            obj.CFrame = dest
+        end
+    end)
+
+    if ok then
+        Log("Veiculo trazido: " .. tostring(target.object.Name))
+        return true, "Veiculo trazido perto de voce: " .. tostring(target.object.Name)
+    end
+    return false, "Falha ao mover veiculo (ownership/server)."
+end
+
+-- Fling em todos os outros jogadores (velocity alta)
+local function FlingAllPlayers()
+    local count = 0
+    local myRoot = GetRootPart()
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= Player and plr.Character then
+            local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                local ok = pcall(function()
+                    local dir = Vector3.new(
+                        math.random(-100, 100),
+                        math.random(80, 200),
+                        math.random(-100, 100)
+                    )
+                    if myRoot then
+                        dir = (hrp.Position - myRoot.Position).Unit * FlingPower + Vector3.new(0, 120, 0)
+                    end
+                    hrp.AssemblyLinearVelocity = dir * (FlingPower / 50)
+                    hrp.AssemblyAngularVelocity = Vector3.new(
+                        math.random(-40, 40),
+                        math.random(-40, 40),
+                        math.random(-40, 40)
+                    )
+                end)
+                if ok then count = count + 1 end
+            end
+        end
+    end
+    Log("FlingAll: " .. count .. " jogador(es) flingados (cliente)")
+    return count, "Fling aplicado em " .. count .. " jogador(es). Efeito depende de network ownership."
+end
+
+-- Puxa partes unanchored e aplica velocity destrutiva (mata geral via fisica)
+local function FlingUnanchoredParts()
+    local count = 0
+    local myRoot = GetRootPart()
+    if not myRoot then return 0, "Sem HumanoidRootPart" end
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and not obj.Anchored and obj.Parent and not obj:IsDescendantOf(Player.Character) then
+            local ok = pcall(function()
+                local dir = (obj.Position - myRoot.Position)
+                if dir.Magnitude < 1 then dir = Vector3.new(0, 1, 0) end
+                obj.AssemblyLinearVelocity = dir.Unit * 250 + Vector3.new(0, 180, 0)
+                obj.AssemblyAngularVelocity = Vector3.new(90, 90, 90)
+            end)
+            if ok then count = count + 1 end
+        end
+    end
+    Log("FlingUnanchored: " .. count .. " parte(s)")
+    return count, count .. " partes unanchored aceleradas."
+end
+
+-- Tentativa de "criar" desastre: procura remotes com nome relacionado e FireServer
+-- + tenta localizar partes de desastre e forcar comportamento local
+local function TryCreateOrTriggerDisaster(name)
+    name = string.lower(tostring(name or "tsunami"))
+    local fired = 0
+    local parts = 0
+
+    -- 1) Remotes
+    local remotes, _ = Scan("REMOTES", name)
+    for _, item in ipairs(remotes) do
+        local r = item.instance
+        if r and (r:IsA("RemoteEvent") or r:IsA("RemoteFunction")) then
+            pcall(function()
+                if r:IsA("RemoteEvent") then
+                    r:FireServer(name)
+                    r:FireServer()
+                    r:FireServer(name, true)
+                    r:FireServer({Name = name})
+                end
+            end)
+            fired = fired + 1
+        end
+    end
+
+    -- 2) Qualquer remote generico de disaster
+    local allRemotes, _ = Scan("REMOTES", "")
+    for _, item in ipairs(allRemotes) do
+        local r = item.instance
+        local rn = string.lower(r.Name or "")
+        if r and r:IsA("RemoteEvent") and (string.find(rn, "disaster", 1, true) or string.find(rn, "event", 1, true) or string.find(rn, "round", 1, true)) then
+            pcall(function()
+                r:FireServer(name)
+                r:FireServer()
+            end)
+            fired = fired + 1
+        end
+    end
+
+    -- 3) Partes locais de desastre: forca velocity / unanchor para efeito visual local
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        local n = string.lower(obj.Name or "")
+        if obj:IsA("BasePart") and (string.find(n, name, 1, true) or ContainsAny(n, "DISASTERS")) then
+            pcall(function()
+                obj.Anchored = false
+                obj.AssemblyLinearVelocity = Vector3.new(0, 50, math.random(-80, 80))
+            end)
+            parts = parts + 1
+        end
+    end
+
+    local msg = string.format("Tentativa '%s': %d remote(s) FireServer + %d parte(s) locais. Servidor decide se cria de verdade.", name, fired, parts)
+    Log(msg)
+    return fired + parts, msg
+end
+
+-- Limpa / neutraliza partes de desastre (melhor esforco cliente)
+local function ClearDisasterParts()
+    local count = 0
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        local n = string.lower(obj.Name or "")
+        if obj:IsA("BasePart") and ContainsAny(n, "DISASTERS") then
+            pcall(function()
+                obj.AssemblyLinearVelocity = Vector3.zero
+                obj.AssemblyAngularVelocity = Vector3.zero
+                obj.Anchored = true
+                -- Destroy local (pode nao replicar)
+                if obj.Name ~= "Terrain" then
+                    obj:Destroy()
+                end
+            end)
+            count = count + 1
+        end
+    end
+    Log("ClearDisasterParts: " .. count)
+    return count, count .. " parte(s) de desastre neutralizadas localmente."
+end
+
+-- Auto collect tools loop
+local function SetAutoCollectTools(enabled)
+    AutoCollectTools = enabled and true or false
+    if AutoCollectConnection then
+        pcall(function() AutoCollectConnection:Disconnect() end)
+        AutoCollectConnection = nil
+    end
+    if AutoCollectTools then
+        AutoCollectConnection = RunService.Heartbeat:Connect(function()
+            if not Alive() then return end
+            -- leve: so a cada ~1s efetivo via throttle interno simples
+            if not _G._JoviLastCollect or (tickFn() - _G._JoviLastCollect) > 1.2 then
+                _G._JoviLastCollect = tickFn()
+                PullAllTools()
+            end
+        end)
+        Log("AutoCollect Tools ON")
+        Notify({Title = "Auto Tools", Content = "Coleta automatica de Tools ativada.", Duration = 3})
+    else
+        Log("AutoCollect Tools OFF")
+        Notify({Title = "Auto Tools", Content = "Desativado.", Duration = 2})
+    end
+end
+
 -- [5] Janela principal NDS
 local MainWindow
 local KeyWindow
@@ -599,31 +1067,37 @@ local function DisconnectAll()
         pcall(function() connection:Disconnect() end)
     end
     table.clear(Connections)
+    if GodModeConnection then pcall(function() GodModeConnection:Disconnect() end) GodModeConnection = nil end
+    if FlyConnection then pcall(function() FlyConnection:Disconnect() end) FlyConnection = nil end
+    if NoclipConnection then pcall(function() NoclipConnection:Disconnect() end) NoclipConnection = nil end
+    if AntiFlingConnection then pcall(function() AntiFlingConnection:Disconnect() end) AntiFlingConnection = nil end
+    if AutoCollectConnection then pcall(function() AutoCollectConnection:Disconnect() end) AutoCollectConnection = nil end
+    CleanupFly()
 end
 
 local function BuildHub()
     TimerStop = false
     MainWindow = WindUI:CreateWindow({
         Title = "JOVIZEIRA AI",
-        Author = "NEXUS base | NDS edition",
+        Author = "NEXUS base | NDS OVERPOWERED v6",
         Folder = "JovizeiraAI",
-        Size = FitSize(570, 430),
+        Size = FitSize(590, 460),
         Transparent = true,
         Theme = "Dark",
-        SideBarWidth = IS_MOBILE and 135 or 150,
+        SideBarWidth = IS_MOBILE and 135 or 155,
         HasOutline = false,
         Resizable = true,
     })
     ApplyJovizeiraBackground()
 
     AddTag(MainWindow, {Title = "JOVIZEIRA AI", Color = Color3.fromRGB(80, 165, 255), Radius = 6})
-    AddTag(MainWindow, {Title = "NATURAL DISASTER SURVIVAL", Color = Color3.fromRGB(150, 180, 220), Radius = 6})
+    AddTag(MainWindow, {Title = "NDS OVERPOWERED", Color = Color3.fromRGB(255, 90, 90), Radius = 6})
 
     local StatusTab = AddTab(MainWindow, {Title = "Inicio", Border = true})
     AddSection(StatusTab, {Title = "Painel"})
     local statusParagraph = AddParagraph(StatusTab, {
-        Title = "JOVIZEIRA AI",
-        Desc = "Natural Disaster Survival\nScanner somente leitura pronto.",
+        Title = "JOVIZEIRA AI v6",
+        Desc = "Natural Disaster Survival\nGodMode + Fly + Fling + Pull Tools/Vehicles prontos.",
     })
     AddButton(StatusTab, {
         Title = "Atualizar status",
@@ -640,14 +1114,151 @@ local function BuildHub()
             end)
             local ping = 0
             pcall(function()
-                ping = math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue())
+                ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
             end)
             SetParagraph(statusParagraph, "Status do jogador",
                 "Vida: " .. hp .. "\nRodada: " .. roundState ..
-                "\nPing: " .. ping .. " ms\nFPS: " .. math.floor(1 / math.max(RunService.Heartbeat:Wait(), 0.001)))
+                "\nPing: " .. ping .. " ms\nFPS: " .. math.floor(1 / math.max(RunService.Heartbeat:Wait(), 0.001)) ..
+                "\nGod: " .. (GodModeEnabled and "ON" or "OFF") ..
+                " | Fly: " .. (FlyEnabled and "ON" or "OFF"))
         end,
     })
 
+    -- ========== ABA OVERPOWERED ==========
+    local OPTab = AddTab(MainWindow, {Title = "OVERPOWERED", Border = true})
+    AddSection(OPTab, {Title = "Movimento e imortalidade"})
+    local opStatus = AddParagraph(OPTab, {
+        Title = "Status OP",
+        Desc = "GodMode OFF | Fly OFF | Noclip OFF | AutoTools OFF",
+    })
+
+    local function RefreshOPStatus()
+        SetParagraph(opStatus, "Status OP",
+            "GodMode: " .. (GodModeEnabled and "ON" or "OFF") ..
+            "\nFly: " .. (FlyEnabled and "ON" or "OFF") ..
+            "\nNoclip: " .. (NoclipEnabled and "ON" or "OFF") ..
+            "\nAutoCollect Tools: " .. (AutoCollectTools and "ON" or "OFF") ..
+            "\nAnti-fling: " .. (AntiFlingEnabled and "ON" or "OFF"))
+    end
+
+    AddButton(OPTab, {
+        Title = "GodMode OVERPOWERED (toggle)",
+        Desc = "Trava Health no maximo + bloqueia estados de morte/ragdoll (cliente).",
+        Callback = function()
+            SetGodMode(not GodModeEnabled)
+            RefreshOPStatus()
+        end,
+    })
+    AddButton(OPTab, {
+        Title = "Fly OVERPOWERED (toggle)",
+        Desc = "WASD + Space sobe + Ctrl/Shift desce. BodyVelocity + Gyro.",
+        Callback = function()
+            SetFly(not FlyEnabled)
+            RefreshOPStatus()
+        end,
+    })
+    AddButton(OPTab, {
+        Title = "Noclip (toggle)",
+        Desc = "CanCollide = false em todas as partes do personagem.",
+        Callback = function()
+            SetNoclip(not NoclipEnabled)
+            RefreshOPStatus()
+        end,
+    })
+    AddButton(OPTab, {
+        Title = "Anti-fling local (toggle)",
+        Desc = "Zera velocity extrema no seu proprio personagem.",
+        Callback = function()
+            SetAntiFling(not AntiFlingEnabled)
+            RefreshOPStatus()
+        end,
+    })
+
+    AddSection(OPTab, {Title = "Fling e destruicao"})
+    AddButton(OPTab, {
+        Title = "FLING ALL PLAYERS",
+        Desc = "Aplica velocity alta em todos os outros HumanoidRootPart.",
+        Callback = function()
+            local n, msg = FlingAllPlayers()
+            SetParagraph(opStatus, "Fling", msg)
+            Notify({Title = "Fling", Content = msg, Duration = 4})
+        end,
+    })
+    AddButton(OPTab, {
+        Title = "Fling partes UNANCHORED",
+        Desc = "Acelera todas as partes soltas do mapa (pode matar por fisica).",
+        Callback = function()
+            local n, msg = FlingUnanchoredParts()
+            SetParagraph(opStatus, "Fling Unanchored", msg)
+            Notify({Title = "Fling Parts", Content = msg, Duration = 4})
+        end,
+    })
+
+    AddSection(OPTab, {Title = "Pull Tools / Vehicles"})
+    AddButton(OPTab, {
+        Title = "PUXAR TODAS AS TOOLS",
+        Desc = "Move Tools de Workspace/RS/nilinstances para sua Backpack.",
+        Callback = function()
+            local n, msg = PullAllTools()
+            SetParagraph(opStatus, "Pull Tools", msg)
+            Notify({Title = "Tools", Content = msg, Duration = 4})
+        end,
+    })
+    AddButton(OPTab, {
+        Title = "Puxar Tool mais proxima",
+        Desc = "Forca Parent da Tool fisica mais perto.",
+        Callback = function()
+            local ok, msg = PullNearestTool()
+            SetParagraph(opStatus, "Pull Nearest", msg)
+            Notify({Title = "Tool", Content = msg, Duration = 3})
+        end,
+    })
+    AddButton(OPTab, {
+        Title = "TRAZER CARRO / VEICULO mais proximo",
+        Desc = "CFrame do veiculo ate voce (ownership pode limitar).",
+        Callback = function()
+            local ok, msg = BringNearestVehicle()
+            SetParagraph(opStatus, "Bring Vehicle", msg)
+            Notify({Title = "Vehicle", Content = msg, Duration = 4})
+        end,
+    })
+    AddButton(OPTab, {
+        Title = "Auto Collect Tools (toggle)",
+        Desc = "A cada ~1.2s tenta puxar todas as Tools novamente.",
+        Callback = function()
+            SetAutoCollectTools(not AutoCollectTools)
+            RefreshOPStatus()
+        end,
+    })
+
+    AddSection(OPTab, {Title = "Desastres (melhor esforco)"})
+    local disasterInput = "tsunami"
+    AddInput(OPTab, {
+        Title = "Nome do desastre / tool",
+        Placeholder = "tsunami, tornado, wave, apple...",
+        Value = "tsunami",
+        Callback = function(v) disasterInput = tostring(v or "tsunami") end,
+    })
+    AddButton(OPTab, {
+        Title = "TENTAR CRIAR / ATIVAR DESASTRE",
+        Desc = "FireServer em remotes com nome parecido + forca partes locais. Servidor decide.",
+        Callback = function()
+            local n, msg = TryCreateOrTriggerDisaster(disasterInput)
+            SetParagraph(opStatus, "Disaster try", msg)
+            Notify({Title = "Disaster", Content = msg, Duration = 5})
+        end,
+    })
+    AddButton(OPTab, {
+        Title = "Limpar partes de desastre (local)",
+        Desc = "Anchora / zera velocity / Destroy local em partes com nome de desastre.",
+        Callback = function()
+            local n, msg = ClearDisasterParts()
+            SetParagraph(opStatus, "Clear Disaster", msg)
+            Notify({Title = "Clear", Content = msg, Duration = 4})
+        end,
+    })
+
+    -- Scanners originais mantidos + acoes OP
     local function AddScannerTab(tabName, category, description)
         local tab = AddTab(MainWindow, {Title = tabName, Border = true})
         AddSection(tab, {Title = description})
@@ -662,7 +1273,7 @@ local function BuildHub()
         })
         AddButton(tab, {
             Title = "Executar scanner",
-            Desc = "Somente leitura dos objetos replicados ao cliente.",
+            Desc = "Leitura dos objetos replicados ao cliente.",
             Callback = function()
                 local found, examined = Scan(category, queryValue)
                 SetParagraph(output, "Resultados (" .. #found .. ")", Summarize(found, examined))
@@ -679,13 +1290,30 @@ local function BuildHub()
         })
         if category == "GEAR" then
             AddButton(tab, {
-                Title = "Ir ate a Tool mais proxima no mapa",
-                Desc = "Procura a ferramenta fisica mais proxima e caminha ate ela.",
+                Title = "Ir ate a Tool mais proxima",
+                Desc = "Caminha ate a ferramenta fisica mais proxima.",
                 Callback = function()
                     local target = FindNearestResult("GEAR")
                     local ok, message = WalkToTarget(target, target and target.object.Name)
                     SetParagraph(output, ok and "Assistencia de coleta" or "Nenhum alvo utilizavel", message)
                     Notify({Title = "JOVIZEIRA AI", Content = message, Duration = 4})
+                end,
+            })
+            AddButton(tab, {
+                Title = "PUXAR Tool mais proxima (OP)",
+                Desc = "Forca Parent para sua Backpack.",
+                Callback = function()
+                    local ok, message = PullNearestTool()
+                    SetParagraph(output, ok and "Pull OP" or "Falha", message)
+                    Notify({Title = "Pull", Content = message, Duration = 3})
+                end,
+            })
+            AddButton(tab, {
+                Title = "PUXAR TODAS as Tools (OP)",
+                Callback = function()
+                    local n, message = PullAllTools()
+                    SetParagraph(output, "Pull All", message)
+                    Notify({Title = "Pull All", Content = message, Duration = 4})
                 end,
             })
             AddButton(tab, {
@@ -700,7 +1328,7 @@ local function BuildHub()
         elseif category == "VEHICLES" then
             AddButton(tab, {
                 Title = "Ir ate o carro mais proximo",
-                Desc = "Localiza um veiculo replicado e caminha ate ele para voce tentar entrar.",
+                Desc = "Caminha ate o veiculo.",
                 Callback = function()
                     local target = FindNearestResult("VEHICLES")
                     local ok, message = WalkToTarget(target, target and target.object.Name)
@@ -708,15 +1336,42 @@ local function BuildHub()
                     Notify({Title = "JOVIZEIRA AI", Content = message, Duration = 4})
                 end,
             })
+            AddButton(tab, {
+                Title = "TRAZER veiculo ate mim (OP)",
+                Desc = "CFrame do modelo/parte ate o seu personagem.",
+                Callback = function()
+                    local ok, message = BringNearestVehicle()
+                    SetParagraph(output, ok and "Bring OP" or "Falha", message)
+                    Notify({Title = "Vehicle", Content = message, Duration = 4})
+                end,
+            })
+        elseif category == "DISASTERS" then
+            AddButton(tab, {
+                Title = "Tentar ATIVAR desastre filtrado (OP)",
+                Desc = "FireServer em remotes + forca partes locais.",
+                Callback = function()
+                    local n, message = TryCreateOrTriggerDisaster(queryValue ~= "" and queryValue or "tsunami")
+                    SetParagraph(output, "Try Create", message)
+                    Notify({Title = "Disaster", Content = message, Duration = 5})
+                end,
+            })
+            AddButton(tab, {
+                Title = "Limpar partes de desastre (local)",
+                Callback = function()
+                    local n, message = ClearDisasterParts()
+                    SetParagraph(output, "Clear", message)
+                    Notify({Title = "Clear", Content = message, Duration = 4})
+                end,
+            })
         end
         return tab
     end
 
-    AddScannerTab("Gear / Cura", "GEAR", "Ferramentas, itens e possiveis itens de cura")
-    AddScannerTab("Veiculos", "VEHICLES", "Busca por modelos e nomes relacionados a veiculos")
-    AddScannerTab("Desastres", "DISASTERS", "Nomes e objetos relacionados a desastres")
+    AddScannerTab("Gear / Cura", "GEAR", "Ferramentas, itens e possiveis itens de cura + PULL OP")
+    AddScannerTab("Veiculos", "VEHICLES", "Modelos e nomes de veiculos + BRING OP")
+    AddScannerTab("Desastres", "DISASTERS", "Nomes e objetos de desastres + TRY CREATE / CLEAR")
     AddScannerTab("Objetos", "UNANCHORED", "Partes fisicas nao ancoradas")
-    AddScannerTab("Remotes", "REMOTES", "Inventario de remotes (nao sao invocados)")
+    AddScannerTab("Remotes", "REMOTES", "Inventario de remotes (Fire so via aba OP)")
 
     local PlayerTab = AddTab(MainWindow, {Title = "Jogadores", Border = true})
     AddSection(PlayerTab, {Title = "Localizador de jogadores"})
@@ -732,6 +1387,28 @@ local function BuildHub()
         Callback = function()
             local found, examined = Scan("PLAYERS", playerQuery)
             SetParagraph(playerOutput, "Jogadores encontrados: " .. #found, Summarize(found, examined))
+        end,
+    })
+    AddButton(PlayerTab, {
+        Title = "FLING no jogador filtrado (OP)",
+        Desc = "Aplica velocity alta no(s) jogador(es) que baterem no filtro.",
+        Callback = function()
+            local found = Scan("PLAYERS", playerQuery)
+            local count = 0
+            for _, item in ipairs(found) do
+                local plr = item.instance
+                if plr and plr:IsA("Player") and plr ~= Player and plr.Character then
+                    local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        pcall(function()
+                            hrp.AssemblyLinearVelocity = Vector3.new(math.random(-200,200), 300, math.random(-200,200))
+                        end)
+                        count = count + 1
+                    end
+                end
+            end
+            SetParagraph(playerOutput, "Fling", count .. " jogador(es) flingados.")
+            Notify({Title = "Fling", Content = count .. " alvo(s)", Duration = 3})
         end,
     })
 
@@ -752,23 +1429,63 @@ local function BuildHub()
     })
 
     local CommandTab = AddTab(MainWindow, {Title = "Comandos", Border = true})
-    AddSection(CommandTab, {Title = "Interpretador em portugues"})
+    AddSection(CommandTab, {Title = "Interpretador em portugues (OP)"})
     local commandOutput = AddParagraph(CommandTab, {
         Title = "Terminal",
-        Desc = "Exemplos: procure uma maca | me traz um carro | onde esta o tsunami | procure jogador nome",
+        Desc = "Exemplos:\nprocure uma maca | puxa tools | traz carro | fling all\ngod | fly | cria tsunami | limpa desastre",
     })
     local commandText = ""
     AddInput(CommandTab, {
         Title = "Digite seu comando",
-        Placeholder = "Ex.: procure uma maca",
+        Placeholder = "Ex.: puxa tools | cria tsunami | fling all",
         Callback = function(value) commandText = tostring(value or "") end,
     })
     AddButton(CommandTab, {
         Title = "Executar comando",
         Callback = function()
             local command = string.lower(commandText)
-            local category, query, title
 
+            if command:find("god", 1, true) or command:find("imortal", 1, true) then
+                SetGodMode(not GodModeEnabled)
+                SetParagraph(commandOutput, "GodMode", GodModeEnabled and "ATIVADO" or "DESATIVADO")
+                return
+            elseif command:find("fly", 1, true) or command:find("voar", 1, true) then
+                SetFly(not FlyEnabled)
+                SetParagraph(commandOutput, "Fly", FlyEnabled and "ATIVADO" or "DESATIVADO")
+                return
+            elseif command:find("noclip", 1, true) then
+                SetNoclip(not NoclipEnabled)
+                SetParagraph(commandOutput, "Noclip", NoclipEnabled and "ATIVADO" or "DESATIVADO")
+                return
+            elseif command:find("fling", 1, true) then
+                local n, msg = FlingAllPlayers()
+                SetParagraph(commandOutput, "Fling", msg)
+                return
+            elseif command:find("puxa tool", 1, true) or command:find("puxar tool", 1, true)
+                or command:find("puxa todas", 1, true) or command:find("pull tool", 1, true) then
+                local n, msg = PullAllTools()
+                SetParagraph(commandOutput, "Pull Tools", msg)
+                return
+            elseif command:find("traz carro", 1, true) or command:find("puxa carro", 1, true)
+                or command:find("bring car", 1, true) or command:find("veiculo", 1, true) then
+                local ok, msg = BringNearestVehicle()
+                SetParagraph(commandOutput, "Bring Vehicle", msg)
+                return
+            elseif command:find("cria ", 1, true) or command:find("criar ", 1, true)
+                or command:find("tsunami", 1, true) or command:find("tornado", 1, true)
+                or command:find("desastre", 1, true) then
+                local name = command:match("cria%s+(.+)$") or command:match("criar%s+(.+)$") or command
+                local n, msg = TryCreateOrTriggerDisaster(name)
+                SetParagraph(commandOutput, "Try Disaster", msg)
+                return
+            elseif command:find("limpa desastre", 1, true) or command:find("clear disaster", 1, true) then
+                local n, msg = ClearDisasterParts()
+                SetParagraph(commandOutput, "Clear", msg)
+                return
+            end
+
+            -- fallback scanner original
+            local category, query, title
             if command:find("maç", 1, true) or command:find("maca", 1, true)
                 or command:find("cura", 1, true) or command:find("vida", 1, true) then
                 category, query, title = "GEAR", "apple", "Busca de itens de cura"
@@ -781,24 +1498,13 @@ local function BuildHub()
             elseif command:find("tsunami", 1, true) or command:find("tornado", 1, true)
                 or command:find("terremoto", 1, true) or command:find("raio", 1, true) then
                 category, query, title = "DISASTERS", "", "Busca de desastres"
-            elseif command:find("jogador", 1, true) or command:find("teleporta", 1, true) then
-                local name = command:match("jogador%s+(.+)$")
-                    or command:match("pra%s+(.+)$")
-                    or command:match("para%s+(.+)$")
-                    or ""
+            elseif command:find("jogador", 1, true) then
+                local name = command:match("jogador%s+(.+)$") or ""
                 category, query, title = "PLAYERS", name, "Localizador de jogadores"
-            elseif command:find("imortal", 1, true) then
-                SetParagraph(commandOutput, "Acao nao disponivel",
-                    "Imortalidade real depende da validacao do servidor. O cliente nao pode garantir esse efeito.")
-                Log("Comando de imortalidade explicado; nenhuma alteracao aplicada.")
-                return
-            elseif command:find("teleporta", 1, true) then
-                SetParagraph(commandOutput, "Acao nao disponivel",
-                    "O jogador pode ser localizado, mas teleporte em servidor publico depende de autorizacao do jogo.")
-                return
             else
                 SetParagraph(commandOutput, "Comando nao reconhecido",
-                    "Tente: procure uma maca | me traz um carro | onde esta o tsunami | procure jogador nome")
+                    "OP: god | fly | fling | puxa tools | traz carro | cria tsunami | limpa desastre\n" ..
+                    "Scanner: procure uma maca | me traz um carro | onde esta o tsunami")
                 return
             end
 
@@ -828,16 +1534,9 @@ local function BuildHub()
     AddSection(SettingsTab, {Title = "Sistema"})
     AddParagraph(SettingsTab, {
         Title = "Compatibilidade e limites",
-        Desc = "Leitura limitada a Workspace, ReplicatedStorage, Backpack, Character e PlayerGui.\n" ..
-            "Nao dispara RemoteEvents/RemoteFunctions, nao altera vida, nao cria itens e nao move veiculos.\n" ..
-            "Resultados dependem do que o servidor replicou ao cliente.",
-    })
-    AddButton(SettingsTab, {
-        Title = "Alternar Anti-fling: " .. (AntiFlingEnabled and "ON" or "OFF"),
-        Desc = "Protege localmente contra impulsos fisicos extremos no seu personagem.",
-        Callback = function()
-            SetAntiFling(not AntiFlingEnabled)
-        end,
+        Desc = "Leitura + acoes cliente em Workspace, ReplicatedStorage, Backpack, Character, PlayerGui e getnilinstances (se o executor tiver).\n" ..
+            "GodMode/Fly/Noclip/Fling/Pull sao efeitos de cliente. Servidor pode rejeitar Parent/CFrame/FireServer.\n" ..
+            "Criar desastre de verdade so funciona se existir remote que o servidor aceite.",
     })
     AddButton(SettingsTab, {
         Title = "Resetar Key",
@@ -859,8 +1558,9 @@ local function BuildHub()
         end,
     })
 
-    Log("JOVIZEIRA AI v5.0 carregado no cliente.")
-    Notify({Title = "JOVIZEIRA AI", Content = "Scanner, assistencia de veiculos e tools prontos.", Duration = 4})
+    Log("JOVIZEIRA AI v6.0 OVERPOWERED carregado no cliente.")
+    Notify({Title = "JOVIZEIRA AI", Content = "v6 OVERPOWERED pronto: God, Fly, Fling, Pull Tools/Vehicles, Disaster try.", Duration = 5})
+    RefreshOPStatus()
 end
 
 -- [6] Tela de Key reutilizada/adaptada da Source
@@ -918,8 +1618,6 @@ local function ShowKeySystem()
                 task.wait(0.35)
                 pcall(function() if KeyWindow then KeyWindow:Destroy() end end)
                 KeyWindow = nil
-                -- WindUI bloqueia CreateWindow enquanto WindUI.Window ainda aponta
-                -- para a janela de key. Liberar a referencia antes de criar a hub.
                 pcall(function() WindUI.Window = nil end)
                 local built, buildError = pcall(BuildHub)
                 if built then
@@ -945,7 +1643,7 @@ local function ShowKeySystem()
     })
     AddParagraph(tab, {
         Title = "Validade e creditos",
-        Desc = "Key valida por 24 horas neste dispositivo.\nBase original: NEXUS HUB - Angel e PH.\nAdaptacao: JOVIZEIRA AI.",
+        Desc = "Key valida por 24 horas neste dispositivo.\nBase original: NEXUS HUB - Angel e PH.\nAdaptacao OVERPOWERED: JOVIZEIRA AI.",
     })
 end
 
@@ -970,9 +1668,8 @@ end
 _G.JovizeiraCleanup = function()
     _G.JovizeiraRunId = nil
     TimerStop = true
-    if AntiFlingConnection then pcall(function() AntiFlingConnection:Disconnect() end); AntiFlingConnection = nil end
-    if NexusBgThread then pcall(task.cancel, NexusBgThread); NexusBgThread = nil end
     DisconnectAll()
+    if NexusBgThread then pcall(task.cancel, NexusBgThread); NexusBgThread = nil end
     pcall(function() if MainWindow then MainWindow:Destroy() end end)
     pcall(function() if KeyWindow then KeyWindow:Destroy() end end)
     MainWindow, KeyWindow = nil, nil
