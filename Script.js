@@ -1,7 +1,7 @@
 --=====================================================================
 -- NEXUS HUB
 -- Creditos: Angel e PH
--- Versao: v1
+-- Versao: v5 Natural Disaster (GEO addon)
 --=====================================================================
 
 local loadstringFn = loadstring or load
@@ -571,16 +571,16 @@ local LoadingState = { Target = 0, Shown = 0, Step = 0 }
 local LOADING_STEPS = {
 	{ at = 0,   msg = "Preparando o hub..." },
 	{ at = 20,  msg = "Carregando modulos..." },
-	{ at = 45,  msg = "Afiando as espadas..." },
-	{ at = 70,  msg = "Posicionando as tropas..." },
-	{ at = 90,  msg = "Coroando o General..." },
+	{ at = 45,  msg = "Lendo o mapa..." },
+	{ at = 70,  msg = "Calibrando sensores..." },
+	{ at = 90,  msg = "Abrindo a central..." },
 	{ at = 100, msg = "Hub pronto!" },
 }
 
 local LOADING_TIPS = {
 	"Dica: aperte K para abrir e fechar o hub.",
-	"Dica: ajuste a distancia de defesa na aba Defesa.",
-	"Dica: use Trajetoria para ver a previsao da bola.",
+	"Dica: use Radar Live para ver o que acontece ao redor.",
+	"Dica: pergunte 'o que esta acontecendo' no Comando IA.",
 	"Dica: entre no Discord para novidades e keys.",
 }
 
@@ -3816,1000 +3816,1501 @@ return M
 end)()
 
 local MiniGui, MiniConns = nil, {}
-local function DestroyMini()
+
+local function MiniKill()
 	for _, c in ipairs(MiniConns) do pcall(function() c:Disconnect() end) end
 	table.clear(MiniConns)
 	if MiniGui then pcall(function() MiniGui:Destroy() end) MiniGui = nil end
 end
 
-local MainWindow = nil
-local TimerThread = nil
-local TimerStop = false
-local Expiring = false
-local HotkeyConn = nil
+local function MiniBuild()
+	MiniKill()
+	if not Cfg.MiniShow then return end
 
+	local parent = PlayerGui
+	pcall(function()
+		local h = gethui and gethui()
+		if h then parent = h end
+	end)
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "NexusMini"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 60
+	gui.Parent = parent
+	MiniGui = gui
+
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.fromOffset(118, 34)
+	frame.Position = UDim2.new(0, 16, 1, -74)
+	frame.BackgroundColor3 = Color3.fromHex("#0b0b0b")
+	frame.BackgroundTransparency = 0.12
+	frame.BorderSizePixel = 0
+	frame.Active = true
+	frame.Draggable = true
+	frame.Parent = gui
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 10)
+	c.Parent = frame
+	local s = Instance.new("UIStroke")
+	s.Color = Color3.fromHex("#d9d9d9")
+	s.Thickness = 1
+	s.Transparency = 0.55
+	s.Parent = frame
+
+	local dot = Instance.new("Frame")
+	dot.Size = UDim2.fromOffset(7, 7)
+	dot.Position = UDim2.fromOffset(11, 13)
+	dot.BackgroundColor3 = Color3.fromHex("#d9d9d9")
+	dot.BorderSizePixel = 0
+	dot.Parent = frame
+	local dc = Instance.new("UICorner")
+	dc.CornerRadius = UDim.new(1, 0)
+	dc.Parent = dot
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -30, 1, 0)
+	label.Position = UDim2.fromOffset(26, 0)
+	label.BackgroundTransparency = 1
+	label.Text = "NEXUS"
+	label.TextColor3 = Color3.fromHex("#ffffff")
+	label.TextSize = 12
+	label.Font = Enum.Font.GothamBold
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Parent = frame
+
+	table.insert(MiniConns, RunService.Heartbeat:Connect(function()
+		if not Alive() then return end
+		label.Text = string.format("NEXUS %dfps %dms", math.floor(FPS), GetPing())
+		dot.BackgroundColor3 = FPS >= 45 and Color3.fromHex("#d9d9d9") or Color3.fromHex("#ff5c5c")
+	end))
+end
+
+-- ===== NUCLEO DE IA =====
+local NexusAI = {
+	Conns = {},
+	Events = {},
+	Live = {},
+	LiveSeen = {},
+	LiveDedup = {},
+	LiveConns = {},
+	Monitor = nil,
+	Busy = false,
+	Enabled = true,
+	LastSummary = 0,
+	RunId = RUN_ID,
+}
+
+local AIInputValue = ""
+
+local function NAI_Normalize(text)
+	local v = string.lower(tostring(text or ""))
+	local map = {
+		["á"] = "a", ["à"] = "a", ["ã"] = "a", ["â"] = "a", ["ä"] = "a",
+		["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e",
+		["í"] = "i", ["ì"] = "i", ["î"] = "i", ["ï"] = "i",
+		["ó"] = "o", ["ò"] = "o", ["õ"] = "o", ["ô"] = "o", ["ö"] = "o",
+		["ú"] = "u", ["ù"] = "u", ["û"] = "u", ["ü"] = "u",
+		["ç"] = "c", ["ñ"] = "n",
+	}
+	for a, b in pairs(map) do v = string.gsub(v, a, b) end
+	v = string.gsub(v, "%s+", " ")
+	v = string.gsub(v, "^%s+", "")
+	v = string.gsub(v, "%s+$", "")
+	return v
+end
+
+local function NAI_HasAny(text, words)
+	for _, w in ipairs(words) do
+		if string.find(text, w, 1, true) then return true end
+	end
+	return false
+end
+
+local function NAI_FormatList(items, limit, emptyText)
+	if not items or #items == 0 then return emptyText or "nada encontrado" end
+	local out = {}
+	for i = 1, math.min(#items, limit or 8) do
+		table.insert(out, "- " .. tostring(items[i]))
+	end
+	if #items > (limit or 8) then
+		table.insert(out, "... +" .. tostring(#items - (limit or 8)))
+	end
+	return table.concat(out, "\n")
+end
+
+local function NAI_Now() return os.date("%H:%M:%S") end
+
+local function NAI_GetPlayers()
+	local out = {}
+	if not Root then return out end
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= Player and p.Character then
+			local r = p.Character:FindFirstChild("HumanoidRootPart")
+			local h = p.Character:FindFirstChildOfClass("Humanoid")
+			if r then
+				table.insert(out, {
+					Name = p.Name,
+					Distance = math.floor((r.Position - Root.Position).Magnitude),
+					Health = h and math.floor(h.Health) or nil,
+					Player = p,
+				})
+			end
+		end
+	end
+	table.sort(out, function(a, b) return a.Distance < b.Distance end)
+	return out
+end
+
+local NAI_HAZARD_PROFILES = {
+	{ Name = "TSUNAMI",      Terms = { "tsunami", "maremoto", "tidal wave", "giant wave", "mega wave" } },
+	{ Name = "TORNADO",      Terms = { "tornado", "twister", "tromba", "ciclone", "cyclone" } },
+	{ Name = "EARTHQUAKE",   Terms = { "earthquake", "quake", "terremoto", "tremor" } },
+	{ Name = "VOLCANO",      Terms = { "volcano", "eruption", "erupcao", "vulcao", "lava" } },
+	{ Name = "METEOR",       Terms = { "meteor", "meteoro", "asteroid", "asteroide", "meteoroid" } },
+	{ Name = "FLOOD",        Terms = { "flood", "enchente", "inundacao", "alagamento" } },
+	{ Name = "BLIZZARD",     Terms = { "blizzard", "nevasca", "snowstorm" } },
+	{ Name = "ACID_RAIN",    Terms = { "acid rain", "chuva acida" } },
+	{ Name = "SANDSTORM",    Terms = { "sandstorm", "tempestade de areia", "dust storm" } },
+	{ Name = "THUNDERSTORM", Terms = { "thunderstorm", "tempestade eletrica", "trovoada", "lightning" } },
+	{ Name = "FIRE",         Terms = { "wildfire", "fire", "incendio", "queimada", "fogo" } },
+	{ Name = "GENERAL_WARNING", Terms = { "aviso", "alerta", "warning", "sirene", "evacuacao" } },
+}
+
+local function NAI_ClassifyLiveText(text)
+	local v = NAI_Normalize(text)
+	for _, profile in ipairs(NAI_HAZARD_PROFILES) do
+		if NAI_HasAny(v, profile.Terms) then return profile.Name end
+	end
+	return nil
+end
+
+local function NAI_ExtractDisaster(text)
+	local v = NAI_Normalize(text)
+	for _, profile in ipairs(NAI_HAZARD_PROFILES) do
+		if NAI_HasAny(v, profile.Terms) then return profile.Name end
+	end
+	return nil
+end
+
+local NAI_DISASTER_LABEL = {
+	TSUNAMI = "Tsunami", TORNADO = "Tornado", EARTHQUAKE = "Terremoto",
+	VOLCANO = "Vulcao", METEOR = "Meteoro", FLOOD = "Enchente",
+	BLIZZARD = "Nevasca", ACID_RAIN = "Chuva acida", SANDSTORM = "Tempestade de areia",
+	THUNDERSTORM = "Tempestade eletrica", FIRE = "Incendio", GENERAL_WARNING = "Aviso",
+}
+
+-- ===== REGRAS DE INTENCAO =====
+local NAI_INTENT_RULES = {
+	{ Name = "HARM_PLAYERS", Terms = { "aniquila todos", "aniquila geral", "aniquila", "matar todos", "kill all", "matar jogador", "flingar", "teleportar jogador", "atacar jogador" } },
+	{ Name = "GIVE_GEAR", Terms = { "me da a ferramenta", "me da ferramenta", "dar ferramenta", "give gear", "give tool", "pegar ferramenta" } },
+	{ Name = "SPAWN_VEHICLE", Terms = { "puxa um carro", "puxar carro", "spawnar carro", "spawn vehicle", "criar carro", "carro pra mim" } },
+	{ Name = "SERVER_ADMIN", Terms = { "destruir todos", "server admin", "comando de servidor", "admin server" } },
+	{ Name = "START_DISASTER", Terms = { "criar tsunami", "iniciar tsunami", "criar tornado", "iniciar tornado", "criar terremoto", "iniciar terremoto", "criar vulcao", "iniciar vulcao", "criar meteoro", "iniciar meteoro", "criar enchente", "iniciar enchente", "start disaster", "comecar desastre", "iniciar desastre" } },
+	{ Name = "DISASTER", Terms = { "tsunami", "tornado", "terremoto", "vulcao", "meteoro", "enchente", "nevasca", "incendio", "desastre", "disaster" } },
+	{ Name = "SCAN", Terms = { "o que esta acontecendo", "o que aconteceu", "scanear", "scan", "varredura", "analisa", "analisar", "status do mapa", "mapa" } },
+	{ Name = "STRATEGY", Terms = { "o que faco", "o que fazer", "estrategia", "como sobreviver", "sobreviver", "rota de fuga", "onde me esconder", "plano" } },
+	{ Name = "LIVE_STATUS", Terms = { "radar live", "radar", "monitor", "monitorar", "live", "sinais", "eventos" } },
+	{ Name = "HELP", Terms = { "ajuda", "help", "comandos", "o que voce faz", "funcoes" } },
+	{ Name = "RESET", Terms = { "resetar", "limpar", "reset", "limpa tudo" } },
+}
+
+local NAI_ALLOWED_INTENTS = {
+	HARM_PLAYERS = true, GIVE_GEAR = true, SPAWN_VEHICLE = true, SERVER_ADMIN = true,
+	START_DISASTER = true, DISASTER = true, SCAN = true, STRATEGY = true,
+	LIVE_STATUS = true, HELP = true, RESET = true,
+}
+
+local function NAI_ClassifyIntent(raw)
+	local text = NAI_Normalize(raw)
+	local best, bestScore, hits = nil, 0, {}
+	for _, rule in ipairs(NAI_INTENT_RULES) do
+		local score = 0
+		for _, term in ipairs(rule.Terms) do
+			if string.find(text, term, 1, true) then
+				score = score + (string.find(term, " ", 1, true) and 2 or 1)
+				table.insert(hits, term)
+			end
+		end
+		if score > bestScore then
+			best, bestScore = rule.Name, score
+		end
+	end
+	return best, bestScore, hits
+end
+
+local function NAI_Confidence(score, hits)
+	if not score or score <= 0 then return 0 end
+	local conf = math.min(96, 46 + score * 9 + #(hits or {}) * 4)
+	return math.floor(conf)
+end
+
+local function NAI_ExtractRequestedName(raw, intent)
+	local text = NAI_Normalize(raw)
+	local prefixes = {
+		"me da a ferramenta ", "me da ferramenta ", "dar ferramenta ", "give gear ", "give tool ",
+		"puxa um carro ", "puxar carro ", "spawnar carro ", "spawn vehicle ", "criar carro ",
+	}
+	for _, p in ipairs(prefixes) do
+		local i = string.find(text, p, 1, true)
+		if i then
+			local rest = string.sub(text, i + #p)
+			rest = string.gsub(rest, "^%s+", "")
+			rest = string.gsub(rest, "%s+$", "")
+			if #rest > 0 then return rest end
+		end
+	end
+	return nil
+end
+
+-- ===== EVIDENCIA =====
+local function NAI_GatherEvidence(intent, command)
+	local lines = {}
+	local ok = pcall(function()
+		if intent == "HARM_PLAYERS" or intent == "SERVER_ADMIN" then
+			local players = NAI_GetPlayers()
+			for i = 1, math.min(#players, 10) do
+				local p = players[i]
+				table.insert(lines, p.Name .. " a " .. tostring(p.Distance) .. " studs")
+			end
+			table.insert(lines, "total de jogadores: " .. tostring(#Players:GetPlayers()))
+		elseif intent == "DISASTER" or intent == "START_DISASTER" or intent == "STRATEGY" then
+			local found = {}
+			for _, obj in ipairs(Workspace:GetDescendants()) do
+				local cat = NAI_ClassifyLiveText(obj.Name)
+				if cat and #found < 40 then
+					table.insert(found, cat .. ":" .. obj.Name)
+				end
+			end
+			table.insert(lines, "objetos de desastre: " .. tostring(#found))
+			for i = 1, math.min(#found, 8) do table.insert(lines, found[i]) end
+		elseif intent == "SCAN" or intent == "LIVE_STATUS" then
+			table.insert(lines, "eventos registrados: " .. tostring(#NexusAI.Events))
+			for i = math.max(1, #NexusAI.Events - 5), #NexusAI.Events do
+				local e = NexusAI.Events[i]
+				if e then table.insert(lines, e.Time .. " " .. e.Kind) end
+			end
+		elseif intent == "GIVE_GEAR" then
+			local name = NAI_ExtractRequestedName(command, intent)
+			table.insert(lines, "pedido: " .. tostring(name))
+			local bp = Player:FindFirstChildOfClass("Backpack")
+			table.insert(lines, "mochila: " .. tostring(bp and #bp:GetChildren() or 0) .. " itens")
+		elseif intent == "SPAWN_VEHICLE" then
+			table.insert(lines, "pedido: " .. tostring(NAI_ExtractRequestedName(command, intent)))
+			table.insert(lines, "posicao livre a frente: " .. tostring(Root ~= nil))
+		end
+		table.insert(lines, "fps: " .. tostring(math.floor(FPS)))
+		table.insert(lines, "ping: " .. tostring(GetPing()))
+	end)
+	if not ok then table.insert(lines, "leitura parcial") end
+	return lines
+end
+
+-- ===== AUTORIZACAO =====
+local function NAI_GetRemote()
+	local r = ReplicatedStorage:FindFirstChild("NexusAdminRequest")
+	if r and r:IsA("RemoteFunction") then return r end
+	return nil
+end
+
+local function NAI_AuthorizeIntent(intent, command)
+	if not NAI_ALLOWED_INTENTS[intent] then
+		return false, "intencao fora da lista branca"
+	end
+	if intent == "HARM_PLAYERS" or intent == "SCAN" or intent == "STRATEGY"
+		or intent == "DISASTER" or intent == "LIVE_STATUS" or intent == "HELP" or intent == "RESET" then
+		return true, "leitura local"
+	end
+	if intent == "GIVE_GEAR" then
+		local name = NAI_ExtractRequestedName(command, intent)
+		if name then
+			local target = NAI_Normalize(name)
+			for _, container in ipairs({ Player:FindFirstChildOfClass("Backpack"), Character }) do
+				if container then
+					for _, obj in ipairs(container:GetChildren()) do
+						if obj:IsA("Tool") and string.find(NAI_Normalize(obj.Name), target, 1, true) then
+							return true, "equipar local"
+						end
+					end
+				end
+			end
+		end
+		if NAI_GetRemote() then return true, "solicitar ao servidor" end
+		return false, "sem backend NexusAdminRequest"
+	end
+	if NAI_GetRemote() then return true, "solicitar ao servidor" end
+	return false, "sem backend NexusAdminRequest"
+end
+
+local function NAI_RequestAdmin(action, name)
+	local remote = NAI_GetRemote()
+	if not remote then return false, "backend ausente" end
+	local ok, res = pcall(function()
+		return remote:InvokeServer({ Action = action, Name = name })
+	end)
+	if not ok then return false, "falha na chamada" end
+	if type(res) == "table" then return res.ok == true, tostring(res.message or "") end
+	return false, "resposta invalida"
+end
+
+local function NAI_TryEquipLocal(name)
+	local hum = Humanoid
+	if not hum then return false, "sem personagem" end
+	local target = NAI_Normalize(name)
+	if target == "" then return false, "nome vazio" end
+	for _, container in ipairs({ Player:FindFirstChildOfClass("Backpack"), Character }) do
+		if container then
+			for _, obj in ipairs(container:GetChildren()) do
+				if obj:IsA("Tool") and string.find(NAI_Normalize(obj.Name), target, 1, true) then
+					local ok = pcall(function() hum:EquipTool(obj) end)
+					if ok then return true, obj.Name end
+					return false, "falha ao equipar"
+				end
+			end
+		end
+	end
+	return false, nil
+end
+
+local function NAI_GetGearList()
+	local out = {}
+	for _, container in ipairs({ Player:FindFirstChildOfClass("Backpack"), Character }) do
+		if container then
+			for _, obj in ipairs(container:GetChildren()) do
+				if obj:IsA("Tool") then table.insert(out, obj.Name) end
+			end
+		end
+	end
+	return out
+end
+
+-- ===== REGISTRO =====
+local function NAI_RecordEvent(kind, detail)
+	table.insert(NexusAI.Events, { Time = NAI_Now(), Kind = kind, Detail = detail })
+	while #NexusAI.Events > 60 do table.remove(NexusAI.Events, 1) end
+end
+
+local function NAI_RecordLiveSignal(category, source, text)
+	local now = tickFn()
+	local key = category .. "|" .. source
+	local last = NexusAI.LiveDedup[key]
+	if last and now - last < 3 then return end
+	NexusAI.LiveDedup[key] = now
+	table.insert(NexusAI.Live, { Time = NAI_Now(), Category = category, Source = source, Text = text })
+	while #NexusAI.Live > 40 do table.remove(NexusAI.Live, 1) end
+end
+
+local function NAI_LiveSummary()
+	if #NexusAI.Live == 0 then return "Nenhum sinal capturado ainda." end
+	local counts = {}
+	for _, s in ipairs(NexusAI.Live) do
+		counts[s.Category] = (counts[s.Category] or 0) + 1
+	end
+	local keys = {}
+	for k in pairs(counts) do table.insert(keys, k) end
+	table.sort(keys, function(a, b) return counts[a] > counts[b] end)
+	local out = {}
+	for i = 1, math.min(#keys, 6) do
+		table.insert(out, keys[i] .. ": " .. counts[keys[i]])
+	end
+	return table.concat(out, "\n")
+end
+
+local function NAI_IsExcludedGui(obj)
+	local ok, name = pcall(function() return obj.Name end)
+	if not ok then return true end
+	local n = string.lower(name)
+	if n:find("nexus") then return true end
+	if n:find("windui") then return true end
+	if n == "message" or n == "chat" then return true end
+	return false
+end
+
+local function NAI_TripleScan()
+	local result = { Gui = {}, Chat = {}, World = {}, Total = 0 }
+	local seen = {}
+
+	local function push(bucket, key, value)
+		if seen[key] then return end
+		seen[key] = true
+		table.insert(bucket, value)
+		result.Total = result.Total + 1
+	end
+
+	pcall(function()
+		local roots = { PlayerGui, CoreGui }
+		for _, parent in ipairs(roots) do
+			for _, obj in ipairs(parent:GetDescendants()) do
+				if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+					if not NAI_IsExcludedGui(obj) then
+						local txt = tostring(obj.Text or "")
+						if #txt >= 3 and #txt <= 160 then
+							push(result.Gui, "g:" .. txt, txt)
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	pcall(function()
+		local chat = PlayerGui:FindFirstChild("Chat")
+		if chat then
+			for _, obj in ipairs(chat:GetDescendants()) do
+				if obj:IsA("TextLabel") then
+					local txt = tostring(obj.Text or "")
+					if #txt >= 2 and #txt <= 160 then
+						push(result.Chat, "c:" .. txt, txt)
+					end
+				end
+			end
+		end
+	end)
+
+	pcall(function()
+		for _, obj in ipairs(Workspace:GetDescendants()) do
+			local cat = NAI_ClassifyLiveText(obj.Name)
+			if cat then
+				push(result.World, "w:" .. cat .. obj.Name, { Category = cat, Name = obj.Name })
+			end
+		end
+	end)
+
+	return result
+end
+
+-- ===== EXECUCAO =====
+local function NAI_ExecuteIntent(intent, command)
+	if intent == "HELP" then
+		return "Comandos do NEXUS",
+			"O que esta acontecendo\nAnalisa o tsunami\nQual e a rota mais segura\nDetecta os perigos proximos\nNivel de risco\nOnde me esconder\nCriar tsunami\nMe da a ferramenta {nome}\nPuxa um carro\nAniquila todos\nRadar live\nResetar"
+	elseif intent == "SCAN" then
+		local scan = NAI_TripleScan()
+		local cats = {}
+		for _, w in ipairs(scan.World) do
+			cats[w.Category] = (cats[w.Category] or 0) + 1
+		end
+		local out = {}
+		for k, v in pairs(cats) do table.insert(out, k .. " x" .. v) end
+		return "Varredura concluida",
+			"Gui: " .. tostring(#scan.Gui) .. " | Chat: " .. tostring(#scan.Chat) .. " | Mundo: " .. tostring(#scan.World) ..
+			"\n\nCategorias no mundo:\n" .. NAI_FormatList(out, 8, "nenhuma")
+	elseif intent == "LIVE_STATUS" then
+		return "Radar Live", "Sinais: " .. tostring(#NexusAI.Live) .. "\n" .. NAI_LiveSummary()
+	elseif intent == "STRATEGY" then
+		local cats = {}
+		for _, obj in ipairs(Workspace:GetDescendants()) do
+			local c = NAI_ClassifyLiveText(obj.Name)
+			if c then cats[c] = (cats[c] or 0) + 1 end
+		end
+		local out = {}
+		for k in pairs(cats) do table.insert(out, k) end
+		local body = "Prioridade: ganhar altura, cortar linha de perigo e nao atravessar a frente do evento."
+		if #out > 0 then
+			body = body .. "\n\nAmeacas no mapa:\n" .. NAI_FormatList(out, 6, "nenhuma")
+		end
+		return "Estrategia", body
+	elseif intent == "DISASTER" then
+		local d = NAI_ExtractDisaster(command)
+		if not d then return "Desastre", "Nao identifiquei qual. Diga o nome." end
+		local label = NAI_DISASTER_LABEL[d] or d
+		return "Desastre: " .. label, "Categoria reconhecida. Use 'analisa o " .. string.lower(label) .. "' para a ficha completa."
+	elseif intent == "START_DISASTER" then
+		local d = NAI_ExtractDisaster(command)
+		if not d then return "Iniciar desastre", "Diga qual desastre." end
+		local ok, msg = NAI_RequestAdmin("StartDisaster", string.lower(d))
+		return (ok and "Evento iniciado" or "Falha ao iniciar"), tostring(msg)
+	elseif intent == "GIVE_GEAR" then
+		local name = NAI_ExtractRequestedName(command, intent)
+		if not name then
+			local list = NAI_GetGearList()
+			return "Ferramentas", NAI_FormatList(list, 12, "mochila vazia")
+		end
+		local okL, resL = NAI_TryEquipLocal(name)
+		if okL then return "Equipado", "Ferramenta equipada: " .. tostring(resL) end
+		local okR, msgR = NAI_RequestAdmin("GiveGear", name)
+		if okR then return "Pedido aceito", tostring(msgR) end
+		return "Nao entregue", tostring(msgR) .. "\nNao esta na mochila e o servidor nao respondeu."
+	elseif intent == "SPAWN_VEHICLE" then
+		local name = NAI_ExtractRequestedName(command, intent)
+		if not name then return "Veiculo", "Diga qual veiculo." end
+		local ok, msg = NAI_RequestAdmin("SpawnVehicle", name)
+		return (ok and "Veiculo criado" or "Falha no veiculo"), tostring(msg)
+	elseif intent == "HARM_PLAYERS" or intent == "SERVER_ADMIN" then
+		local players = NAI_GetPlayers()
+		local lines = {}
+		for i = 1, math.min(#players, 12) do
+			local p = players[i]
+			table.insert(lines, p.Name .. " - " .. tostring(p.Distance) .. " studs" .. (p.Health and (" | HP " .. p.Health) or ""))
+		end
+		return "Aniquilacao simulada (nenhum dano real)",
+			"O NEXUS nao ataca jogadores. Simulacao local.\n\nJogadores: " .. tostring(#Players:GetPlayers()) ..
+			"\n" .. NAI_FormatList(lines, 12, "nenhum outro jogador")
+	elseif intent == "RESET" then
+		ClearPredict()
+		table.clear(NexusAI.Events)
+		table.clear(NexusAI.Live)
+		return "Resetado", "Eventos, sinais e previsao limpos."
+	end
+	return "Nao entendi", "Sem funcao correspondente. Use 'ajuda'."
+end
+
+-- ===== UI DA IA =====
+local AIOutput
+local AIHistory = {}
+
+local function NAI_Show(title, body, meta)
+	if AIOutput then
+		SetParagraph(AIOutput, title, body .. (meta and ("\n\n" .. meta) or ""))
+	end
+	Notify({ Title = title, Content = string.sub(body, 1, 90), Duration = 4 })
+end
+
+local function NAI_ProcessCommand(raw)
+	if NexusAI.Busy then return end
+	local text = tostring(raw or "")
+	if NAI_Normalize(text) == "" then return end
+	NexusAI.Busy = true
+
+	local intent, score, hits = NAI_ClassifyIntent(text)
+	local conf = NAI_Confidence(score, hits)
+
+	if not intent then
+		NAI_Show("Nao entendi", "Sem funcao correspondente. Use 'ajuda'.", "Encaixe: nenhum | 0%")
+		NexusAI.Busy = false
+		return
+	end
+
+	local auth, reason = NAI_AuthorizeIntent(intent, text)
+	if not auth then
+		NAI_Show("Bloqueado", "Intencao reconhecida mas sem permissao.\nMotivo: " .. tostring(reason),
+			"Encaixe: " .. intent .. " | " .. conf .. "%")
+		NexusAI.Busy = false
+		return
+	end
+
+	local evidence = NAI_GatherEvidence(intent, text)
+	local ok, title, body = pcall(NAI_ExecuteIntent, intent, text)
+	if not ok then
+		title, body = "Erro na execucao", tostring(title)
+	end
+
+	local meta = "Encaixe: " .. tostring(intent) .. " | " .. conf .. "% | termos: " .. table.concat(hits, ", ") ..
+		"\nVerificacao: " .. tostring(reason) .. "\nEvidencia: " .. tostring(#evidence) .. " linhas"
+
+	table.insert(AIHistory, { Command = text, Intent = intent, Confidence = conf })
+	while #AIHistory > 30 do table.remove(AIHistory, 1) end
+	NAI_RecordEvent(intent, text)
+
+	NAI_Show(tostring(title), tostring(body), meta)
+	NexusAI.Busy = false
+end
+
+-- ===== RADAR LIVE =====
+local function NAI_LiveStart()
+	if NexusAI.Monitor then return end
+
+	table.insert(NexusAI.LiveConns, Workspace.DescendantAdded:Connect(function(obj)
+		if not Alive() or not NexusAI.Enabled then return end
+		local cat = NAI_ClassifyLiveText(obj.Name)
+		if cat then NAI_RecordLiveSignal(cat, "mundo", obj.Name) end
+	end))
+
+	table.insert(NexusAI.LiveConns, PlayerGui.DescendantAdded:Connect(function(obj)
+		if not Alive() or not NexusAI.Enabled then return end
+		if obj:IsA("TextLabel") and not NAI_IsExcludedGui(obj) then
+			local cat = NAI_ClassifyLiveText(obj.Text or "")
+			if cat then NAI_RecordLiveSignal(cat, "gui", tostring(obj.Text)) end
+		end
+	end))
+
+	NexusAI.Monitor = task.spawn(function()
+		while Alive() do
+			task.wait(2)
+			if not NexusAI.Enabled then continue end
+			local scan = NAI_TripleScan()
+			for _, w in ipairs(scan.World) do
+				NAI_RecordLiveSignal(w.Category, "scan", w.Name)
+			end
+			for _, txt in ipairs(scan.Gui) do
+				local cat = NAI_ClassifyLiveText(txt)
+				if cat then NAI_RecordLiveSignal(cat, "scan-gui", txt) end
+			end
+		end
+	end)
+end
+
+local function NAI_LiveStop()
+	for _, c in ipairs(NexusAI.LiveConns) do pcall(function() c:Disconnect() end) end
+	table.clear(NexusAI.LiveConns)
+	if NexusAI.Monitor then
+		pcall(task.cancel, NexusAI.Monitor)
+		NexusAI.Monitor = nil
+	end
+end
+
+local AIInput
+
+local function NAI_Stop()
+	NAI_LiveStop()
+	pcall(function() _G.NexusGeoStop() end)
+	pcall(Stop)
+	if _G.NexusVIP and _G.NexusVIP.Stop then pcall(_G.NexusVIP.Stop) end
+	LAG.Restore()
+	LAG.HideScreen()
+	RestaurarSky()
+	ClearPredict()
+	MiniKill()
+	for _, c in ipairs(DIVE.Conns) do pcall(function() c:Disconnect() end) end
+	if BallCache.Conn then pcall(function() BallCache.Conn:Disconnect() end) end
+end
+
+_G.NexusAIStop = NAI_Stop
+
+-- ===== HUB =====
 _G.NexusLoadHub = function()
-	SetLoadingTarget(25)
-	TimerStop = false
-	Expiring = false
-	if HotkeyConn then HotkeyConn:Disconnect() HotkeyConn = nil end
-	local HotkeysOn = true
-	local ExpireKey
-	RemoveBlur()
+	if not Alive() then return end
 	FreshWindUI("Nexus")
-	task.wait(0.4)
-	SetLoadingTarget(45)
+	ApplyNexusBackground()
 
-	MainWindow = WindUI:CreateWindow({
+	local MainWindow = WindUI:CreateWindow({
 		Title = "NEXUS HUB",
 		Author = "Angel e PH",
-		Folder = "NexusHub",
-		Size = FitSize(520, 360),
-		Transparent = true,
-		Theme = "Dark",
-		SideBarWidth = IS_MOBILE and 130 or 140,
+		Size = FitSize(560, 380),
+		Theme = "Nexus",
 		HasOutline = false,
-		Resizable = true,
+		Transparent = true,
 	})
 
 	AddTag(MainWindow, { Title = "NEXUS HUB", Color = Color3.fromHex("#d9d9d9"), Radius = 6 })
-	AddTag(MainWindow, { Title = "discord.gg/BkwDjRB4w", Color = Color3.fromHex("#999999"), Radius = 6 })
-
 	PolishWindow(MainWindow)
-	SetLoadingTarget(60)
 
-	local StatusTab = AddTab(MainWindow, { Title = "Status", Border = true })
+	local InfoTab    = AddTab(MainWindow, { Title = "Painel", Border = true })
+	local DisasterTab = AddTab(MainWindow, { Title = "Desastres", Border = true })
+	local LiveTab    = AddTab(MainWindow, { Title = "Radar Live", Border = true })
+	local AITab      = AddTab(MainWindow, { Title = "Comando IA", Border = true })
+	local CreditsTab = AddTab(MainWindow, { Title = "Creditos", Border = true })
 
-	AddSection(StatusTab, { Title = "Controles Rapidos" })
+	-- PAINEL
+	AddSection(InfoTab, { Title = "Central NEXUS" })
+	local StateLabel = AddParagraph(InfoTab, { Title = "Estado", Desc = "Carregando..." })
+	local ScanLabel = AddParagraph(InfoTab, { Title = "Leitura", Desc = "Execute uma varredura." })
 
-	local Toggles = {}
-	local MiniUpdate = function() end
-	local MiniSetVisible = function() end
-	local function Refresh()
-		if Cfg.AutoDive or Cfg.AutoCatch or Cfg.AutoPosition or Cfg.Predict or Cfg.ReachOn or Cfg.ReachActive then Start() else Stop() end
-	end
-	local function PushToggle(key, v)
-		local t = Toggles[key]
-		if type(t) == "table" and type(t.Set) == "function" then pcall(function() t:Set(v) end) end
-	end
-	local function SetAutoDive(v)
-		v = v and true or false
-		if Cfg.AutoDive == v then return end
-		Cfg.AutoDive = v
-		Refresh()
-		PushToggle("Dive", v)
-		MiniUpdate()
-		Notify({ Title = "Defesa Automatica", Content = v and "ATIVADA" or "DESATIVADA", Duration = 2, Icon = v and "check" or "x" })
-	end
-	local function SetAutoCatch(v)
-		v = v and true or false
-		if Cfg.AutoCatch == v then return end
-		Cfg.AutoCatch = v
-		Refresh()
-		PushToggle("Catch", v)
-		MiniUpdate()
-		Notify({ Title = "Defesa de Bola", Content = v and "ATIVADA" or "DESATIVADA", Duration = 2, Icon = v and "check" or "x" })
-	end
-	local function SetAutoPosition(v)
-		v = v and true or false
-		if Cfg.AutoPosition == v then return end
-		Cfg.AutoPosition = v
-		if not v and Humanoid then pcall(function() Humanoid:Move(Vector3.zero, false) end) end
-		Refresh()
-		Notify({ Title = "Auto Posicionamento", Content = v and "ATIVADO" or "DESATIVADO", Duration = 2, Icon = v and "check" or "x" })
-	end
-	local function SetPredict(v)
-		v = v and true or false
-		if Cfg.Predict == v then return end
-		SetCfg("Predict", v)
-		if not v then ClearPredict() end
-		Refresh()
-		PushToggle("Predict", v)
-		Notify({ Title = "Trajetoria", Content = v and "ATIVADA" or "DESATIVADA", Duration = 2, Icon = v and "check" or "x" })
+	AddButton(InfoTab, { Title = "Varredura completa", Desc = "Gui, chat e mundo em uma passada.", Callback = function()
+		local scan = NAI_TripleScan()
+		SetParagraph(ScanLabel, "Varredura",
+			"Gui: " .. tostring(#scan.Gui) .. " | Chat: " .. tostring(#scan.Chat) .. " | Mundo: " .. tostring(#scan.World))
+	end })
+
+	AddButton(InfoTab, { Title = "Resetar leituras", Callback = function()
+		table.clear(NexusAI.Events)
+		table.clear(NexusAI.Live)
+		SetParagraph(ScanLabel, "Leitura", "Eventos e sinais limpos.")
+	end })
+
+	-- DESASTRES
+	AddSection(DisasterTab, { Title = "Eventos" })
+	local DisasterLabel = AddParagraph(DisasterTab, { Title = "Leitura", Desc = "Nenhum evento selecionado." })
+
+	local function DisasterButton(label, key)
+		AddButton(DisasterTab, { Title = label, Desc = "Solicita ao servidor.", Callback = function()
+			local ok, msg = NAI_RequestAdmin("StartDisaster", key)
+			SetParagraph(DisasterLabel, ok and "Iniciado" or "Falha", tostring(msg))
+		end })
 	end
 
-	local function SetLag(v)
-		v = v and true or false
-		if Cfg.LagOn == v then return end
-		Cfg.LagOn = v
-		_G.NexusLag = v or nil
+	DisasterButton("Tsunami", "tsunami")
+	DisasterButton("Tornado", "tornado")
+	DisasterButton("Terremoto", "earthquake")
+	DisasterButton("Vulcao", "volcano")
+	DisasterButton("Meteoro", "meteor")
+	DisasterButton("Enchente", "flood")
+
+	-- RADAR LIVE
+	AddSection(LiveTab, { Title = "Monitor" })
+	local LiveLabel = AddParagraph(LiveTab, { Title = "Sinais", Desc = "Radar desligado." })
+
+	AddToggle(LiveTab, { Title = "Radar ligado", Value = false, Callback = function(v)
+		NexusAI.Enabled = v
 		if v then
-			LAG.Run(Cfg.LagLevel)
+			NAI_LiveStart()
+			SetParagraph(LiveLabel, "Sinais", "Radar ativo.")
 		else
-			LAG.HideScreen()
-			LAG.Restore()
-			Notify({ Title = "Otimizador de Lag", Content = "DESATIVADO (visual restaurado)", Duration = 3 })
+			NAI_LiveStop()
+			SetParagraph(LiveLabel, "Sinais", "Radar desligado.")
 		end
-	end
-
-	local REACH_VALUES = {}
-	for i = 7, 20 do REACH_VALUES[#REACH_VALUES + 1] = string.format("%.1f", i / 2) end
-	local ReachDropdown
-	local function SetReach(v)
-		v = v and true or false
-		if Cfg.ReachOn == v then return end
-		Cfg.ReachOn = v
-		ReachSphereUpdate()
-		Refresh()
-		PushToggle("Reach", v)
-		MiniUpdate()
-		Notify({ Title = "Reach", Content = v and ("ATIVADO - " .. string.format("%.1f", Cfg.ReachDist)) or "DESATIVADO", Duration = 2, Icon = v and "check" or "x" })
-	end
-	local function SetReachDist(v)
-		v = math.clamp(math.floor((tonumber(v) or 5) * 2 + 0.5) / 2, 3.5, 10)
-		if Cfg.ReachDist == v then return end
-		SetCfg("ReachDist", v)
-		ReachSphereUpdate()
-		MiniUpdate()
-		if ReachDropdown then
-			local label = string.format("%.1f", v)
-			pcall(function() ReachDropdown:Select(label) end)
-		end
-	end
-
-	Toggles.Position = AddToggle(StatusTab, {
-		Title = "Auto Posicionamento",
-		Desc = "Move o goleiro em direcao ao ponto previsto da bola, limitado a 12 studs por ajuste.",
-		Value = Cfg.AutoPosition,
-		Callback = function(v) SetAutoPosition(v) end,
-	})
-	Refresh()
-
-	-- ===== BOTAO FLUTUANTE NEXUS HUB =====
-	do
-		DestroyMini()
-		local isOpen = true
-		local gui = Instance.new("ScreenGui")
-		gui.Name = "NexusMini"
-		gui.ResetOnSpawn = false
-		gui.IgnoreGuiInset = true
-		gui.DisplayOrder = 827
-		gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
-		local okParent = pcall(function() gui.Parent = (gethui and gethui()) or CoreGui end)
-		if not okParent or not gui.Parent then gui.Parent = PlayerGui end
-		MiniGui = gui
-
-		local pill = Instance.new("Frame")
-		pill.Size = UDim2.fromOffset(190, 56)
-		pill.Position = UDim2.new(0, 20, 0.5, -28)
-		pill.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-		pill.BorderSizePixel = 0
-		pill.Parent = gui
-		local pc = Instance.new("UICorner") pc.CornerRadius = UDim.new(0, 28) pc.Parent = pill
-
-		local line = Instance.new("Frame")
-		line.Size = UDim2.new(0.7, 0, 0, 3)
-		line.Position = UDim2.new(0.15, 0, 1, -8)
-		line.BackgroundColor3 = Color3.fromRGB(255, 210, 0)
-		line.BorderSizePixel = 0
-		line.Parent = pill
-		local lc = Instance.new("UICorner") lc.CornerRadius = UDim.new(1, 0) lc.Parent = line
-
-		local title = Instance.new("TextLabel")
-		title.Size = UDim2.new(0, 120, 1, -8)
-		title.Position = UDim2.fromOffset(14, 0)
-		title.BackgroundTransparency = 1
-		title.Text = "NEXUS HUB"
-		title.TextColor3 = Color3.fromRGB(255, 255, 255)
-		title.TextSize = 16
-		title.Font = Enum.Font.GothamBold
-		title.TextXAlignment = Enum.TextXAlignment.Left
-		title.Parent = pill
-
-		local div = Instance.new("Frame")
-		div.Size = UDim2.new(0, 1, 0.5, 0)
-		div.Position = UDim2.new(0, 134, 0.25, -2)
-		div.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
-		div.BorderSizePixel = 0
-		div.Parent = pill
-
-		local act = Instance.new("TextLabel")
-		act.Size = UDim2.new(0, 54, 1, -8)
-		act.Position = UDim2.new(1, -56, 0, 0)
-		act.BackgroundTransparency = 1
-		act.TextSize = 13
-		act.Font = Enum.Font.GothamBold
-		act.Parent = pill
-
-		local function paint()
-			act.Text = isOpen and "Fechar" or "Abrir"
-			act.TextColor3 = isOpen and Color3.fromRGB(190, 190, 190) or Color3.fromRGB(255, 210, 0)
-			pill.BackgroundColor3 = isOpen and Color3.fromRGB(50, 50, 50) or Color3.fromRGB(32, 32, 32)
-		end
-
-		-- abre/fecha o menu (liga/desliga a tela do WindUI; o botao em si fica sempre visivel)
-		local function SetHubOpen(open)
-			isOpen = open and true or false
-			for _, parent in ipairs(GetGuiParents()) do
-				pcall(function()
-					for _, g in ipairs(parent:GetChildren()) do
-						if IsWindUiGui(g) then g.Enabled = isOpen end
-					end
-				end)
-			end
-			paint()
-		end
-		local function ToggleHub() SetHubOpen(not isOpen) end
-		paint()
-
-		-- tecla K
-		table.insert(MiniConns, UserInputService.InputBegan:Connect(function(input, gp)
-			if gp or not Alive() then return end
-			if input.KeyCode == Enum.KeyCode.K then ToggleHub() end
-		end))
-
-		-- clicar no botao (em qualquer lugar) abre/fecha; arrastar move
-		local dragging, moved, dragStart, startPos = false, false, nil, nil
-		table.insert(MiniConns, pill.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				dragging, moved = true, false
-				dragStart = input.Position
-				startPos = pill.Position
-			end
-		end))
-		table.insert(MiniConns, UserInputService.InputChanged:Connect(function(input)
-			if not dragging then return end
-			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				local d = input.Position - dragStart
-				if not moved and d.Magnitude < 6 then return end
-				moved = true
-				local v = GetViewport()
-				local x = math.clamp(startPos.X.Offset + d.X, 0, math.max(0, v.X - pill.AbsoluteSize.X))
-				local y = math.clamp(startPos.Y.Offset + d.Y, 0, math.max(0, v.Y - pill.AbsoluteSize.Y))
-				pill.Position = UDim2.fromOffset(x, y)
-			end
-		end))
-		table.insert(MiniConns, UserInputService.InputEnded:Connect(function(input)
-			if not dragging then return end
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				dragging = false
-				if not moved then ToggleHub() end
-			end
-		end))
-	end
-
-	HotkeyConn = UserInputService.InputBegan:Connect(function(input, gp)
-		if gp or not Alive() or not HotkeysOn then return end
-		if input.KeyCode == Enum.KeyCode.F then
-			pcall(function() _G.NexusVIP.Toggle("dive") end)
-		elseif input.KeyCode == Enum.KeyCode.G then
-			pcall(function() _G.NexusVIP.Toggle("catch") end)
-		end
-	end)
-
-	AddSection(StatusTab, { Title = "Estado do Hub" })
-
-	local StatusParagraph = AddParagraph(StatusTab, {
-		Title = "Sistema",
-		Desc = "Key: Carregando...",
-	})
-
-	local BallStatusLabel = AddParagraph(StatusTab, {
-		Title = "Bola",
-		Desc = "Nenhuma bola detectada.",
-	})
-
-	AddButton(StatusTab, {
-		Title = "Atualizar Status",
-		Desc = "Forca atualizacao das informacoes",
-		Callback = function()
-			local ball = GetBall()
-			local ballTxt = ball and ("Detectada a " .. math.floor((ball.Position - (Root and Root.Position or Vector3.zero)).Magnitude) .. " studs") or "Nenhuma bola detectada."
-			SetParagraph(BallStatusLabel, "Bola", ballTxt)
-			Notify({ Title = "Status", Content = "Atualizado!", Duration = 2 })
-		end,
-	})
-
-	AddSection(StatusTab, { Title = "Atalhos" })
-
-	AddParagraph(StatusTab, {
-		Title = "Teclas",
-		Desc = "K - Abre/Fecha o Hub (PC)\nBotao NEXUS HUB (cinza) - Abre/Fecha\nF - Auto Dive\nG - Auto Catch\n\nUse as abas a esquerda pra navegar.",
-	})
-
-	AddButton(StatusTab, {
-		Title = "Resetar Key",
-		Desc = "Apaga sua key salva e forca digitar de novo.",
-		Callback = function()
-			ClearSavedKey()
-			Notify({ Title = "Key", Content = "Key apagada! Voltando para a tela de key...", Duration = 3 })
-			task.delay(1.2, function() if ExpireKey then ExpireKey() end end)
-		end,
-	})
-
-	SetLoadingTarget(72)
-
-	local FieldTab = AddTab(MainWindow, { Title = "Campo", Border = true })
-
-	AddSection(FieldTab, { Title = "Cor do Gramado" })
-	AddDropdown(FieldTab, {
-		Title = "Escolher Cor do Campo",
-		Desc = "Altera apenas a cor do gramado/campo de futebol.",
-		Multi = false,
-		Value = "Verde",
-		Values = { "Preto", "Azul", "Ciano", "Verde", "Verde Escuro" },
-		Callback = function(v)
-			local selectedColor = FieldColors[v]
-			if selectedColor then
-				SetFieldColor(selectedColor)
-				Notify({ Title = "Campo", Content = "Cor do campo alterada para " .. v .. "!", Duration = 3 })
-			end
-		end,
-	})
-	AddButton(FieldTab, {
-		Title = "Restaurar Cor Original",
-		Desc = "Volta a cor padrao do campo.",
-		Callback = function()
-			RestoreFieldColor()
-			Notify({ Title = "Campo", Content = "Cor original do campo restaurada!", Duration = 3 })
-		end,
-	})
-
-	local SkyTab = AddTab(MainWindow, { Title = "Sky", Border = true })
-
-	AddSection(SkyTab, { Title = "Skies Disponiveis" })
-	AddButton(SkyTab, { Title = "Green Sky",     Icon = "lucide:cloud", Callback = function() ForceSky("113859918879279") Notify({ Title = "Sky", Content = "Green Sky aplicado",     Duration = 3 }) end })
-	AddButton(SkyTab, { Title = "Pink Sky",      Icon = "lucide:cloud", Callback = function() ForceSky("96902346573845")  Notify({ Title = "Sky", Content = "Pink Sky aplicado",      Duration = 3 }) end })
-	AddButton(SkyTab, { Title = "Minecraft Sky", Callback = function() ForceSky("96736589365838")  Notify({ Title = "Sky", Content = "Minecraft Sky aplicado", Duration = 3 }) end })
-
-	AddSection(SkyTab, { Title = "Restaurar" })
-	AddButton(SkyTab, {
-		Title = "Restaurar Sky Original",
-		Desc = "Volta o ceu original do jogo.",
-		Callback = function()
-			RestaurarSky()
-			Notify({ Title = "Sky", Content = "Sky restaurado", Duration = 3 })
-		end,
-	})
-	SetLoadingTarget(84)
-
-	SetLoadingTarget(92)
-
-	local okVIP, errVIP = pcall(function() _G.NexusVIP.Build(MainWindow) end)
-	if not okVIP then warn("NEXUS VIP erro: " .. tostring(errVIP)) end
-
-	--===============================================================
-	-- NEXUS AI CORE v2.0 - modulo aditivo, preserva o HUB original
-	--===============================================================
-	local NexusAI = {
-		Running = true,
-		Monitor = false,
-		Connections = {},
-		Events = {},
-		LastScan = nil,
-		LastScanAt = 0,
-		Memory = {},
-		IntentStats = {},
-		LastAnalysis = nil,
-		Command = "",
-		MaxPerRoot = 700,
-	}
-
-	local function NAI_Log(kind, message)
-		local entry = { Time = os.date("%H:%M:%S"), Kind = tostring(kind), Message = tostring(message) }
-		table.insert(NexusAI.Events, 1, entry)
-		while #NexusAI.Events > 30 do table.remove(NexusAI.Events) end
-	end
-
-	local function NAI_Normalize(value)
-		local s = string.lower(tostring(value or ""))
-		local map = {
-			["á"]="a",["à"]="a",["ã"]="a",["â"]="a",["é"]="e",["ê"]="e",["í"]="i",["ó"]="o",["ô"]="o",["õ"]="o",["ú"]="u",["ç"]="c",
-			["Á"]="a",["À"]="a",["Ã"]="a",["Â"]="a",["É"]="e",["Ê"]="e",["Í"]="i",["Ó"]="o",["Ô"]="o",["Õ"]="o",["Ú"]="u",["Ç"]="c",
-		}
-		for a,b in pairs(map) do s = s:gsub(a,b) end
-		s = s:gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
-		return s
-	end
-
-	local function NAI_HasAny(text, words)
-		for _, word in ipairs(words) do if text:find(word, 1, true) then return true end end
-		return false
-	end
-
-	local function NAI_Stop()
-		NexusAI.Running = false
-		NexusAI.Monitor = false
-		for _, connection in ipairs(NexusAI.Connections) do pcall(function() connection:Disconnect() end) end
-		table.clear(NexusAI.Connections)
-	end
-	_G.NexusAIStop = NAI_Stop
-
-	local function NAI_GetPlayers()
-		local list = {}
-		local localCharacter = Player.Character
-		local localRoot = localCharacter and localCharacter:FindFirstChild("HumanoidRootPart")
-		for _, p in ipairs(Players:GetPlayers()) do
-			local character = p.Character
-			local root = character and character:FindFirstChild("HumanoidRootPart")
-			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-			local distance = root and localRoot and math.floor((root.Position - localRoot.Position).Magnitude) or nil
-			local health = humanoid and math.floor(humanoid.Health) or nil
-			table.insert(list, { Name = p.Name, Display = p.DisplayName, Distance = distance, Health = health })
-		end
-		return list
-	end
-
-	local function NAI_GetTools()
-		local found, seen = {}, {}
-		local containers = { Player:FindFirstChildOfClass("Backpack"), Player.Character }
-		for _, container in ipairs(containers) do
-			if container then
-				for _, obj in ipairs(container:GetChildren()) do
-					if obj:IsA("Tool") and not seen[obj] then
-						seen[obj] = true
-						table.insert(found, obj.Name)
-					end
-				end
-			end
-		end
-		return found
-	end
-
-	local NAI_HAZARDS = { "tsunami", "tornado", "tornado", "earthquake", "quake", "volcano", "lava", "meteor", "meteoroid", "flood", "blizzard", "acid", "sandstorm", "thunder", "fire", "disaster", "hazard", "danger", "warning", "evacuate" }
-	local NAI_TOOLS = { "gear", "tool", "sword", "medkit", "heal", "speed", "balloon", "coil", "grapple", "flashlight" }
-
-	local function NAI_TripleScan()
-		local roots = {
-			{ Name = "Workspace", Object = Workspace },
-			{ Name = "Lighting", Object = Lighting },
-			{ Name = "PlayerGui", Object = PlayerGui },
-			{ Name = "ReplicatedStorage", Object = ReplicatedStorage },
-		}
-		local report = { Objects = 0, Hazards = {}, ToolHints = {}, Roots = {}, Players = NAI_GetPlayers(), LocalTools = NAI_GetTools() }
-		local seen = {}
-		for _, rootInfo in ipairs(roots) do
-			local ok, descendants = pcall(function() return rootInfo.Object:GetDescendants() end)
-			local count = 0
-			if ok and descendants then
-				for _, obj in ipairs(descendants) do
-					count += 1
-					if count > NexusAI.MaxPerRoot then break end
-					local name = NAI_Normalize(obj.Name)
-					if not seen[obj] then
-						seen[obj] = true
-						report.Objects += 1
-						if NAI_HasAny(name, NAI_HAZARDS) and #report.Hazards < 25 then
-							table.insert(report.Hazards, rootInfo.Name .. ": " .. obj.Name .. " [" .. obj.ClassName .. "]")
-						end
-						if obj:IsA("Tool") or NAI_HasAny(name, NAI_TOOLS) then
-							if #report.ToolHints < 20 then table.insert(report.ToolHints, rootInfo.Name .. ": " .. obj.Name) end
-						end
-					end
-				end
-			end
-			table.insert(report.Roots, rootInfo.Name .. "=" .. tostring(count))
-		end
-		NexusAI.LastScan = report
-		NexusAI.LastScanAt = os.clock()
-		NAI_Log("SCAN", "Varredura tripla concluida: " .. report.Objects .. " objetos verificados.")
-		return report
-	end
-
-	local function NAI_FormatList(items, limit, emptyText)
-		if not items or #items == 0 then return emptyText end
-		local out = {}
-		for i = 1, math.min(#items, limit or 8) do out[#out + 1] = "- " .. tostring(items[i]) end
-		if #items > (limit or 8) then out[#out + 1] = "... +" .. (#items - (limit or 8)) .. " outros" end
-		return table.concat(out, "\n")
-	end
-
-	local AITab = AddTab(MainWindow, { Title = "NEXUS AI", Border = true })
-	AddSection(AITab, { Title = "NEXUS CORE | Inteligencia local" })
-	local AIStatus = AddParagraph(AITab, { Title = "Sistema", Desc = "CORE iniciado. Aguardando comando." })
-	local AIOutput = AddParagraph(AITab, { Title = "Resposta", Desc = "Digite ajuda para ver os comandos." })
-	local AIInputValue = ""
-
-	local function NAI_Show(title, desc)
-		SetParagraph(AIOutput, title, desc)
-	end
-
-	local function NAI_Status()
-		local report = NexusAI.LastScan
-		local scanText = report and (tostring(report.Objects) .. " objetos verificados") or "Ainda nao executada"
-		local status = "CORE: " .. (NexusAI.Running and "ONLINE" or "OFFLINE") .. "\nMonitor: " .. (NexusAI.Monitor and "ATIVO" or "PARADO") .. "\nUltima varredura: " .. scanText .. "\nRegistros: " .. #NexusAI.Events
-		NAI_Show("Status do NEXUS", status)
-	end
-
-	local function NAI_Scan()
-		local report = NAI_TripleScan()
-		local hazardText = NAI_FormatList(report.Hazards, 10, "Nenhum indicador de desastre encontrado pelos nomes dos objetos.")
-		local toolText = NAI_FormatList(report.ToolHints, 8, "Nenhuma ferramenta/indicador encontrado.")
-		local rootText = table.concat(report.Roots, " | ")
-		NAI_Show("TRIPLE SCAN | Concluido", "Objetos verificados: " .. report.Objects .. "\n" .. rootText .. "\n\nPossiveis ameacas:\n" .. hazardText .. "\n\nFerramentas visiveis:\n" .. toolText .. "\n\nAviso: nomes sao apenas indicadores; confirme visualmente o evento.")
-	end
-
-	--===============================================================
-	-- NEXUS BRAIN v2.0 - interpretacao, evidencias, permissao e memoria
-	-- Motor heuristico local; nao se apresenta como modelo de IA remoto.
-	--===============================================================
-	NexusAI.Memory = NexusAI.Memory or {}
-	NexusAI.IntentStats = NexusAI.IntentStats or {}
-	NexusAI.LastAnalysis = nil
-	NexusAI.LastScanAt = NexusAI.LastScanAt or 0
-
-	local NAI_INTENT_RULES = {
-		{ Name = "SERVER_GEAR", Terms = { "puxar gear", "dar gear", "spawn gear", "criar gear", "give gear", "conceder gear", "dar ferramenta" } },
-		{ Name = "SERVER_ADMIN", Terms = { "destruir todos", "destrui todos", "matar todos", "matar geral", "kill all", "matar jogador", "banir jogador", "teleportar jogador", "controlar jogador", "iniciar tsunami", "spawn tsunami", "iniciar desastre", "forcar evento" } },
-		{ Name = "EQUIP_LOCAL", Terms = { "equipar ", "equipa ", "colocar ferramenta", "usar ferramenta", "vestir ferramenta" } },
-		{ Name = "MEMORY_CLEAR", Terms = { "limpar memoria", "apagar memoria", "esquecer historico de comandos" } },
-		{ Name = "MONITOR_OFF", Terms = { "monitor off", "parar monitor", "desligar monitor", "parar spy", "parar vigilancia" } },
-		{ Name = "MONITOR_ON", Terms = { "monitor on", "iniciar monitor", "ligar monitor", "vigiar", "iniciar vigilancia", "ativar spy" } },
-		{ Name = "HELP", Terms = { "ajuda", "help", "comandos", "o que voce faz", "como funciona" } },
-		{ Name = "STATUS", Terms = { "status", "situacao", "estado do hub", "estado do sistema" } },
-		{ Name = "PLAYERS", Terms = { "jogadores", "players", "quem esta", "quem ta", "quem entrou", "quantos jogadores", "lista de players", "quem esta vivo" } },
-		{ Name = "TOOLS", Terms = { "ferramentas", "gear", "tools", "inventario", "meus itens", "lista de gear", "procurar gear" } },
-		{ Name = "SCAN", Terms = { "scan", "varrer", "varre", "analisa", "analise", "analisar", "investigar", "olha o mapa", "ver mapa", "o que esta acontecendo", "o que acontece", "analisar mapa", "analisar servidor", "verificar ambiente" } },
-		{ Name = "DISASTER", Terms = { "desastre", "ameaca", "perigo", "tsunami", "tornado", "terremoto", "meteor", "vulcao", "enchente" } },
-		{ Name = "STRATEGY", Terms = { "estrategia", "como sobreviver", "o que eu faco", "o que fazer", "me ajuda", "rota de fuga", "onde me esconder" } },
-		{ Name = "HISTORY", Terms = { "historico", "logs", "registros", "ultimos eventos" } },
-		{ Name = "MEMORY", Terms = { "memoria", "aprendeu o que", "padroes da sessao", "comandos frequentes" } },
-	}
-
-	local NAI_ALLOWED_INTENTS = {
-		HELP = true, STATUS = true, PLAYERS = true, TOOLS = true, SCAN = true,
-		DISASTER = true, STRATEGY = true, HISTORY = true, MEMORY = true,
-		MEMORY_CLEAR = true, MONITOR_ON = true, MONITOR_OFF = true,
-		EQUIP_LOCAL = true,
-	}
-
-	local function NAI_ClassifyIntent(raw)
-		local command = NAI_Normalize(raw)
-		local bestName, bestScore, bestTerms = nil, 0, {}
-		for _, rule in ipairs(NAI_INTENT_RULES) do
-			local score, hits = 0, {}
-			for _, term in ipairs(rule.Terms) do
-				if string.find(command, term, 1, true) then
-					local weight = string.find(term, " ", 1, true) and 2 or 1
-					score += weight
-					table.insert(hits, term)
-				end
-			end
-			if score > bestScore then
-				bestName, bestScore, bestTerms = rule.Name, score, hits
-			end
-		end
-		local confidence = bestScore > 0 and math.min(0.94, 0.50 + (0.08 * math.min(bestScore, 5))) or 0
-		return {
-			Name = bestName or "UNKNOWN",
-			Score = bestScore,
-			Confidence = confidence,
-			Hits = bestTerms,
-			Normalized = command,
-		}
-	end
-
-	local function NAI_ExtractEquipTarget(command)
-		local target = NAI_Normalize(command)
-		for _, prefix in ipairs({ "equipar ", "equipa ", "colocar ferramenta ", "usar ferramenta ", "vestir ferramenta " }) do
-			if string.sub(target, 1, #prefix) == prefix then
-				target = string.sub(target, #prefix + 1)
-				break
-			end
-		end
-		for _, prefix in ipairs({ "minha ", "meu ", "a ", "o ", "uma ", "um " }) do
-			if string.sub(target, 1, #prefix) == prefix then target = string.sub(target, #prefix + 1) end
-		end
-		return target:gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
-	end
-
-	local function NAI_Remember(command, intent, confidence, result)
-		local entry = {
-			Time = os.date("%H:%M:%S"),
-			Command = tostring(command),
-			Intent = tostring(intent),
-			Confidence = tonumber(confidence) or 0,
-			Result = tostring(result or ""),
-		}
-		table.insert(NexusAI.Memory, 1, entry)
-		while #NexusAI.Memory > 50 do table.remove(NexusAI.Memory) end
-		NexusAI.IntentStats[intent] = (NexusAI.IntentStats[intent] or 0) + 1
-		NexusAI.LastAnalysis = entry
-	end
-
-	local function NAI_GetFreshScan()
-		if not NexusAI.LastScan or (os.clock() - (NexusAI.LastScanAt or 0)) > 5 then
-			return NAI_TripleScan()
-		end
-		return NexusAI.LastScan
-	end
-
-	local function NAI_GatherEvidence(intent, command)
-		local evidence = { Summary = "Contexto local consultado.", Data = nil }
-		if intent == "SCAN" or intent == "DISASTER" or intent == "STRATEGY" then
-			evidence.Data = NAI_GetFreshScan()
-			evidence.Summary = "Varredura local: " .. tostring(evidence.Data.Objects or 0) .. " objetos; " .. tostring(#(evidence.Data.Hazards or {})) .. " indicadores de perigo por nome."
-		elseif intent == "PLAYERS" then
-			evidence.Data = NAI_GetPlayers()
-			evidence.Summary = "Lista local de jogadores: " .. tostring(#evidence.Data) .. " entradas."
-		elseif intent == "TOOLS" or intent == "EQUIP_LOCAL" then
-			evidence.Data = NAI_GetTools()
-			evidence.Summary = "Inventario local: " .. tostring(#evidence.Data) .. " ferramentas visiveis na mochila/personagem."
-		elseif intent == "STATUS" then
-			evidence.Summary = "Estado do CORE e ultima varredura consultados."
-		elseif intent == "MONITOR_ON" or intent == "MONITOR_OFF" then
-			evidence.Summary = "Estado do monitor local: " .. (NexusAI.Monitor and "ativo" or "parado") .. "."
-		elseif intent == "MEMORY" or intent == "MEMORY_CLEAR" then
-			evidence.Summary = "Memoria temporaria da sessao consultada."
-		elseif intent == "SERVER_ADMIN" or intent == "SERVER_GEAR" then
-			evidence.Summary = "A operacao solicitada depende de permissao e codigo no servidor do jogo."
-		elseif intent == "HISTORY" then
-			evidence.Summary = "Registro local com " .. tostring(#NexusAI.Events) .. " eventos."
-		else
-			evidence.Summary = "Nenhuma fonte local especifica para esta intencao."
-		end
-		return evidence
-	end
-
-	local function NAI_AuthorizeIntent(intent, command)
-		if intent == "SERVER_ADMIN" then
-			return false, "Acao administrativa bloqueada no cliente. Controle de jogadores/eventos exige codigo autorizado no servidor do seu proprio jogo."
-		elseif intent == "SERVER_GEAR" then
-			return false, "Conceder ou puxar gear exige autoridade no servidor. O cliente so pode equipar uma Tool que ja esteja no seu proprio inventario."
-		end
-		if not NAI_ALLOWED_INTENTS[intent] then
-			return false, "A intencao nao esta na lista de operacoes locais permitidas."
-		end
-		if intent == "EQUIP_LOCAL" then
-			local target = NAI_ExtractEquipTarget(command)
-			if target == "" then return false, "Informe o nome de uma ferramenta que ja esteja no seu inventario." end
-			local matched = false
-			for _, toolName in ipairs(NAI_GetTools()) do
-				if string.find(NAI_Normalize(toolName), target, 1, true) then matched = true break end
-			end
-			if not matched then return false, "A ferramenta solicitada nao foi encontrada na sua mochila/personagem." end
-		end
-		return true, "Operacao local permitida; nenhuma acao administrativa/remota sera chamada."
-	end
-
-	local function NAI_EquipOwnTool(command)
-		local target = NAI_ExtractEquipTarget(command)
-		local backpack = Player:FindFirstChildOfClass("Backpack")
-		local character = Player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if not humanoid then return false, "Seu personagem ainda nao possui um Humanoid ativo." end
-		for _, container in ipairs({ backpack, character }) do
-			if container then
-				for _, object in ipairs(container:GetChildren()) do
-					if object:IsA("Tool") and string.find(NAI_Normalize(object.Name), target, 1, true) then
-						local ok, err = pcall(function() humanoid:EquipTool(object) end)
-						if ok then return true, "Ferramenta equipada no seu proprio personagem: " .. object.Name end
-						return false, "Falha ao equipar ferramenta: " .. tostring(err)
-					end
-				end
-			end
-		end
-		return false, "A ferramenta nao esta mais disponivel no seu inventario."
-	end
-
-	local function NAI_SetMonitor(enabled)
-		if enabled then
-			if NexusAI.Monitor then return end
-			NexusAI.Monitor = true
-			for _, root in ipairs({ Workspace, Lighting, PlayerGui }) do
-				local ok, connection = pcall(function()
-					return root.DescendantAdded:Connect(function(object)
-						if not NexusAI.Running or not NexusAI.Monitor then return end
-						local name = NAI_Normalize(object.Name)
-					if NAI_HasAny(name, NAI_HAZARDS) then
-						NAI_Log("SINAL", root.Name .. ": " .. object.Name .. " [" .. object.ClassName .. "]")
-					end
-					end)
-				end)
-				if ok and connection then table.insert(NexusAI.Connections, connection) end
-			end
-			NAI_Log("MONITOR", "Monitor local ativado nos objetos novos de Workspace, Lighting e PlayerGui.")
-		else
-			NexusAI.Monitor = false
-			for _, connection in ipairs(NexusAI.Connections) do pcall(function() connection:Disconnect() end) end
-			table.clear(NexusAI.Connections)
-			NAI_Log("MONITOR", "Monitor local interrompido.")
-		end
-	end
-
-	local function NAI_MemorySummary()
-		local ranked = {}
-		for intent, count in pairs(NexusAI.IntentStats) do
-			table.insert(ranked, { Intent = intent, Count = count })
-		end
-		table.sort(ranked, function(a, b) return a.Count > b.Count end)
-		local lines = { "Comandos memorizados nesta sessao: " .. tostring(#NexusAI.Memory) }
-		for i = 1, math.min(#ranked, 6) do
-			table.insert(lines, "- " .. ranked[i].Intent .. ": " .. ranked[i].Count .. " vez(es)")
-		end
-		if #ranked == 0 then table.insert(lines, "- Ainda nao existem padroes registrados.") end
-		if NexusAI.LastAnalysis then
-			table.insert(lines, "Ultima intencao: " .. NexusAI.LastAnalysis.Intent .. " as " .. NexusAI.LastAnalysis.Time)
-		end
-		return table.concat(lines, "\n")
-	end
-
-	local function NAI_ExecuteIntent(intent, command, evidence)
-		if intent == "HELP" then
-			return "Manual do NEXUS BRAIN v2", "Exemplos: 'analisa o mapa', 'quem esta no servidor', 'lista meu gear', 'equipar espada', 'tem perigo?', 'como sobreviver?', 'vigiar', 'parar spy', 'status', 'historico', 'memoria'.\n\nO Brain usa regras locais e memoria temporaria; nao e um modelo remoto."
-		elseif intent == "STATUS" then
-			local scan = NexusAI.LastScan
-			return "Status do NEXUS", "CORE: " .. (NexusAI.Running and "ONLINE" or "OFFLINE") .. "\nMonitor: " .. (NexusAI.Monitor and "ATIVO" or "PARADO") .. "\nUltima varredura: " .. (scan and (tostring(scan.Objects) .. " objetos") or "nao executada") .. "\nMemoria da sessao: " .. tostring(#NexusAI.Memory) .. " comando(s)\nRegistros: " .. tostring(#NexusAI.Events)
-		elseif intent == "SCAN" then
-			local report = evidence.Data or NAI_GetFreshScan()
-			return "TRIPLE SCAN | Concluido", "Objetos verificados: " .. tostring(report.Objects) .. "\n" .. table.concat(report.Roots or {}, " | ") .. "\n\nPossiveis ameacas por nome:\n" .. NAI_FormatList(report.Hazards, 10, "Nenhum indicador encontrado.") .. "\n\nIndicadores de ferramentas:\n" .. NAI_FormatList(report.ToolHints, 8, "Nenhum indicador encontrado.") .. "\n\nAviso: nome de objeto e apenas uma pista; nao confirma um evento."
-		elseif intent == "PLAYERS" then
-			local lines = {}
-			for _, p in ipairs(evidence.Data or {}) do
-				local distance = p.Distance ~= nil and (tostring(p.Distance) .. " studs") or "distancia indisponivel"
-				local health = p.Health ~= nil and (" | HP " .. tostring(p.Health)) or ""
-				table.insert(lines, p.Name .. " (" .. p.Display .. ") - " .. distance .. health)
-			end
-			return "Player Radar", "Jogadores visiveis: " .. tostring(#lines) .. "\n" .. NAI_FormatList(lines, 20, "Nenhum jogador encontrado.")
-		elseif intent == "TOOLS" then
-			return "Gear Scanner", "Ferramentas no seu personagem/mochila:\n" .. NAI_FormatList(evidence.Data, 20, "Nenhuma Tool local encontrada.") .. "\n\nO scanner nao cria itens nem altera inventarios de outros jogadores."
-		elseif intent == "EQUIP_LOCAL" then
-			local ok, message = NAI_EquipOwnTool(command)
-			return ok and "Acao local confirmada" or "Nao foi possivel equipar", message
-		elseif intent == "DISASTER" then
-			local report = evidence.Data or {}
-			local hazards = report.Hazards or {}
-			if #hazards > 0 then
-				return "Disaster Brain | Indicadores encontrados", "Sinais por nome:\n" .. NAI_FormatList(hazards, 10, "Nenhum") .. "\n\nIsso nao confirma que um desastre esteja ativo. Confira os avisos e o ambiente do jogo."
-			end
-			return "Disaster Brain | Sem confirmacao", "Nao encontrei indicadores reconhecidos nos objetos verificados. Isso nao prova que o mapa esteja seguro; observe o ambiente e os avisos do jogo."
-		elseif intent == "STRATEGY" then
-			local report = evidence.Data or {}
-			if #(report.Hazards or {}) > 0 then
-				return "Estrategia de sobrevivencia", "Encontrei possiveis indicadores de perigo. Mantenha distancia, evite areas baixas ou instaveis e procure abrigo solido. Sinais detectados:\n" .. NAI_FormatList(report.Hazards, 8, "Nenhum") .. "\n\nAjuste a rota conforme o desastre realmente visivel."
-			end
-			return "Estrategia de sobrevivencia", "Sem ameaca confirmada pela varredura. Fique atento aos avisos, mantenha uma rota de fuga e evite ficar perto de estruturas instaveis."
-		elseif intent == "MONITOR_ON" then
-			NAI_SetMonitor(true)
-			return "SPY SENSOR | Ativo", "Monitoramento local ativo. Novos objetos com nomes associados a perigos serao registrados em Workspace, Lighting e PlayerGui."
-		elseif intent == "MONITOR_OFF" then
-			NAI_SetMonitor(false)
-			return "SPY SENSOR | Parado", "Monitoramento local interrompido e conexoes encerradas."
-		elseif intent == "HISTORY" then
-			local lines = {}
-			for i = 1, math.min(#NexusAI.Events, 12) do
-				local event = NexusAI.Events[i]
-				table.insert(lines, "[" .. event.Time .. "] " .. event.Kind .. ": " .. event.Message)
-			end
-			return "Registro de eventos", NAI_FormatList(lines, 12, "Nenhum evento registrado.")
-		elseif intent == "MEMORY" then
-			return "Memoria adaptativa | Sessao atual", NAI_MemorySummary() .. "\n\nA memoria e temporaria e sera zerada ao reiniciar o script."
-		elseif intent == "MEMORY_CLEAR" then
-			table.clear(NexusAI.Memory)
-			table.clear(NexusAI.IntentStats)
-			NexusAI.LastAnalysis = nil
-			return "Memoria limpa", "Padroes e comandos memorizados nesta sessao foram apagados. Os registros de eventos foram mantidos."
-		end
-		return "Intencao sem executor", "A intencao foi reconhecida, mas nao existe uma operacao implementada para ela."
-	end
-
-	local function NAI_ProcessCommand(raw)
-		if not NexusAI.Running then NAI_Show("CORE desligado", "Reabra o HUB para iniciar o NEXUS AI.") return end
-		local command = tostring(raw or "")
-		if NAI_Normalize(command) == "" then return end
-		NAI_Log("CMD", command)
-
-		-- Verificacao 1/3: classificar a intencao e medir a forca do encaixe lexical.
-		local analysis = NAI_ClassifyIntent(command)
-		local stageOne = analysis.Name ~= "UNKNOWN"
-		NAI_Log("BRAIN-1", "Intencao=" .. analysis.Name .. ", score=" .. tostring(analysis.Score))
-
-		-- Verificacao 2/3: consultar apenas as fontes locais relevantes a intencao.
-		local evidence = { Summary = "Sem consulta: intencao nao identificada.", Data = nil }
-		if stageOne then
-			local ok, result = pcall(NAI_GatherEvidence, analysis.Name, command)
-			if ok and result then
-				evidence = result
-			else
-				evidence.Summary = "Falha ao consultar o contexto local: " .. tostring(result)
-			end
-		end
-		NAI_Log("BRAIN-2", evidence.Summary)
-
-		-- Verificacao 3/3: permitir somente operacoes locais explicitamente listadas.
-		local authorized, permissionReason = false, "Comando nao reconhecido; nenhuma acao executada."
-		if stageOne then authorized, permissionReason = NAI_AuthorizeIntent(analysis.Name, command) end
-		NAI_Log("BRAIN-3", authorized and "Permitido: " .. permissionReason or "Bloqueado: " .. permissionReason)
-
-		local title, body
-		if not stageOne then
-			title = "Intencao nao reconhecida"
-			body = "Ainda nao encontrei uma funcao local correspondente a: '" .. command .. "'. Tente 'ajuda' para ver exemplos."
-		elseif not authorized then
-			title = "Acao bloqueada pela verificacao"
-			body = permissionReason
-		else
-			local ok, resultTitle, resultBody = pcall(NAI_ExecuteIntent, analysis.Name, command, evidence)
-			if ok then
-				title, body = resultTitle, resultBody
-			else
-				title, body = "Erro controlado", "A operacao local falhou: " .. tostring(resultTitle)
-			end
-		end
-
-		local resultLabel = authorized and "permitida" or "bloqueada"
-		local verification = "\n\nTRIPLA VERIFICACAO\n1. Intencao: " .. analysis.Name .. " (" .. (stageOne and "identificada" or "nao identificada") .. ")" ..
-			"\n2. Evidencias: " .. evidence.Summary ..
-			"\n3. Permissao: " .. resultLabel .. " - " .. permissionReason ..
-			"\nConfianca heuristica: " .. tostring(math.floor(analysis.Confidence * 100)) .. "% (nao e probabilidade de um modelo treinado)."
-
-		if analysis.Name == "MEMORY_CLEAR" then
-			NexusAI.LastAnalysis = nil
-		else
-			NAI_Remember(command, analysis.Name, analysis.Confidence, resultLabel)
-		end
-		NAI_Log("BRAIN", "Resultado=" .. resultLabel .. "; intent=" .. analysis.Name)
-		NAI_Show(title, tostring(body or "") .. verification)
-	end
-
-	AddInput(AITab, {
-		Title = "Comando em linguagem natural",
-		Desc = "Brain v2: interprete, evidencias e permissao em 3 verificacoes. Ex.: analisa o mapa, lista meu gear, equipar espada, vigiar",
-		Value = "",
-		Placeholder = "Diga o que deseja em linguagem natural...",
-		Callback = function(value) AIInputValue = tostring(value or "") end,
-	})
-	AddButton(AITab, { Title = "Executar comando", Desc = "Interpreta e executa uma acao local permitida.", Callback = function() NAI_ProcessCommand(AIInputValue) end })
-	AddButton(AITab, { Title = "Triple Scan agora", Desc = "Verifica Workspace, Lighting, PlayerGui e ReplicatedStorage.", Callback = NAI_Scan })
-	AddButton(AITab, { Title = "Status do sistema", Callback = NAI_Status })
-	AddButton(AITab, { Title = "Diagnostico do Brain v2", Desc = "Mostra a ultima intencao e a confianca heuristica.", Callback = function()
-		local last = NexusAI.LastAnalysis
-		local info = last and ("Ultimo comando: " .. last.Command .. "\nIntencao: " .. last.Intent .. "\nConfianca heuristica: " .. math.floor(last.Confidence * 100) .. "%\nResultado: " .. last.Result) or "Aguardando o primeiro comando."
-		NAI_Show("BRAIN v2 | Diagnostico", info .. "\n\nMotor local: ativo\nMemoria da sessao: " .. #NexusAI.Memory)
 	end })
-	AddButton(AITab, { Title = "Memoria da sessao", Desc = "Mostra os padroes observados nesta partida.", Callback = function() NAI_Show("Memoria adaptativa", NAI_MemorySummary()) end })
-	AddButton(AITab, { Title = "Limpar memoria", Desc = "Apaga padroes temporarios, mantendo os logs.", Callback = function()
-		table.clear(NexusAI.Memory)
-		table.clear(NexusAI.IntentStats)
-		NexusAI.LastAnalysis = nil
-		NAI_Log("MEMORY", "Memoria da sessao limpa pelo usuario.")
-		NAI_Show("Memoria limpa", "Padroes e comandos memorizados foram apagados.")
+
+	AddButton(LiveTab, { Title = "Atualizar resumo", Callback = function()
+		SetParagraph(LiveLabel, "Resumo", NAI_LiveSummary())
 	end })
-	AddButton(AITab, { Title = "Parar monitoramento", Desc = "Encerra as conexoes do sensor local.", Callback = function() NAI_ProcessCommand("monitor off") end })
-	NAI_Log("CORE", "NEXUS BRAIN v2 inicializado.")
-	SetParagraph(AIStatus, "NEXUS BRAIN v2 | ONLINE", "Bem-vindo " .. Player.DisplayName .. ". Interpretacao natural, tripla verificacao e memoria local estao ativos.\nDigite ajuda para consultar os comandos.")
-	NAI_Show("NEXUS AI pronto", "Ola " .. Player.DisplayName .. "! O que deseja neste server?\n\nDigite ajuda para ver os comandos disponiveis.")
 
-	local InfoTab = AddTab(MainWindow, { Title = "Creditos", Border = true })
+	AddButton(LiveTab, { Title = "Abrir janela GEO", Desc = "Perigos, rota segura e abrigo (tecla G).", Callback = function()
+		Notify({ Title = "NEXUS GEO", Content = "Use a janela GEO e a tecla G.", Duration = 4 })
+	end })
 
-	AddSection(InfoTab, { Title = "Informacoes" })
-	AddParagraph(InfoTab, {
-		Title = "NEXUS HUB",
-		Desc = "Creditos: Angel e PH\nDiscord: discord.gg/BkwDjRB4w\n\nNovidades: GK Reach (orb + bigfoot), troca de cor do campo e card de conta.",
-	})
-	AddButton(InfoTab, {
-		Title = "Copiar link do Discord",
-		Desc = "Copia o convite para a area de transferencia",
-		Callback = function()
-			local ok = false
-			if setclipboard then ok = pcall(setclipboard, "discord.gg/BkwDjRB4w") end
-			Notify({
-				Title = "Discord",
-				Content = ok and "Link copiado!" or "discord.gg/BkwDjRB4w",
-				Duration = 3,
-				Icon = ok and "check" or "info",
-			})
-		end,
-	})
+	-- COMANDO IA
+	AddSection(AITab, { Title = "Comando" })
+	AddInput(AITab, { Title = "Diga o que deseja", Placeholder = "ex.: o que esta acontecendo", Value = "", Callback = function(v)
+		AIInputValue = tostring(v or "")
+	end })
+	AddButton(AITab, { Title = "Executar", Callback = function() NAI_ProcessCommand(AIInputValue) end })
+	AIOutput = AddParagraph(AITab, { Title = "Resposta", Desc = "Aguardando comando." })
 
-	AddSection(InfoTab, { Title = "Agradecimentos" })
-	AddParagraph(InfoTab, { Title = "Equipe", Desc = "Equipe Nexus Hub" })
+	AddSection(AITab, { Title = "Atalhos" })
+	AddButton(AITab, { Title = "O que esta acontecendo", Callback = function() NAI_ProcessCommand("o que esta acontecendo") end })
+	AddButton(AITab, { Title = "Qual e a rota mais segura", Callback = function() NAI_ProcessCommand("qual e a rota mais segura") end })
+	AddButton(AITab, { Title = "Detecta os perigos proximos", Callback = function() NAI_ProcessCommand("detecta os perigos proximos") end })
+	AddButton(AITab, { Title = "Aniquila todos", Callback = function() NAI_ProcessCommand("aniquila todos") end })
 
-	ExpireKey = function()
-		if Expiring then return end
-		Expiring = true
-		TimerStop = true
-		if HotkeyConn then HotkeyConn:Disconnect() HotkeyConn = nil end
-		Cfg.AutoDive, Cfg.AutoCatch, Cfg.AutoPosition = false, false, false
-		pcall(DestroyMini)
-		Cfg.LagOn = false
-		_G.NexusLag = nil
-		pcall(LAG.HideScreen) pcall(LAG.Restore)
-		Cfg.ReachOn = false
-		pcall(ReachSphereUpdate)
-		pcall(Stop)
-		pcall(function() _G.NexusVIP.Stop() end)
-		ClearSavedKey()
+	-- CREDITOS
+	AddSection(CreditsTab, { Title = "Equipe" })
+	AddParagraph(CreditsTab, { Title = "Creditos", Desc = "Angel e PH\nDiscord: discord.gg/BkwDjRB4w" })
+	AddParagraph(CreditsTab, { Title = "Versao", Desc = "v5 Natural Disaster | GEO addon\nInterface: WindUI" })
 
-		task.spawn(function()
-			if MainWindow then
-				pcall(function() MainWindow:Destroy() end)
-				MainWindow = nil
-			end
-			task.wait(0.5)
-			ShowKeySystem()
-		end)
+	-- estado
+	table.insert(NexusAI.Conns, RunService.Heartbeat:Connect(function()
+		if not Alive() then return end
+		local now = tickFn()
+		if now - NexusAI.LastSummary < 0.5 then return end
+		NexusAI.LastSummary = now
+		SetParagraph(StateLabel, "Estado",
+			string.format("FPS %d | Ping %d | Eventos %d | Sinais %d", math.floor(FPS), GetPing(), #NexusAI.Events, #NexusAI.Live))
+	end))
+
+	MiniBuild()
+	Start()
+	NAI_LiveStart()
+
+	if _G.NexusVIP and _G.NexusVIP.Build then
+		pcall(function() _G.NexusVIP.Build(MainWindow) end)
 	end
-
-	local tickN = 0
-	TimerThread = task.spawn(function()
-		while Alive() and not TimerStop do
-			task.wait(1)
-			if TimerStop or not Alive() then break end
-			local remaining = GetRemainingTime()
-			if remaining <= 0 then
-				ExpireKey()
-				break
-			end
-			local statusText = string.format(
-				"Key: %s\nFPS: %d  |  Ping: %d ms",
-				FormatTime(remaining),
-				math.floor(FPS),
-				GetPing()
-			)
-
-			tickN = tickN + 1
-			if tickN % 2 == 0 then SetParagraph(StatusParagraph, "Sistema", statusText) end
-			if tickN % 4 == 0 then
-				pcall(function()
-					local ball = GetBall()
-					local txt = "Nenhuma bola detectada."
-					if ball and Root then
-						txt = string.format("Detectada a %d studs\nVelocidade: %d",
-							math.floor((ball.Position - Root.Position).Magnitude),
-							math.floor(ball.AssemblyLinearVelocity.Magnitude))
-					end
-					SetParagraph(BallStatusLabel, "Bola", txt)
-				end)
-			end
-		end
-	end)
-
-	Player.CharacterAdded:Connect(function()
-		task.wait(1)
-		ClearPredict()
-	end)
-
-	SetLoadingTarget(100)
 
 	task.delay(1.2, function()
-		Notify({
-			Title = "NEXUS HUB",
-			Content = "Bem-vindo! K para abrir/fechar. Card de conta adicionado.",
-			Duration = 6,
-		})
+		if Alive() then
+			Notify({ Title = "NEXUS HUB", Content = "Hub carregado. Tecla K abre e fecha.", Duration = 4 })
+		end
 	end)
 end
 
 _G.NexusCleanup = function()
-	_G.NexusRunId = nil
-	pcall(function() if _G.NexusAIStop then _G.NexusAIStop() _G.NexusAIStop = nil end end)
-	TimerStop = true
-	KeyShowing = false
-	if HotkeyConn then pcall(function() HotkeyConn:Disconnect() end) HotkeyConn = nil end
-	pcall(Stop)
-	pcall(function() _G.NexusVIP.Stop() end)
-	pcall(DestroyMini)
-	_G.NexusLag = nil
-	pcall(LAG.HideScreen) pcall(LAG.Restore)
-	pcall(function() if BallCache.Conn then BallCache.Conn:Disconnect() end end)
-	Cfg.ReachOn = false
-	Cfg.AutoPosition = false
-	pcall(function() if Humanoid then Humanoid:Move(Vector3.zero, false) end end)
-	pcall(ReachSphereUpdate)
-	pcall(function()
-		for _, c in ipairs(DIVE.Conns) do pcall(function() c:Disconnect() end) end
-		table.clear(DIVE.Conns)
-	end)
-	pcall(function() if LoadingConn then LoadingConn:Disconnect() LoadingConn = nil end end)
-	pcall(function() if LoadingGui then LoadingGui:Destroy() LoadingGui = nil end end)
+	pcall(function() _G.NexusRunId = nil end)
+	pcall(NAI_Stop)
+	for _, c in ipairs(NexusAI.Conns) do pcall(function() c:Disconnect() end) end
+	table.clear(NexusAI.Conns)
+	pcall(function() _G.NexusLoadHub = nil end)
 	pcall(ClearWindUI)
-	pcall(function() PredictFolder:Destroy() end)
-	pcall(RemoveBlur)
-	pcall(RestoreFieldColor)
-	pcall(function()
-		local b = Lighting:FindFirstChild("NexusLoadBlur")
-		if b then b:Destroy() end
-	end)
-	if NexusBgThread then pcall(task.cancel, NexusBgThread) NexusBgThread = nil end
 end
 
+--=====================================================================
+-- NEXUS GEO ADDON v5 (aditivo, inserido antes do boot)
+-- Nao altera nada acima. Leitura passiva do estado visivel.
+--=====================================================================
+local GEO_ID = "geo" .. tostring(tickFn()) .. tostring(math.random(1000, 9999))
+local function GeoAlive() return _G.NexusGeoRunId == GEO_ID end
+_G.NexusGeoRunId = GEO_ID
+
+local GeoUI = loadstring(httpGet(WINDUI_URL))()
+
+local function GeoTheme(lib)
+	lib:AddTheme({
+		Name = "NexusGeo",
+		Accent = lib:Gradient({
+			["0"] = { Color = Color3.fromHex("#ffffff"), Transparency = 0 },
+			["100"] = { Color = Color3.fromHex("#555555"), Transparency = 0 },
+		}, { Rotation = 90 }),
+		Dialog = Color3.fromHex("#0b0b0b"),
+		Outline = Color3.fromHex("#d9d9d9"),
+		Text = Color3.fromHex("#ffffff"),
+		Placeholder = Color3.fromHex("#bfbfbf"),
+		Button = lib:Gradient({
+			["0"] = { Color = Color3.fromHex("#2c2c2c"), Transparency = 0 },
+			["100"] = { Color = Color3.fromHex("#161616"), Transparency = 0 },
+		}, { Rotation = 90 }),
+		Icon = Color3.fromHex("#ffffff"),
+		Toggle = Color3.fromHex("#d9d9d9"),
+		Slider = Color3.fromHex("#d9d9d9"),
+		Checkbox = Color3.fromHex("#d9d9d9"),
+		SliderIcon = Color3.fromHex("#ffffff"),
+		Primary = Color3.fromHex("#d9d9d9"),
+		Background = lib:Gradient({
+			["0"] = { Color = Color3.fromHex("#080808"), Transparency = 0.1 },
+			["100"] = { Color = Color3.fromHex("#1b1b1b"), Transparency = 0.1 },
+		}, { Rotation = 125 }),
+		PanelBackground = Color3.fromHex("#101010"),
+		PanelBackgroundTransparency = 0.18,
+		LabelBackground = Color3.fromHex("#000000"),
+		LabelBackgroundTransparency = 0.7,
+		ElementBackground = Color3.fromHex("#1d1d1d"),
+		ElementBackgroundTransparency = 0.2,
+	})
+	lib:SetTheme("NexusGeo")
+end
+GeoTheme(GeoUI)
+
+local GEO = {
+	Folder = nil,
+	Parts = {},
+	Cache = nil,
+	CacheAt = 0,
+	EvadeConn = nil,
+	EvadeAt = 0,
+	EvadeDir = nil,
+	Window = nil,
+	Gui = nil,
+	Busy = false,
+	Out = nil,
+}
+
+local GEO_CACHE = 1.2
+local GEO_RADIUS = 240
+
+local GEO_WEIGHT = {
+	TSUNAMI = 1.35, TORNADO = 1.3, VOLCANO = 1.25, METEOR = 1.2, FIRE = 1.0,
+	FLOOD = 1.0, ACID_RAIN = 0.85, THUNDERSTORM = 0.8, EARTHQUAKE = 0.8,
+	BLIZZARD = 0.75, SANDSTORM = 0.7,
+}
+
+local GEO_ADVICE = {
+	TSUNAMI = "subir agora e nao descer",
+	TORNADO = "sair da linha do funil pela lateral",
+	EARTHQUAKE = "area aberta e agachar",
+	VOLCANO = "subir e sair do eixo da lava",
+	METEOR = "afastar do impacto e cobrir",
+	FLOOD = "ganhar altura antes da agua fechar a rota",
+	BLIZZARD = "abrigar e encurtar deslocamento",
+	ACID_RAIN = "entrar sob teto imediatamente",
+	SANDSTORM = "abrigar e esperar passar",
+	THUNDERSTORM = "descer do alto e sair do metal",
+	FIRE = "sair contra o vento",
+}
+
+local GEO_ANALYSIS = {
+	TSUNAMI = {
+		Leitura = "Onda de grande porte: o perigo e a linha de agua e a forca de arrasto, nao o impacto visual.",
+		Faca = "Subir para o ponto mais alto em linha reta, longe da praia e de ruas baixas.",
+		Evite = "Margem, tuneis, calcadas baixas e qualquer caminho que desca.",
+		Onde = "Telhados altos, torres, morros e predios com escada interna.",
+	},
+	TORNADO = {
+		Leitura = "Vento rotativo com detritos: o risco e ser atingido por objeto e pela succao.",
+		Faca = "Sair da trajetoria na perpendicular e deitar em depressao ou entrar em estrutura fechada.",
+		Evite = "Ficar parado observando, correr no mesmo sentido do funil e passar perto de arvores.",
+		Onde = "Interior de construcao com pouca janela, valas e cortes de terreno.",
+	},
+	EARTHQUAKE = {
+		Leitura = "Tremor afeta estrutura; a maior ameaca e queda de predios e postes.",
+		Faca = "Ir para area aberta, longe de fachadas e fios, e agachar ate o tremor passar.",
+		Evite = "Permanecer embaixo de marquise, muro alto, poste e placa.",
+		Onde = "Praca, campo, rua larga sem construcao em volta.",
+	},
+	VOLCANO = {
+		Leitura = "Fluxo de lava e queda de material incandescente seguem a gravidade.",
+		Faca = "Ganhar elevarao e sair lateralmente da direcao do fluxo.",
+		Evite = "Vales, canais, depressoes e qualquer descida.",
+		Onde = "Encosta alta, cume secundario e terreno rochoso elevado.",
+	},
+	METEOR = {
+		Leitura = "Impacto pontual com onda de choque e fragmentos.",
+		Faca = "Afastar-se do ponto de queda e buscar cobertura solida.",
+		Evite = "Olhar para cima parado, ficar sob vidro e aglomerar no impacto.",
+		Onde = "Estrutura de concreto, depressao ou distancia superior a 120 studs do ponto.",
+	},
+	FLOOD = {
+		Leitura = "Agua sobe progressivamente e corta caminhos baixos primeiro.",
+		Faca = "Subir cedo, antes da agua cobrir a rota, e seguir por terreno elevado.",
+		Evite = "Atravessar correnteza, ruas afundadas e tuneis.",
+		Onde = "Andar superior, telhado, morro e plataforma alta.",
+	},
+	BLIZZARD = {
+		Leitura = "Visibilidade e velocidade caem; o frio e o desvio de rota sao o risco.",
+		Faca = "Abrigar rapido e manter deslocamento curto e reto.",
+		Evite = "Correr em campo aberto por muito tempo e perder a referencia.",
+		Onde = "Interior de construcao, parede de bloqueio de vento.",
+	},
+	ACID_RAIN = {
+		Leitura = "Dano continuo de cima; cobertura resolve a maior parte.",
+		Faca = "Entrar em qualquer cobertura com teto e esperar.",
+		Evite = "Campo aberto, telhado descoberto e correr sem destino.",
+		Onde = "Sob laje, marquise, interior e tunel.",
+	},
+	SANDSTORM = {
+		Leitura = "Perda de visao e empurrao lateral; direcao fica instavel.",
+		Faca = "Abrigar e esperar a passagem, sem tentar cruzar a parede de poeira.",
+		Evite = "Atravessar o funil de areia e andar contra o vento.",
+		Onde = "Interior fechado, atras de parede espessa.",
+	},
+	THUNDERSTORM = {
+		Leitura = "Raios escolhem ponto alto e metal exposto.",
+		Faca = "Descer de telhado e entrar em estrutura com cobertura.",
+		Evite = "Ficar no ponto mais alto, segurar metal e permanecer em campo aberto.",
+		Onde = "Interior, sob laje, area baixa.",
+	},
+	FIRE = {
+		Leitura = "Fogo se espalha por material e sobe; fumaca reduz visao.",
+		Faca = "Sair contra o vento e cortar a linha de propagacao.",
+		Evite = "Cruzar a frente do fogo e entrar em construcao de madeira.",
+		Onde = "Area ja queimada, rua larga, terreno mineral.",
+	},
+}
+
+local function GeoRoot() local c = Character return c and c:FindFirstChild("HumanoidRootPart") end
+
+local function GeoProfile(name)
+	local n = NAI_Normalize(name)
+	for _, p in ipairs(NAI_HAZARD_PROFILES) do
+		if NAI_HasAny(n, p.Terms) then return p.Name end
+	end
+	return nil
+end
+
+local function GeoRiskLabel(v)
+	if v >= 1.6 then return "CRITICO" end
+	if v >= 1.0 then return "ALTO" end
+	if v >= 0.45 then return "MODERADO" end
+	if v >= 0.15 then return "BAIXO" end
+	return "SEM RISCO"
+end
+
+local function GeoClear()
+	if GEO.Folder then pcall(function() GEO.Folder:Destroy() end) end
+	GEO.Folder = nil
+	table.clear(GEO.Parts)
+end
+
+local function GeoCollect(force)
+	local now = os.clock()
+	if GEO.Cache and not force and now - GEO.CacheAt < GEO_CACHE then return GEO.Cache end
+	local root = GeoRoot()
+	if not root then return {} end
+	local origin = root.Position
+	local list, seen = {}, {}
+	local ok, desc = pcall(function() return Workspace:GetDescendants() end)
+	if not ok or not desc then return {} end
+	local scanned = 0
+	for _, obj in ipairs(desc) do
+		if obj:IsA("BasePart") then
+			scanned += 1
+			if scanned > 4000 then break end
+			local cat = GeoProfile(obj.Name)
+			if cat then
+				local pos = obj.Position
+				local dist = (pos - origin).Magnitude
+				if dist <= GEO_RADIUS then
+					local key = cat .. math.floor(pos.X / 8) .. "_" .. math.floor(pos.Z / 8)
+					if not seen[key] then
+						seen[key] = true
+						local vel = obj.AssemblyLinearVelocity
+						local closing = dist > 0.5 and vel:Dot((origin - pos).Unit) or 0
+						local eta = closing > 1 and dist / closing or nil
+						local prox = math.clamp(1 - dist / GEO_RADIUS, 0, 1)
+						local appr = closing > 0 and math.clamp(closing / 60, 0, 1) or 0
+						local risk = (prox * 0.6 + appr * 0.4) * (GEO_WEIGHT[cat] or 0.6)
+						if eta then risk += math.clamp((1.2 - math.min(eta, 1.2)) * 0.35, 0, 0.35) end
+						table.insert(list, {
+							Category = cat, Name = obj.Name, Position = pos,
+							Distance = dist, Eta = eta, Risk = math.clamp(risk, 0, 1.6),
+						})
+					end
+				end
+			end
+		end
+	end
+	table.sort(list, function(a, b) return a.Risk > b.Risk end)
+	while #list > 40 do table.remove(list) end
+	GEO.Cache, GEO.CacheAt = list, now
+	return list
+end
+
+local function GeoRiskAt(pos, hazards)
+	local score = 0
+	for _, h in ipairs(hazards) do
+		local d = (h.Position - pos).Magnitude
+		if d < 140 then score += (h.Risk or 0.2) * (1 - d / 140) end
+	end
+	return math.min(score, 3)
+end
+
+local function GeoGround(pos)
+	local filter = {}
+	if Character then filter[1] = Character end
+	if GEO.Folder then filter[#filter + 1] = GEO.Folder end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = filter
+	params.RespectCanCollide = true
+	local hit = Workspace:Raycast(pos + Vector3.new(0, 60, 0), Vector3.new(0, -170, 0), params)
+	return hit and hit.Position or nil
+end
+
+local function GeoBestDir(origin, hazards)
+	local best, bestScore = nil, -math.huge
+	for i = 1, 16 do
+		local ang = (i / 16) * math.pi * 2
+		local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
+		local score = 0
+		for _, step in ipairs({ 24, 52, 88 }) do
+			local g = GeoGround(origin + dir * step)
+			if g then
+				score += (1 - math.min(GeoRiskAt(g, hazards), 1)) * (1.1 - step / 120)
+				score += math.clamp((g.Y - origin.Y) / 20, -0.6, 0.8) * 0.5
+			else
+				score -= 0.15
+			end
+		end
+		if score > bestScore then bestScore, best = score, dir end
+	end
+	return best
+end
+
+local function GeoRoute(origin, dir)
+	local points, current = {}, origin
+	for _ = 1, 6 do
+		local probe = current + dir * 18
+		local g = GeoGround(probe)
+		if not g then break end
+		points[#points + 1] = g
+		current = g
+	end
+	return points
+end
+
+local function GeoDraw(points)
+	GeoClear()
+	local folder = Instance.new("Folder")
+	folder.Name = "NexusGeoRoute"
+	folder.Parent = Workspace
+	GEO.Folder = folder
+	for i, p in ipairs(points) do
+		local node = Instance.new("Part")
+		node.Name = "Node" .. i
+		node.Shape = Enum.PartType.Ball
+		node.Size = Vector3.new(1.5, 1.5, 1.5)
+		node.Anchored = true
+		node.CanCollide = false
+		node.CanTouch = false
+		node.CanQuery = false
+		node.CastShadow = false
+		node.Material = Enum.Material.Neon
+		node.Color = i == #points and Color3.fromHex("#ffffff") or Color3.fromHex("#d9d9d9")
+		node.Transparency = i == #points and 0 or 0.25
+		node.Position = p + Vector3.new(0, 1.4, 0)
+		node.Parent = folder
+		GEO.Parts[#GEO.Parts + 1] = node
+	end
+	for i = 1, #points - 1 do
+		local a, b = points[i] + Vector3.new(0, 1.2, 0), points[i + 1] + Vector3.new(0, 1.2, 0)
+		local link = Instance.new("Part")
+		link.Name = "Link" .. i
+		link.Anchored = true
+		link.CanCollide = false
+		link.CanTouch = false
+		link.CanQuery = false
+		link.CastShadow = false
+		link.Material = Enum.Material.Neon
+		link.Color = Color3.fromHex("#8a8a8a")
+		link.Transparency = 0.45
+		link.Size = Vector3.new(0.14, 0.14, (b - a).Magnitude)
+		link.CFrame = CFrame.lookAt((a + b) / 2, b)
+		link.Parent = folder
+		GEO.Parts[#GEO.Parts + 1] = link
+	end
+end
+
+local GEO_SHELTER = { "shelter", "abrigo", "house", "casa", "building", "predio", "roof", "telhado", "tower", "torre", "hill", "montanha", "bunker", "cave", "caverna", "bridge", "ponte" }
+
+local function GeoShelters(limit)
+	local root = GeoRoot()
+	if not root then return {} end
+	local origin = root.Position
+	local out, seen = {}, {}
+	local ok, desc = pcall(function() return Workspace:GetDescendants() end)
+	if not ok or not desc then return out end
+	for _, obj in ipairs(desc) do
+		if obj:IsA("BasePart") and obj.CanCollide then
+			if NAI_HasAny(NAI_Normalize(obj.Name), GEO_SHELTER) then
+				local pos = obj.Position
+				local key = math.floor(pos.X / 12) .. "_" .. math.floor(pos.Z / 12)
+				if not seen[key] then
+					seen[key] = true
+					local dist = (pos - origin).Magnitude
+					if dist <= 260 and obj.Size.Magnitude >= 6 then
+						out[#out + 1] = { Name = obj.Name, Distance = dist, Height = pos.Y - origin.Y }
+					end
+				end
+			end
+		end
+	end
+	table.sort(out, function(a, b) return a.Distance < b.Distance end)
+	while #out > (limit or 5) do table.remove(out) end
+	return out
+end
+
+local function GeoEvadeStep()
+	if not GeoAlive() then return end
+	local root, hum = GeoRoot(), Humanoid
+	if not root or not hum or hum.Health <= 0 then return end
+	local now = os.clock()
+	if now - GEO.EvadeAt < 0.35 then
+		if GEO.EvadeDir then pcall(function() hum:Move(GEO.EvadeDir, false) end) end
+		return
+	end
+	GEO.EvadeAt = now
+	local hazards = GeoCollect()
+	if GeoRiskAt(root.Position, hazards) < 0.35 then
+		GEO.EvadeDir = nil
+		pcall(function() hum:Move(Vector3.zero, false) end)
+		return
+	end
+	local dir = GeoBestDir(root.Position, hazards)
+	GEO.EvadeDir = dir
+	if dir then pcall(function() hum:Move(dir, false) end) end
+end
+
+local function GeoEvadeOn()
+	if GEO.EvadeConn then return end
+	GEO.EvadeConn = RunService.Heartbeat:Connect(function() pcall(GeoEvadeStep) end)
+end
+
+local function GeoEvadeOff()
+	if GEO.EvadeConn then
+		pcall(function() GEO.EvadeConn:Disconnect() end)
+		GEO.EvadeConn = nil
+	end
+	GEO.EvadeDir = nil
+	if Humanoid then pcall(function() Humanoid:Move(Vector3.zero, false) end) end
+end
+
+local GEO_ALIAS = {
+	{ "tsuname", "tsunami" }, { "sunami", "tsunami" }, { "tornaddo", "tornado" },
+	{ "teremoto", "terremoto" }, { "enchence", "enchente" }, { "valcao", "vulcao" },
+	{ "perrigo", "perigo" }, { "perrigos", "perigos" }, { "rrota", "rota" },
+	{ "aniquilla", "aniquila" }, { "esconderijo", "abrigo" }, { "abrigoo", "abrigo" },
+}
+
+local function GeoAlias(text)
+	local out = text
+	for _, pair in ipairs(GEO_ALIAS) do out = out:gsub(pair[1], pair[2]) end
+	return out
+end
+
+local function GeoLev(a, b)
+	local la, lb = #a, #b
+	if math.abs(la - lb) > 2 then return 99 end
+	local prev, cur = {}, {}
+	for j = 0, lb do prev[j] = j end
+	for i = 1, la do
+		cur[0] = i
+		for j = 1, lb do
+			local cost = (a:sub(i, i) == b:sub(j, j)) and 0 or 1
+			cur[j] = math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+		end
+		prev, cur = cur, {}
+	end
+	return prev[lb]
+end
+
+local GEO_RULES = {
+	{ Name = "ROUTE", Terms = { "rota mais segura", "rota segura", "caminho seguro", "para onde ir", "onde ir", "rota de fuga", "qual caminho", "safe route", "escape route" } },
+	{ Name = "HAZARD_NEAR", Terms = { "perigos proximos", "perigo proximo", "detecta os perigos", "detectar perigos", "ameacas proximas", "o que tem perto", "perto de mim", "nearby hazards", "detect hazards" } },
+	{ Name = "ANALYZE", Terms = { "analisa o tsunami", "analisa o tornado", "analisa o terremoto", "analisa a enchente", "analisa o vulcao", "analisa o meteoro", "analisa o incendio", "analisar tsunami", "analisa tsunami", "analisar tornado", "analisar terremoto", "analyze tsunami", "analyze tornado" } },
+	{ Name = "SHELTER", Terms = { "abrigo", "onde me esconder", "lugar seguro", "onde se proteger", "shelter", "safe place" } },
+	{ Name = "RISK", Terms = { "nivel de risco", "quao perigoso", "estou seguro", "risk level", "am i safe", "risco" } },
+	{ Name = "HARM", Terms = { "aniquila todos", "aniquila geral", "aniquila", "matar todos", "kill all" } },
+	{ Name = "STATUS", Terms = { "status geo", "estado do geo" } },
+	{ Name = "HELP", Terms = { "ajuda geo", "comandos geo" } },
+}
+
+local function GeoClassify(raw)
+	local text = GeoAlias(NAI_Normalize(raw))
+	local best, bestScore, hits = nil, 0, {}
+	for _, rule in ipairs(GEO_RULES) do
+		local score = 0
+		for _, term in ipairs(rule.Terms) do
+			local factor = 0
+			if string.find(text, term, 1, true) then
+				factor = 1
+			elseif not string.find(term, " ", 1, true) and #term >= 5 then
+				for token in string.gmatch(text, "%a+") do
+					if #token >= 4 and GeoLev(token, term) <= 2 then factor = 0.5 break end
+				end
+			end
+			if factor > 0 then
+				score += (string.find(term, " ", 1, true) and 2 or 1) * factor
+				table.insert(hits, term)
+			end
+		end
+		if score > bestScore then best, bestScore, hits = rule.Name, score, hits end
+	end
+	return best, bestScore, hits
+end
+
+local function GeoRouteRun()
+	local root = GeoRoot()
+	if not root then return "Sem personagem", "Aguarde carregar." end
+	local hazards = GeoCollect(true)
+	local dir = GeoBestDir(root.Position, hazards)
+	if not dir then return "Sem rota", "Nao consegui amostrar terreno." end
+	local points = GeoRoute(root.Position, dir)
+	if #points < 2 then return "Sem rota", "Terreno curto ou bloqueado nessa direcao." end
+	GeoDraw(points)
+	local risk = GeoRiskAt(root.Position, hazards)
+	local dom = hazards[1]
+	return "Rota tracada",
+		"Direcao escolhida por menor densidade de perigo e maior elevacao.\n\nRisco atual: " .. GeoRiskLabel(risk) ..
+		" (" .. string.format("%.2f", risk) .. ")\n" ..
+		(dom and ("Ameaca dominante: " .. dom.Category .. " - " .. (GEO_ADVICE[dom.Category] or "manter distancia") .. "\n") or "") ..
+		"\nPontos no mundo: " .. #points .. ". Marcadores sao visuais e nao movem voce."
+end
+
+local function GeoHazardRun()
+	local hazards = GeoCollect(true)
+	if #hazards == 0 then
+		return "Perigos proximos", "Nenhum objeto com nome de perigo em ate " .. GEO_RADIUS .. " studs."
+	end
+	local lines = {}
+	for i = 1, math.min(#hazards, 12) do
+		local h = hazards[i]
+		lines[#lines + 1] = h.Category .. " - " .. math.floor(h.Distance) .. " studs | " .. GeoRiskLabel(h.Risk) ..
+			(h.Eta and (" | ETA " .. string.format("%.1fs", h.Eta)) or "") .. " | " .. h.Name
+	end
+	local root = GeoRoot()
+	return "Perigos proximos (" .. #hazards .. ")",
+		table.concat(lines, "\n") .. "\n\nRisco total: " .. GeoRiskLabel(root and GeoRiskAt(root.Position, hazards) or 0)
+end
+
+local function GeoAnalyzeRun(disaster)
+	local hazards = GeoCollect(true)
+	local cat = disaster or (hazards[1] and hazards[1].Category)
+	if not cat then return "Analise indisponivel", "Informe um desastre, ex.: 'analisa o tsunami'." end
+	local data = GEO_ANALYSIS[cat]
+	if not data then return "Analise indisponivel", "Categoria sem ficha: " .. cat end
+	local mine = {}
+	for _, h in ipairs(hazards) do
+		if h.Category == cat then mine[#mine + 1] = h end
+	end
+	local nearest = mine[1]
+	return "Analise: " .. cat,
+		data.Leitura .. "\n\nFACA\n" .. data.Faca .. "\n\nEVITE\n" .. data.Evite .. "\n\nONDE\n" .. data.Onde ..
+		"\n\nLeitura local: " .. #mine .. " objeto(s) dessa categoria" ..
+		(nearest and (" | mais proximo a " .. math.floor(nearest.Distance) .. " studs") or " | nenhum perto")
+end
+
+local function GeoShelterRun()
+	local list = GeoShelters(6)
+	if #list == 0 then return "Sem abrigo nomeado", "Nenhuma estrutura com nome de abrigo em 260 studs." end
+	local lines = {}
+	for _, s in ipairs(list) do
+		lines[#lines + 1] = s.Name .. " - " .. math.floor(s.Distance) .. " studs | desnivel " .. string.format("%.1f", s.Height)
+	end
+	return "Abrigos proximos", table.concat(lines, "\n") .. "\n\nPriorize elevacao e estrutura fechada."
+end
+
+local function GeoRiskRun()
+	local root = GeoRoot()
+	if not root then return "Sem personagem", "Aguarde carregar." end
+	local hazards = GeoCollect(true)
+	local risk = GeoRiskAt(root.Position, hazards)
+	local text = "Risco na sua posicao: " .. GeoRiskLabel(risk) .. " (" .. string.format("%.2f", risk) .. ")\n"
+	if risk >= 1.0 then text = text .. "Recomendacao: sair agora pela rota mais segura."
+	elseif risk >= 0.45 then text = text .. "Recomendacao: preparar saida e observar os objetos."
+	else text = text .. "Recomendacao: posicao confortavel, manter atencao." end
+	if hazards[1] then text = text .. "\nAmeaca dominante: " .. hazards[1].Category end
+	return "Nivel de risco", text
+end
+
+local function GeoHarmRun()
+	local players = NAI_GetPlayers()
+	local lines = {}
+	for i = 1, math.min(#players, 12) do
+		local p = players[i]
+		lines[#lines + 1] = p.Name .. " - " .. tostring(p.Distance) .. " studs" .. (p.Health and (" | HP " .. p.Health) or "")
+	end
+	Notify({ Title = "Alerta simulado", Content = "Nenhum jogador foi afetado.", Duration = 4 })
+	local root = GeoRoot()
+	return "Aniquilacao simulada (teste inofensivo)",
+		"O NEXUS nao ataca jogadores. Simulacao local concluida.\n\nJogadores: " .. #Players:GetPlayers() .. "\n" ..
+		NAI_FormatList(lines, 12, "Nenhum outro jogador visivel.") ..
+		"\n\nRisco do ambiente: " .. GeoRiskLabel(root and GeoRiskAt(root.Position, GeoCollect()) or 0)
+end
+
+local function GeoSet(title, body)
+	if not GEO.Out or GEO.Out == true then return end
+	pcall(function() GEO.Out:SetTitle(title) end)
+	pcall(function() GEO.Out:SetDesc(body) end)
+end
+
+local function GeoRun(raw)
+	local text = tostring(raw or "")
+	if NAI_Normalize(text) == "" or GEO.Busy then return end
+	GEO.Busy = true
+	local intent, score, hits = GeoClassify(text)
+	local title, body
+
+	if not intent then
+		title, body = "Nao entendi", "Sem funcao GEO correspondente. Use 'ajuda geo'."
+	elseif intent == "ROUTE" then
+		title, body = GeoRouteRun()
+	elseif intent == "HAZARD_NEAR" then
+		title, body = GeoHazardRun()
+	elseif intent == "ANALYZE" then
+		title, body = GeoAnalyzeRun(NAI_ExtractDisaster(text))
+	elseif intent == "SHELTER" then
+		title, body = GeoShelterRun()
+	elseif intent == "RISK" then
+		title, body = GeoRiskRun()
+	elseif intent == "HARM" then
+		title, body = GeoHarmRun()
+	elseif intent == "STATUS" then
+		local root = GeoRoot()
+		title = "Status GEO"
+		body = "Risco: " .. GeoRiskLabel(root and GeoRiskAt(root.Position, GeoCollect()) or 0) ..
+			"\nAbrigos: " .. #GeoShelters(20) ..
+			"\nRota desenhada: " .. (#GEO.Parts > 0 and "sim" or "nao") ..
+			"\nEvasao: " .. (GEO.EvadeConn and "ligada" or "desligada") ..
+			"\nFerramentas: " .. #NAI_GetGearList()
+	elseif intent == "HELP" then
+		title = "Comandos GEO"
+		body = "Detecta os perigos proximos\nAnalisa o tsunami\nQual e a rota mais segura\nOnde me esconder\nNivel de risco\nAniquila todos\nStatus geo"
+	end
+
+	if not title then title, body = "Sem resposta", "Tente novamente." end
+	GeoSet(title, body .. "\n\nEncaixe: " .. tostring(intent) .. " | " .. math.min(94, 50 + score * 8) .. "% | termos: " .. table.concat(hits, ", "))
+	Notify({ Title = title, Content = string.sub(body, 1, 90), Duration = 3 })
+	GEO.Busy = false
+end
+
+_G.NexusGEO = {
+	Command = GeoRun,
+	Route = GeoRouteRun,
+	Risk = GeoRiskRun,
+	Hazards = GeoHazardRun,
+	Shelter = GeoShelterRun,
+	Clear = GeoClear,
+	EvadeOn = GeoEvadeOn,
+	EvadeOff = GeoEvadeOff,
+}
+
+local function GeoBuild()
+	if GEO.Window then pcall(function() GEO.Window:Destroy() end) GEO.Window = nil end
+
+	GEO.Window = GeoUI:CreateWindow({
+		Title = "NEXUS GEO",
+		Author = "Angel e PH | addon",
+		Size = FitSize(470, 340),
+		Theme = "NexusGeo",
+		Transparent = true,
+		HasOutline = false,
+	})
+
+	pcall(function()
+		for _, parent in ipairs({ CoreGui, PlayerGui }) do
+			for _, gui in ipairs(parent:GetChildren()) do
+				if gui.Name:find("WindUI") then GEO.Gui = gui end
+			end
+		end
+	end)
+
+	local main = AddTab(GEO.Window, { Title = "Perigos", Border = true })
+	local route = AddTab(GEO.Window, { Title = "Rota", Border = true })
+	local cmd = AddTab(GEO.Window, { Title = "Comando", Border = true })
+	local help = AddTab(GEO.Window, { Title = "Ajuda", Border = true })
+
+	AddSection(main, { Title = "Leitura do ambiente" })
+	local live = AddParagraph(main, { Title = "Estado", Desc = "Execute uma leitura." })
+	AddButton(main, { Title = "Detectar perigos proximos", Callback = function() GeoSet(GeoHazardRun()) end })
+	AddButton(main, { Title = "Nivel de risco", Callback = function() GeoSet(GeoRiskRun()) end })
+	AddButton(main, { Title = "Analisar desastre dominante", Callback = function() GeoSet(GeoAnalyzeRun(nil)) end })
+
+	AddSection(route, { Title = "Deslocamento" })
+	AddButton(route, { Title = "Tracar rota mais segura", Desc = "Marca pontos sem mover voce.", Callback = function() GeoSet(GeoRouteRun()) end })
+	AddButton(route, { Title = "Procurar abrigo", Callback = function() GeoSet(GeoShelterRun()) end })
+	AddToggle(route, { Title = "Evasao automatica", Desc = "Move so acima do limite de risco.", Value = false, Callback = function(v)
+		if v then GeoEvadeOn() else GeoEvadeOff() end
+	end })
+	AddButton(route, { Title = "Limpar marcadores", Callback = function()
+		GeoClear()
+		GeoSet("Marcadores limpos", "A rota visual foi removida.")
+	end })
+
+	AddSection(cmd, { Title = "Comando livre" })
+	local val = ""
+	AddInput(cmd, { Title = "Diga o que deseja", Placeholder = "ex.: qual e a rota mais segura", Value = "", Callback = function(v) val = tostring(v or "") end })
+	AddButton(cmd, { Title = "Executar", Callback = function() GeoRun(val) end })
+	GEO.Out = AddParagraph(cmd, { Title = "Resposta", Desc = "Aguardando comando." })
+	AddButton(cmd, { Title = "Me da a ferramenta...", Desc = "Equipa do inventario local primeiro.", Callback = function()
+		local ok, res = NAI_TryEquipLocal(val)
+		if ok then
+			GeoSet("Ferramenta equipada", tostring(res))
+		else
+			local okR, msgR = NAI_RequestAdmin("GiveGear", val)
+			GeoSet(okR and "Pedido ao servidor" or "Nao entregue", tostring(msgR))
+		end
+	end })
+
+	AddSection(help, { Title = "Uso" })
+	AddParagraph(help, { Title = "Abrir e fechar", Desc = "Tecla G. A janela principal continua na tecla K." })
+	AddParagraph(help, { Title = "Limites", Desc = "Usa apenas o que o cliente ve: nome, posicao, velocidade e distancia." })
+	AddButton(help, { Title = "Fechar addon", Callback = function() pcall(function() _G.NexusGeoStop() end) end })
+
+	if live then GEO.Live = live end
+end
+
+local geoOpen = true
+local geoKeyConn = UIS.InputBegan:Connect(function(input, gp)
+	if gp or not GeoAlive() then return end
+	if input.KeyCode == Enum.KeyCode.G then
+		geoOpen = not geoOpen
+		pcall(function()
+			for _, parent in ipairs({ CoreGui, PlayerGui }) do
+				for _, gui in ipairs(parent:GetChildren()) do
+					if gui.Name:find("WindUI") then gui.Enabled = geoOpen end
+				end
+			end
+		end)
+	end
+end)
+
+local function GeoStop()
+	if not GeoAlive() then return end
+	_G.NexusGeoRunId = nil
+	pcall(function() geoKeyConn:Disconnect() end)
+	GeoEvadeOff()
+	GeoClear()
+	if GEO.Window then pcall(function() GEO.Window:Destroy() end) GEO.Window = nil end
+	_G.NexusGEO = nil
+end
+
+_G.NexusGeoStop = GeoStop
+
+-- o hub e reconstruido a cada chamada; o addon nasce logo depois
+local geoPrevLoad = _G.NexusLoadHub
+_G.NexusLoadHub = function()
+	if type(geoPrevLoad) == "function" then geoPrevLoad() end
+	if not Alive() then return end
+	task.defer(function()
+		if not Alive() then return end
+		pcall(GeoBuild)
+	end)
+end
+
+--===============================================================
+-- BOOT
+--===============================================================
 if HasValidKey() then
 	ShowLoading()
-	task.wait(0.5)
-	pcall(function() _G.NexusLoadHub() end)
+	task.wait(0.4)
+	_G.NexusLoadHub()
 	task.wait(0.4)
 	HideLoading()
 else
 	ShowKeySystem()
 end
+
+task.spawn(function()
+	while Alive() do
+		task.wait(3)
+		if Alive() then pcall(RefreshNexusBgs) end
+	end
+end)
