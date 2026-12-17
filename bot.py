@@ -547,10 +547,29 @@ class FRSCommands(commands.Cog):
         embed.add_field(name="Gateway Discord", value="🟢 Online" if self.client.is_ready() else "🔴 Offline", inline=True)
         embed.add_field(name="Latência", value=f"{round(self.client.latency * 1000)} ms" if self.client.is_ready() else "—", inline=True)
         embed.add_field(name="Ghosty / IA", value=provider_status, inline=True)
+        try:
+            import myx_memory as memory_module
+            memory_module.ensure_schema()
+            enabled = (
+                memory_module.is_enabled(interaction.guild_id or 0, interaction.user.id)
+                if interaction.guild_id else False
+            )
+            memory_status = "🟢 Ativada para você" if enabled else "⚪ Desativada para você"
+        except Exception:
+            memory_status = "🟠 Indisponível"
+        try:
+            import frs_database as db
+            storage_status = "🟢 Volume persistente" if db.PERSISTENT_DB_PATH and db.DB_PATH.exists() else "🟡 SQLite local"
+            with db.connect() as conn:
+                conn.execute("SELECT 1").fetchone()
+        except Exception:
+            storage_status = "🔴 Banco indisponível"
+        embed.add_field(name="Memória pessoal", value=memory_status, inline=True)
+        embed.add_field(name="Banco", value=storage_status, inline=True)
         embed.add_field(name="Módulos ativos", value=str(len(self.client.cogs)), inline=True)
         embed.add_field(name="Servidores", value=str(len(self.client.guilds)), inline=True)
         embed.add_field(name="Comandos", value=str(len(self.client.commands)), inline=True)
-        embed.set_footer(text="MYSTRIX OFFICIAL FC · Status informativo")
+        embed.set_footer(text="MYSTRIX OFFICIAL FC · Diagnóstico informativo")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
     @app_commands.command(name="myx-ajuda", description="Abrir o guia de comandos e painéis do MYSTRIX OFFICIAL FC.")
