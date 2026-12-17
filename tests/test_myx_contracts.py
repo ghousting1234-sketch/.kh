@@ -130,6 +130,28 @@ class MyxContracts(unittest.TestCase):
         self.assertIn('id="task-list"', STUDIO_SOURCE)
         self.assertIn("/api/myx/tasks", STUDIO_SOURCE)
 
+    def test_agent_orchestrator_routes_are_registered(self) -> None:
+        self.assertIn('app.router.add_get("/api/myx/agents", myx_list_agents)', WEB_SOURCE)
+        self.assertIn('app.router.add_get("/api/myx/agents/runs", myx_agent_history)', WEB_SOURCE)
+        self.assertIn('app.router.add_post("/api/myx/agents/run", myx_run_agent)', WEB_SOURCE)
+        self.assertIn('app.router.add_delete("/api/myx/agents/runs/{run_id}", myx_delete_agent_run)', WEB_SOURCE)
+        self.assertIn("myx_agents.ensure_schema()", WEB_SOURCE)
+
+    def test_agent_orchestrator_has_isolated_consultive_workspaces(self) -> None:
+        source = (ROOT / "myx_agents.py").read_text(encoding="utf-8")
+        self.assertIn('"tools": []', source)
+        self.assertIn('"memory_isolated": True', source)
+        self.assertIn('"execution_enabled": False', source)
+        self.assertIn("WHERE guild_id=? AND owner_id=?", source)
+        self.assertNotIn("subprocess", source)
+        self.assertNotIn("os.system(", source)
+
+    def test_agent_workspace_is_present_in_studio(self) -> None:
+        self.assertIn('id="agent-orchestrator"', STUDIO_SOURCE)
+        self.assertIn('id="agent-form"', STUDIO_SOURCE)
+        self.assertIn("/api/myx/agents/run", STUDIO_SOURCE)
+        self.assertIn("/api/myx/agents/runs", STUDIO_SOURCE)
+
     def test_jarvis_roadmap_covers_26_through_30(self) -> None:
         for version in ("JARVIS 2.6", "JARVIS 2.7", "JARVIS 2.8", "JARVIS 2.9", "JARVIS 3.0"):
             self.assertIn(version, STUDIO_SOURCE)
