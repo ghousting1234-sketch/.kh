@@ -102,6 +102,7 @@ def ensure_schema() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 guild_id INTEGER NOT NULL,
                 owner_id INTEGER NOT NULL,
+                trace_id TEXT NOT NULL DEFAULT '',
                 agent_id TEXT NOT NULL,
                 task_id INTEGER,
                 instruction TEXT NOT NULL,
@@ -120,6 +121,9 @@ def ensure_schema() -> None:
                 ON myx_agent_runs(guild_id,owner_id,agent_id,created_at DESC);
             """
         )
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(myx_agent_runs)")}
+        if "trace_id" not in columns:
+            conn.execute("ALTER TABLE myx_agent_runs ADD COLUMN trace_id TEXT NOT NULL DEFAULT ''")
 
 
 def list_agents() -> list[dict[str, Any]]:
@@ -161,7 +165,7 @@ def list_runs(guild_id: int, owner_id: int, limit: int = 20) -> list[dict[str, A
     with db.connect() as conn:
         rows = conn.execute(
             """
-            SELECT id,agent_id,task_id,instruction,output,status,provider,duration_ms,error_code,created_at,completed_at
+            SELECT id,trace_id,agent_id,task_id,instruction,output,status,provider,duration_ms,error_code,created_at,completed_at
             FROM myx_agent_runs
             WHERE guild_id=? AND owner_id=?
             ORDER BY id DESC LIMIT ?
@@ -186,6 +190,7 @@ async def run_agent(
     agent_id: str,
     instruction: str,
     task_id: int | None = None,
+    trace_id: str | None = None,
 ) -> dict[str, Any]:
     key = str(agent_id or "").strip().casefold()
     profile = AGENTS.get(key)
@@ -226,18 +231,31 @@ async def run_agent(
 
     _check_rate(guild_id, owner_id)
     import aiohttp
+    import myx_observability as observability
+    trace = trace_id or observability.new_trace_id()
     timeout = aiohttp.ClientTimeout(total=45)
     started = time.monotonic()
+
+    def safe_event(state: str, elapsed: int | None, code: str) -> None:
+        try:
+            observability.record_event(
+                guild_id, owner_id, trace, "agent_" + key, "run",
+                state, elapsed, code,
+            )
+        except Exception:
+            pass
+
     with db.transaction() as conn:
         cursor = conn.execute(
             """
-            INSERT INTO myx_agent_runs(guild_id,owner_id,agent_id,task_id,instruction,status)
-            VALUES(?,?,?,?,?,'running')
+            INSERT INTO myx_agent_runs(guild_id,owner_id,trace_id,agent_id,task_id,instruction,status)
+            VALUES(?,?,?,?,?,?,'running')
             """,
-            (int(guild_id), int(owner_id), key, int(task_id) if task_id is not None else None, text),
+            (int(guild_id), int(owner_id), trace, key, int(task_id) if task_id is not None else None, text),
         )
         run_id = int(cursor.lastrowid)
 
+    safe_event("running", None, "agent_started")
     payload = {
         "messages": [
             {"role": "system", "content": profile["system"] + "\n\n" + _BASE_RULES},
@@ -295,6 +313,7 @@ async def run_agent(
                 """,
                 (duration, type(exc).__name__, run_id, int(guild_id), int(owner_id)),
             )
+        safe_event("failure", duration, "agent_failed")
         raise
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, TypeError) as exc:
         duration = max(0, int((time.monotonic() - started) * 1000))
@@ -307,10 +326,13 @@ async def run_agent(
                 """,
                 (duration, type(exc).__name__, run_id, int(guild_id), int(owner_id)),
             )
+        safe_event("failure", duration, "agent_failed")
         raise AgentUnavailable("O agente não conseguiu concluir a tarefa.") from exc
 
+    safe_event("success", duration, "agent_completed")
     return {
         "id": run_id,
+        "trace_id": trace,
         "agent_id": key,
         "agent_name": profile["name"],
         "status": "succeeded",

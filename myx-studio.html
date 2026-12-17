@@ -115,6 +115,23 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
 @media(max-width:800px){.rail{position:sticky;top:0;width:auto;height:auto;padding:11px 12px;display:block;border-right:0;border-bottom:1px solid #1c3550}.brand{padding:0 2px 10px}.brand-mark{width:35px;height:35px;border-radius:11px}.nav{display:flex;overflow:auto;gap:5px;padding-bottom:2px}.nav a{flex:0 0 auto;padding:8px 10px;font-size:11px}.rail-label,.rail-bottom{display:none}.main{margin-left:0;padding:0 17px 35px}.topbar{height:60px}.welcome{padding-top:21px}.hero{padding:22px}.account{padding-left:8px}}
 @media(max-width:540px){.main{padding:0 12px 28px}.topbar{height:55px}.topbar .crumb{font-size:10px}.top-actions{gap:6px}.ghost-button{padding:8px 9px;font-size:10px}.account-name{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.welcome{align-items:flex-start;flex-direction:column;gap:10px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:13px}.metric-value{font-size:19px}.hero{padding:19px;border-radius:17px}.hero h2{font-size:24px}.panel,.studio{padding:13px}.controls{width:100%}.controls select{flex:1}.controls button{flex:0 0 auto}.editor{min-height:210px;padding:11px;font-size:11px}.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.result-columns{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.stage{min-height:auto}.footer{font-size:9px}}
 
+.observability-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.observability-card{background:linear-gradient(145deg,#102238,#0d1b2c);border:1px solid #25415c;border-radius:14px;padding:14px}
+.observability-card span{font-size:9px;color:#8ea4bc;font-weight:850;letter-spacing:.8px}
+.observability-card strong{font-size:22px;display:block;margin-top:7px}
+.observability-card small{font-size:9px;color:#7893ad;display:block;margin-top:3px}
+.observability-section-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.observability-list{display:grid;gap:8px}
+.observability-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #203951;padding:9px 0;font-size:10px}
+.observability-row:first-child{border-top:0}
+.observability-row strong{display:block;font-size:11px}
+.observability-row small{display:block;color:#809ab3;margin-top:2px}
+.observability-status{font-size:9px;font-weight:900;border:1px solid #36536c;border-radius:6px;padding:4px 6px;white-space:nowrap}
+.observability-status.success,.observability-status.observed_success{color:#8ff0bf;border-color:#28664c;background:#10291f}
+.observability-status.failure,.observability-status.degraded{color:#ff9eae;border-color:#713745;background:#311d25}
+.observability-status.running{color:#ffce86;border-color:#755932;background:#302515}
+.trace-code{font:9px ui-monospace,SFMono-Regular,Consolas,monospace;color:#7fbbd2}
+@media(max-width:1100px){.observability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.observability-section-grid{grid-template-columns:1fr}}
 .integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .integration-card{background:linear-gradient(145deg,#102238,#0d1b2c);border:1px solid #25415c;border-radius:15px;padding:15px}
 .integration-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
@@ -182,6 +199,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
     <a href="#task-control"><span class="nav-icon">◧</span> Control Plane</a>
     <a href="#agent-orchestrator"><span class="nav-icon">✧</span> Agentes</a>
     <a href="#integrations"><span class="nav-icon">⇄</span> Integrações</a>
+    <a href="#observability"><span class="nav-icon">◌</span> Observabilidade</a>
     <a href="#roadmap"><span class="nav-icon">◈</span> Evolução Jarvis</a>
   </nav>
   <div class="rail-label">MYSTRIX</div>
@@ -333,6 +351,25 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
         <div class="panel-title"><h3>Últimas validações</h3><button type="button" class="ghost-button" id="integration-refresh">↻ Atualizar</button></div>
         <div class="integration-history" id="integration-history"><div class="empty">Carregando histórico…</div></div>
         <div class="notice">O painel nunca recebe nem mostra tokens. Não cole credenciais aqui. Configure MYX_GITHUB_TOKEN, MYX_RAILWAY_API_TOKEN e MYX_RAILWAY_API_URL somente como variáveis secretas no ambiente do servidor. Acesso validado não concede permissões de escrita.</div>
+      </div>
+    </section>
+    <section class="section" id="observability">
+      <div class="section-head"><div><h2>Observabilidade e resiliência</h2><p>Visão de 24 horas sobre tarefas, agentes, conectores e chamadas ao painel.</p></div><span class="tag">JARVIS 2.9</span></div>
+      <div class="panel">
+        <div class="panel-title"><h3>Saúde operacional</h3><button type="button" class="ghost-button" id="observability-refresh">↻ Atualizar métricas</button></div>
+        <div class="observability-grid">
+          <article class="observability-card"><span>EVENTOS · 24H</span><strong id="obs-events">—</strong><small>Solicitações e execuções registradas</small></article>
+          <article class="observability-card"><span>FALHAS · 24H</span><strong id="obs-failures">—</strong><small>Eventos com estado de falha</small></article>
+          <article class="observability-card"><span>TAREFAS PENDENTES</span><strong id="obs-pending">—</strong><small>Rascunhos e aprovações aguardando</small></article>
+          <article class="observability-card"><span>AGENTES · 24H</span><strong id="obs-agent-runs">—</strong><small>Execuções consultivas registradas</small></article>
+        </div>
+        <div class="observability-section-grid">
+          <div class="result-box"><div class="panel-title"><h3>Serviços observados</h3><span>MÉTRICAS AGREGADAS</span></div><div class="observability-list" id="obs-services"><div class="empty">Carregando…</div></div></div>
+          <div class="result-box"><div class="panel-title"><h3>Agentes e tarefas</h3><span>SEM CONTEÚDO PRIVADO</span></div><div class="observability-list" id="obs-agents"><div class="empty">Carregando…</div></div></div>
+        </div>
+        <div class="result-box" style="margin-top:12px"><div class="panel-title"><h3>Conectores e últimas validações</h3><span>ESTADO REGISTRADO</span></div><div class="observability-list" id="obs-integrations"><div class="empty">Carregando…</div></div></div>
+        <div class="result-box" style="margin-top:12px"><div class="panel-title"><h3>Trilha recente</h3><span>TRACE ID</span></div><div class="observability-list" id="obs-events-list"><div class="empty">Carregando…</div></div></div>
+        <div class="notice">A observabilidade registra status, duração, código de rota e IDs de correlação. Não armazena prompts, saídas de agentes, código enviado ou valores de credenciais nos eventos.</div>
       </div>
     </section>
     <section class="section" id="roadmap">
@@ -640,6 +677,53 @@ const checkIntegration=async function(provider){
 };
 el("github-check").addEventListener("click",function(){checkIntegration("github");});
 el("railway-check").addEventListener("click",function(){checkIntegration("railway");});
+
+const obsStatus=function(value){return String(value||"unknown").toLowerCase();};
+const obsRow=function(container,title,subtitle,status,trace){
+  const row=document.createElement("div");row.className="observability-row";
+  const left=document.createElement("div");const strong=document.createElement("strong");strong.textContent=title;
+  const small=document.createElement("small");small.textContent=subtitle||"";
+  left.appendChild(strong);left.appendChild(small);row.appendChild(left);
+  if(status){const badge=document.createElement("span");badge.className="observability-status "+obsStatus(status);badge.textContent=String(status).replaceAll("_"," ").toUpperCase();row.appendChild(badge);}
+  if(trace){const id=document.createElement("span");id.className="trace-code";id.textContent=trace.slice(0,12);row.appendChild(id);}
+  container.appendChild(row);
+};
+const loadObservability=async function(){
+  ["obs-services","obs-agents","obs-integrations","obs-events-list"].forEach(function(id){el(id).replaceChildren();});
+  try{
+    const data=await api("/api/myx/observability");
+    const totals=data.totals||{},tasks=data.tasks||{},agents=data.agents||[];
+    setText("obs-events",totals.events||0);setText("obs-failures",totals.failures||0);
+    setText("obs-pending",(tasks.draft||0)+(tasks.pending_approval||0));
+    setText("obs-agent-runs",agents.reduce(function(total,item){return total+(item.runs||0);},0));
+    const services=el("obs-services");
+    (data.services||[]).forEach(function(item){
+      const state=(item.failures||0)>0?"degraded":"observed_success";
+      obsRow(services,item.service,(item.events||0)+" eventos · média "+(item.avg_duration_ms||0)+" ms · última vez "+(item.last_seen||"—"),state);
+    });
+    if(!services.childElementCount)addLine(services,"Sem eventos de serviço nesta janela.");
+    const agentList=el("obs-agents");
+    (agents||[]).forEach(function(item){
+      obsRow(agentList,item.agent_id,(item.runs||0)+" execuções · "+(item.succeeded||0)+" concluídas · "+(item.failed||0)+" falhas · média "+(item.avg_duration_ms||0)+" ms");
+    });
+    Object.keys(tasks).forEach(function(state){obsRow(agentList,"Tarefa · "+state,(tasks[state]||0)+" registro(s)");});
+    if(!agentList.childElementCount)addLine(agentList,"Nenhuma tarefa ou execução de agente nesta janela.");
+    const connectors=el("obs-integrations");
+    (data.integrations||[]).forEach(function(item){
+      obsRow(connectors,item.provider,item.target+" · "+(item.created_at||"—"),item.status);
+    });
+    if(!connectors.childElementCount)addLine(connectors,"Nenhuma validação de integração registrada.");
+    const eventList=el("obs-events-list");
+    (data.recent_events||[]).forEach(function(item){
+      obsRow(eventList,item.service+" · "+item.event_type,(item.detail_code||"")+(item.duration_ms!==null?" · "+item.duration_ms+" ms":"")+" · "+(item.created_at||""),item.status,item.trace_id||"");
+    });
+    if(!eventList.childElementCount)addLine(eventList,"Nenhum evento recente registrado.");
+  }catch(error){
+    setText("obs-events","—");setText("obs-failures","—");setText("obs-pending","—");setText("obs-agent-runs","—");
+    addLine(el("obs-services"),error.message);
+  }
+};
+el("observability-refresh").addEventListener("click",loadObservability);
 el("integration-refresh").addEventListener("click",loadIntegrations);
 el("agent-history-refresh").addEventListener("click",refreshAgentHistory);
 el("task-refresh").addEventListener("click",refreshTasks);
@@ -653,6 +737,7 @@ refreshTasks();
 loadAgents();
 refreshAgentHistory();
 loadIntegrations();
+loadObservability();
 })();
 </script>
 </body>

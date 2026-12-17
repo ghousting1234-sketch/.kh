@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import re
 from pathlib import Path
 
 from aiohttp import web
@@ -88,6 +89,8 @@ def _load_discord_session(request: web.Request) -> dict | None:
 
 @web.middleware
 async def _session_cookie_middleware(request: web.Request, handler):
+    request["myx_trace_id"] = secrets.token_hex(16)
+    request["myx_started_at"] = time.monotonic()
     try:
         response = await handler(request)
     except web.HTTPException as exc:
@@ -105,6 +108,22 @@ async def _session_cookie_middleware(request: web.Request, handler):
         )
 
     # Defense-in-depth headers for the entire FRS site and private APIs.
+    response.headers.setdefault("X-MYX-Trace-ID", request.get("myx_trace_id", ""))
+    if request.path.startswith("/api/myx/") and request.get("myx_actor_id") and request.get("myx_guild_id"):
+        try:
+            import myx_observability
+            resource = getattr(getattr(request.match_info, "route", None), "resource", None)
+            route_name = getattr(resource, "canonical", request.path)
+            route_code = re.sub(r"[^a-zA-Z0-9_.-]+", "_", str(route_name)).strip("_")[:140]
+            elapsed = max(0, int((time.monotonic() - request.get("myx_started_at", time.monotonic())) * 1000))
+            state = "success" if response.status < 400 else "failure"
+            myx_observability.record_event(
+                request["myx_guild_id"], request["myx_actor_id"],
+                request["myx_trace_id"], "myx_web", "api_request",
+                state, elapsed, f"{request.method.lower()}_{route_code}",
+            )
+        except Exception:
+            log.warning("Não foi possível registrar evento de observabilidade MYX.")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -236,6 +255,8 @@ async def _discord_member(request: web.Request) -> tuple[dict, set[str]]:
     from frs_site_auth import site_identity
     site_user = await site_identity(request)
     if site_user and site_user.get("role") == "director":
+        request["myx_actor_id"] = _myx_actor_id(site_user)
+        request["myx_guild_id"] = _guild_id()
         return site_user, {"director", "diretoria"}
     sid = request.cookies.get("frs_session", "")
     if site_user and not sid:
@@ -257,8 +278,12 @@ async def _discord_member(request: web.Request) -> tuple[dict, set[str]]:
     if saved:
         try:
             import json
+            request["myx_actor_id"] = user_id
+            request["myx_guild_id"] = guild_id
             return user, set(json.loads(saved["roles"] or "[]"))
         except (ValueError, TypeError):
+            request["myx_actor_id"] = user_id
+            request["myx_guild_id"] = guild_id
             return user, {"diretoria"}
     bot_token = os.getenv("DISCORD_TOKEN", "").strip()
     if not bot_token:
@@ -302,6 +327,8 @@ async def _discord_member(request: web.Request) -> tuple[dict, set[str]]:
                  username=excluded.username,roles=excluded.roles,active=1,last_seen=CURRENT_TIMESTAMP""",
             (guild_id,user_id,str(user.get("global_name") or user.get("username") or ""),json.dumps(sorted(names))),
         )
+    request["myx_actor_id"] = user_id
+    request["myx_guild_id"] = guild_id
     return user, names
 
 
@@ -572,6 +599,7 @@ async def myx_run_agent(request: web.Request) -> web.Response:
             data.get("agent_id", ""),
             data.get("instruction", ""),
             task_id=task_id,
+            trace_id=request.get("myx_trace_id"),
         )
     except myx_agents.AgentUnavailable as exc:
         raise web.HTTPServiceUnavailable(text=str(exc))
@@ -631,6 +659,13 @@ async def myx_check_integration(request: web.Request) -> web.Response:
         log.warning("Falha isolada na validação de conector MYX (%s).", type(exc).__name__)
         raise web.HTTPInternalServerError(text="Não foi possível validar o conector.")
     return web.json_response({"result": result}, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_observability_overview(request: web.Request) -> web.Response:
+    await _discord_member(request)
+    import myx_observability
+    data = myx_observability.overview(_guild_id(), window_hours=24)
+    return web.json_response(data, headers={"Cache-Control": "no-store, private"})
 
 
 async def admin_me(request: web.Request) -> web.Response:
@@ -2867,6 +2902,8 @@ def create_app(discord_bot=None) -> web.Application:
     myx_agents.ensure_schema()
     import myx_integrations
     myx_integrations.ensure_schema()
+    import myx_observability
+    myx_observability.ensure_schema()
     app["frs_started_at"] = time.time()
     reports_module = __import__("frs_reports")
     reports_module.ensure_schema()
@@ -2921,6 +2958,7 @@ def create_app(discord_bot=None) -> web.Application:
     app.router.add_delete("/api/myx/agents/runs/{run_id}", myx_delete_agent_run)
     app.router.add_get("/api/myx/integrations", myx_integrations_status)
     app.router.add_post("/api/myx/integrations/check", myx_check_integration)
+    app.router.add_get("/api/myx/observability", myx_observability_overview)
     app.router.add_get("/jogador/{player_id}", player_page)
     app.router.add_get("/time/{club_id}", public_club_page)
     app.router.add_get("/api/clubs/{club_id}/profile", public_club_profile)

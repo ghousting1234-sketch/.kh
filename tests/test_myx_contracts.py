@@ -193,6 +193,26 @@ class MyxContracts(unittest.TestCase):
         self.assertIn("/api/myx/integrations/check", STUDIO_SOURCE)
         self.assertIn("Credenciais ficam exclusivamente nas variáveis secretas", STUDIO_SOURCE)
 
+    def test_observability_endpoint_and_trace_middleware_are_registered(self) -> None:
+        self.assertIn('app.router.add_get("/api/myx/observability", myx_observability_overview)', WEB_SOURCE)
+        self.assertIn('request["myx_trace_id"] = secrets.token_hex(16)', WEB_SOURCE)
+        self.assertIn('X-MYX-Trace-ID', WEB_SOURCE)
+        self.assertIn("myx_observability.ensure_schema()", WEB_SOURCE)
+
+    def test_observability_dashboard_does_not_render_private_prompt_or_output(self) -> None:
+        self.assertIn('id="observability"', STUDIO_SOURCE)
+        self.assertIn("/api/myx/observability", STUDIO_SOURCE)
+        source = (ROOT / "myx_observability.py").read_text(encoding="utf-8")
+        self.assertNotIn("instruction", source)
+        self.assertNotIn("output", source)
+        self.assertIn("credential_values_exposed", source)
+
+    def test_agent_trace_id_is_stored_and_returned(self) -> None:
+        source = (ROOT / "myx_agents.py").read_text(encoding="utf-8")
+        self.assertIn("trace_id TEXT NOT NULL DEFAULT", source)
+        self.assertIn('"trace_id": trace', source)
+        self.assertIn("observability.record_event", source)
+
     def test_jarvis_roadmap_covers_26_through_30(self) -> None:
         for version in ("JARVIS 2.6", "JARVIS 2.7", "JARVIS 2.8", "JARVIS 2.9", "JARVIS 3.0"):
             self.assertIn(version, STUDIO_SOURCE)

@@ -65,6 +65,8 @@ Objetivo: conectar ferramentas externas sem espalhar credenciais pelos bots.
 
 ## Jarvis 2.9 — Observabilidade e resiliência
 
+Estado: implementação em revisão. IDs de correlação, métricas agregadas de tarefas/agentes/conectores e eventos do painel são apresentados sem prompts, respostas ou credenciais.
+
 Objetivo: mostrar o que aconteceu e por quê, sem adivinhar estado.
 
 - Painel de saúde por provedor, serviço, agente e integração.
