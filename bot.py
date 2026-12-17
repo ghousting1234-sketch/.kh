@@ -189,6 +189,7 @@ _ALLOWLIST = os.getenv("ENABLE_COMMAND_ALLOWLIST", "0").strip() in {"1", "true",
 _DEFAULT_ALLOW = {
     "ghosty",
     "myx-ai",
+    "myx-memoria",
     "myx-status",
     "myx-ajuda",
     "myx-painel",
