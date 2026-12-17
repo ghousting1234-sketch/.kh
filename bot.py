@@ -514,11 +514,13 @@ class FRSCommands(commands.Cog):
                 memory_context = memory_module.build_fact_context(guild_id, user_id, pergunta)
         except Exception as exc:
             log.warning("Memória contextual do Ghosty indisponível: %s", type(exc).__name__)
-        messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            *([{"role": "system", "content": memory_context}] if memory_context else []),
-            *list(history),
-        ]
+        ghosty_history = list(history)
+        if memory_context and ghosty_history:
+            ghosty_history[-1] = {
+                "role": "user",
+                "content": f"{pergunta}\n\n[CONTEXTO DE LEMBRANÇAS DO USUÁRIO]\n{memory_context}",
+            }
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}, *ghosty_history]
         try:
             answer, provider = await ask_ghosty(messages)
             history.append({"role": "assistant", "content": answer})
@@ -592,12 +594,14 @@ class FRSCommands(commands.Cog):
                 memory_module.build_fact_context(guild_id, user_id, pergunta)
                 if memory_enabled and memory_module is not None else ""
             )
+            user_content = pergunta
+            if memory_context:
+                user_content = f"{pergunta}\n\n[CONTEXTO DE LEMBRANÇAS DO USUÁRIO]\n{memory_context}"
             messages = [
                 {"role": "system", "content": MYX_SYSTEM_PROMPT},
                 {"role": "system", "content": runtime_context},
-                *([{"role": "system", "content": memory_context}] if memory_context else []),
                 *prior_messages,
-                {"role": "user", "content": pergunta},
+                {"role": "user", "content": user_content},
             ]
             answer, provider = await ask_myx(messages, guild_id)
             if memory_enabled and memory_module is not None:
