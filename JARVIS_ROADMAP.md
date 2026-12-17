@@ -26,6 +26,8 @@ Estado: implementação em revisão, sem deploy ativo nesta etapa.
 
 ## Jarvis 2.6 — Control Plane
 
+Estado: implementação em revisão (PR 2.6). Quadro de tarefas, aprovação independente, auditoria e nenhum executor habilitado.
+
 Objetivo: transformar pedidos em tarefas revisáveis antes de qualquer ação.
 
 - Quadro visual de tarefas com estados: rascunho, aguardando aprovação, aprovado, executando, concluído e falhou.
@@ -36,6 +38,8 @@ Objetivo: transformar pedidos em tarefas revisáveis antes de qualquer ação.
 - Nenhuma execução arbitrária de shell, deploy, banimento ou exclusão sem ferramenta específica, política e confirmação.
 
 ## Jarvis 2.7 — Agent Orchestrator
+
+Estado: implementação consultiva em revisão; a execução depende do MYX CORE estar configurado.
 
 Objetivo: agentes especializados sem transformar cada agente em um administrador irrestrito.
 

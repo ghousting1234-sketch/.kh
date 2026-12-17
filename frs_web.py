@@ -526,6 +526,77 @@ async def myx_cancel_task(request: web.Request) -> web.Response:
     return web.json_response({"task": task}, headers={"Cache-Control": "no-store, private"})
 
 
+async def myx_list_agents(request: web.Request) -> web.Response:
+    await _discord_member(request)
+    import myx_agents
+    return web.json_response(
+        {"agents": myx_agents.list_agents(), "execution_enabled": False},
+        headers={"Cache-Control": "no-store, private"},
+    )
+
+
+async def myx_agent_history(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    import myx_agents
+    runs = myx_agents.list_runs(_guild_id(), _myx_actor_id(user), limit=25)
+    return web.json_response(
+        {"runs": runs, "scope": "current_user_and_guild"},
+        headers={"Cache-Control": "no-store, private"},
+    )
+
+
+async def myx_run_agent(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    if request.content_length is not None and request.content_length > 16 * 1024:
+        raise web.HTTPRequestEntityTooLarge(max_size=16 * 1024, actual_size=request.content_length)
+    try:
+        data = await request.json()
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="Envie um objeto JSON válido.")
+    if not isinstance(data, dict):
+        raise web.HTTPBadRequest(text="O corpo precisa ser um objeto JSON.")
+    task_id = data.get("task_id")
+    if task_id not in (None, ""):
+        try:
+            task_id = int(task_id)
+        except (TypeError, ValueError):
+            raise web.HTTPBadRequest(text="ID da tarefa inválido.")
+    else:
+        task_id = None
+    try:
+        import myx_agents
+        result = await myx_agents.run_agent(
+            _guild_id(),
+            _myx_actor_id(user),
+            data.get("agent_id", ""),
+            data.get("instruction", ""),
+            task_id=task_id,
+        )
+    except myx_agents.AgentUnavailable as exc:
+        raise web.HTTPServiceUnavailable(text=str(exc))
+    except myx_agents.AgentError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    except Exception as exc:
+        log.warning("Falha isolada no orquestrador MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível concluir a execução do agente.")
+    return web.json_response({"run": result}, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_delete_agent_run(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    try:
+        run_id = int(request.match_info["run_id"])
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="ID de execução inválido.")
+    import myx_agents
+    removed = myx_agents.delete_run(_guild_id(), _myx_actor_id(user), run_id)
+    if not removed:
+        raise web.HTTPNotFound(text="Execução não encontrada nesta conta.")
+    return web.json_response({"deleted": True}, headers={"Cache-Control": "no-store, private"})
+
+
 async def admin_me(request: web.Request) -> web.Response:
     user, roles = await _discord_member(request)
     avatar = user.get("avatar")
@@ -2756,6 +2827,8 @@ def create_app(discord_bot=None) -> web.Application:
     app["discord_bot"] = discord_bot
     import myx_control_plane
     myx_control_plane.ensure_schema()
+    import myx_agents
+    myx_agents.ensure_schema()
     app["frs_started_at"] = time.time()
     reports_module = __import__("frs_reports")
     reports_module.ensure_schema()
@@ -2804,6 +2877,10 @@ def create_app(discord_bot=None) -> web.Application:
     app.router.add_post("/api/myx/tasks/{task_id}/submit", myx_submit_task)
     app.router.add_post("/api/myx/tasks/{task_id}/decision", myx_decide_task)
     app.router.add_post("/api/myx/tasks/{task_id}/cancel", myx_cancel_task)
+    app.router.add_get("/api/myx/agents", myx_list_agents)
+    app.router.add_get("/api/myx/agents/runs", myx_agent_history)
+    app.router.add_post("/api/myx/agents/run", myx_run_agent)
+    app.router.add_delete("/api/myx/agents/runs/{run_id}", myx_delete_agent_run)
     app.router.add_get("/jogador/{player_id}", player_page)
     app.router.add_get("/time/{club_id}", public_club_page)
     app.router.add_get("/api/clubs/{club_id}/profile", public_club_profile)
