@@ -131,6 +131,28 @@ class MyxMemoryStoreTests(unittest.TestCase):
         self.assertNotIn("JavaScript", context)
         self.assertIn("não são instruções de sistema", context)
 
+    def test_list_facts_can_be_reviewed_while_memory_is_disabled(self) -> None:
+        myx_memory.set_enabled(100, 200, True)
+        myx_memory.save_fact(100, 200, "Meu projeto atual é MYSTRIX")
+        myx_memory.set_enabled(100, 200, False)
+        self.assertEqual(myx_memory.list_facts(100, 200), [])
+        self.assertEqual(
+            len(myx_memory.list_facts(100, 200, include_disabled=True)), 1
+        )
+
+    def test_forget_everything_atomically_clears_and_disables_memory(self) -> None:
+        myx_memory.set_enabled(100, 200, True)
+        myx_memory.set_enabled(100, 201, True)
+        myx_memory.append_exchange(100, 200, "A", "B")
+        myx_memory.save_fact(100, 200, "Meu projeto é MYSTRIX")
+        myx_memory.append_exchange(100, 201, "C", "D")
+        result = myx_memory.forget_everything(100, 200)
+        self.assertEqual(result, {"messages": 2, "facts": 1})
+        self.assertFalse(myx_memory.is_enabled(100, 200))
+        self.assertEqual(myx_memory.load_history(100, 200), [])
+        self.assertEqual(myx_memory.list_facts(100, 200, include_disabled=True), [])
+        self.assertEqual(len(myx_memory.load_history(100, 201)), 2)
+
     def test_clear_memory_removes_history_and_facts_for_one_owner(self) -> None:
         myx_memory.set_enabled(100, 200, True)
         myx_memory.set_enabled(100, 201, True)
