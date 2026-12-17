@@ -275,6 +275,7 @@ async def ask_ghosty(messages: list[dict]) -> tuple[str, str]:
                 try:
                     async with session.post(url, headers=headers, json=payload) as response:
                         body = await response.json(content_type=None)
+                        provider_used = response.headers.get("X-MYX-Provider", name)
                         if response.status >= 400:
                             failures.append(f"{name}: HTTP {response.status}")
                             log.warning("Provedor %s respondeu HTTP %s", name, response.status)
@@ -344,7 +345,6 @@ async def ask_myx(messages: list[dict], guild_id: int) -> tuple[str, str]:
 
                         async with session.post(url, headers=headers, json=payload) as response:
                             body = await response.json(content_type=None)
-                            provider_used = response.headers.get("X-MYX-Provider", name)
                             provider_used = response.headers.get("X-MYX-Provider", name)
                             if response.status >= 400:
                                 if tools_enabled and response.status in {400, 422}:
