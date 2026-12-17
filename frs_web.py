@@ -11,7 +11,9 @@ import frs_database as db
 import frs_community as community
 
 log = logging.getLogger("frs.web")
-ROOT = Path(__file__).parent / "web"
+REPO_ROOT = Path(__file__).parent
+WEB_ROOT = REPO_ROOT / "web"
+ROOT = WEB_ROOT if WEB_ROOT.is_dir() else REPO_ROOT
 
 # --- Autenticação Discord e área privada da Diretoria ---
 import secrets
