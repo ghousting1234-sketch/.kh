@@ -41,6 +41,8 @@ def normalized(value: str) -> str:
     return "".join(char for char in value if not unicodedata.combining(char)).strip()
 
 GHOSTY_CHANNEL_IDS = {int(value) for value in csv_values("FRS_GHOSTY_CHANNEL_IDS") if value.isdigit()}
+MYX_AI_CHANNEL_IDS = {int(value) for value in csv_values("MYX_AI_CHANNEL_IDS") if value.isdigit()}
+MYX_AI_ROLE_NAMES = {normalized(value) for value in csv_values("MYX_AI_ROLE_NAMES")}
 GHOSTY_ROLE_NAMES = {normalized(value) for value in csv_values("FRS_GHOSTY_ROLE_NAMES")}
 if not GHOSTY_ROLE_NAMES:
     GHOSTY_ROLE_NAMES = {
@@ -69,6 +71,19 @@ if not SYSTEM_PROMPT:
             "a uma partida sem receber os dados. Diferencie fatos de sugestões."
         )
 
+MYX_SYSTEM_PROMPT = os.getenv("MYX_SYSTEM_PROMPT", "").strip()
+if not MYX_SYSTEM_PROMPT:
+    try:
+        with open("myx_system_prompt.txt", "r", encoding="utf-8") as prompt_file:
+            MYX_SYSTEM_PROMPT = prompt_file.read().strip()
+    except OSError:
+        MYX_SYSTEM_PROMPT = (
+            "Você é MYX AI, o assistente geral do MYSTRIX. Ajude com programação, "
+            "projetos, estudos e organização. Seja preciso, seguro e honesto sobre "
+            "o que foi ou não executado. Nunca invente resultados ou acesse recursos "
+            "que não foram conectados."
+        )
+
 def provider_chain() -> list[tuple[str, str, str, str]]:
     providers = []
     kafox_key = os.getenv("KAFOX_API_KEY", "").strip()
@@ -93,6 +108,7 @@ def provider_chain() -> list[tuple[str, str, str, str]]:
 
 PROVIDERS = provider_chain()
 histories: dict[tuple[int, int, int], deque] = defaultdict(lambda: deque(maxlen=MAX_HISTORY))
+myx_histories: dict[tuple[int, int, int], deque] = defaultdict(lambda: deque(maxlen=MAX_HISTORY))
 last_request: dict[int, float] = {}
 request_semaphore = asyncio.Semaphore(2)
 
@@ -147,6 +163,7 @@ PREFIX_COMMAND_ALIASES = {
     "myx-elenco": "elenco",
     "myx-historico": "historico",
     "ghosty": "ghosty",
+    "myx-ai": "myx",
 }
 
 # Lista explícita: comandos de partidas, competições, estatísticas, mercado,
@@ -156,6 +173,7 @@ PREFIX_COMMAND_ALIASES = {
 _ALLOWLIST = os.getenv("ENABLE_COMMAND_ALLOWLIST", "0").strip() in {"1", "true", "yes"}
 _DEFAULT_ALLOW = {
     "ghosty",
+    "myx-ai",
     "myx-status",
     "myx-ajuda",
     "myx-painel",
@@ -208,6 +226,21 @@ def channel_is_authorized(channel: discord.abc.GuildChannel) -> bool:
     parent_name = channel_key(getattr(getattr(channel, "parent", None), "name", ""))
     return channel_name == "ghosty-ai" or parent_name == "ghosty-ai"
 
+def channel_is_myx_ai_authorized(channel: discord.abc.GuildChannel) -> bool:
+    """Autoriza MYX AI somente no canal configurado ou em #ghosty-ai."""
+    channel_id = getattr(channel, "id", None)
+    parent_id = getattr(getattr(channel, "parent", None), "id", None)
+    if MYX_AI_CHANNEL_IDS:
+        return channel_id in MYX_AI_CHANNEL_IDS or parent_id in MYX_AI_CHANNEL_IDS
+
+    def channel_key(value: str) -> str:
+        value = normalized(value)
+        return "".join(char for char in value if char.isalnum() or char in "-_")
+
+    channel_name = channel_key(getattr(channel, "name", ""))
+    parent_name = channel_key(getattr(getattr(channel, "parent", None), "name", ""))
+    return channel_name == "ghosty-ai" or parent_name == "ghosty-ai"
+
 async def ask_ghosty(messages: list[dict]) -> tuple[str, str]:
     if not PROVIDERS:
         raise RuntimeError("Nenhum provedor de IA está configurado.")
@@ -244,7 +277,7 @@ async def ask_ghosty(messages: list[dict]) -> tuple[str, str]:
                     log.warning("Falha no provedor %s: %s", name, type(exc).__name__)
     raise RuntimeError("Todos os provedores falharam. " + "; ".join(failures))
 
-async def send_long(interaction: discord.Interaction, text: str, provider: str) -> None:
+async def send_long(interaction: discord.Interaction, text: str, provider: str, assistant_name: str = "Ghosty") -> None:
     chunks = []
     while len(text) > 1850:
         cut = text.rfind("\n", 0, 1850)
@@ -255,7 +288,7 @@ async def send_long(interaction: discord.Interaction, text: str, provider: str) 
     if text:
         chunks.append(text)
     for index, chunk in enumerate(chunks):
-        suffix = f"\n\n— Ghosty · {provider}" if index == len(chunks) - 1 else ""
+        suffix = f"\n\n— {assistant_name} · {provider}" if index == len(chunks) - 1 else ""
         await interaction.followup.send(chunk + suffix, allowed_mentions=discord.AllowedMentions.none())
 
 class FRSCommands(commands.Cog):
@@ -299,6 +332,55 @@ class FRSCommands(commands.Cog):
             log.error("Ghosty indisponível: %s", type(exc).__name__)
             await interaction.followup.send(
                 "Não consegui consultar a IA neste momento. A equipe pode verificar os provedores e os logs da hospedagem.",
+                ephemeral=True
+            )
+
+    @app_commands.command(name="myx-ai", description="Conversar com o assistente geral MYX AI no canal autorizado.")
+    @app_commands.describe(pergunta="Sua pergunta sobre programação, projetos, estudos ou organização.")
+    async def myx_ai(self, interaction: discord.Interaction, pergunta: str):
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            await interaction.response.send_message("Use o MYX AI dentro de um servidor.", ephemeral=True)
+            return
+        if not interaction.channel or not channel_is_myx_ai_authorized(interaction.channel):
+            await interaction.response.send_message("O MYX AI só responde em #ghosty-ai ou no canal configurado pela equipe.", ephemeral=True)
+            return
+        if MYX_AI_ROLE_NAMES:
+            member_roles = {normalized(role.name) for role in interaction.user.roles}
+            if not member_roles.intersection(MYX_AI_ROLE_NAMES):
+                await interaction.response.send_message("Seu cargo ainda não tem acesso ao MYX AI.", ephemeral=True)
+                return
+        pergunta = pergunta.strip()
+        if not pergunta or len(pergunta) > 3000:
+            await interaction.response.send_message("A pergunta deve ter entre 1 e 3.000 caracteres.", ephemeral=True)
+            return
+        if not PROVIDERS:
+            await interaction.response.send_message(
+                "🟠 MYX AI está instalado, mas nenhum provedor de IA foi configurado. "
+                "A equipe precisa adicionar uma chave em variável secreta da hospedagem.",
+                ephemeral=True
+            )
+            return
+        now = time.monotonic()
+        remaining = COOLDOWN_SECONDS - (now - last_request.get(interaction.user.id, 0))
+        if remaining > 0:
+            await interaction.response.send_message(f"Aguarde {remaining:.1f}s antes de consultar novamente.", ephemeral=True)
+            return
+        last_request[interaction.user.id] = now
+        await interaction.response.defer(thinking=True)
+        key = (interaction.guild_id or 0, interaction.channel_id, interaction.user.id)
+        history = myx_histories[key]
+        history.append({"role": "user", "content": pergunta})
+        messages = [{"role": "system", "content": MYX_SYSTEM_PROMPT}, *list(history)]
+        try:
+            answer, provider = await ask_ghosty(messages)
+            history.append({"role": "assistant", "content": answer})
+            await send_long(interaction, answer, provider, assistant_name="MYX AI")
+        except Exception as exc:
+            if history and history[-1].get("role") == "user":
+                history.pop()
+            log.error("MYX AI indisponível: %s", type(exc).__name__)
+            await interaction.followup.send(
+                "Não consegui concluir a consulta. Verifique a configuração e a disponibilidade do provedor de IA.",
                 ephemeral=True
             )
 
