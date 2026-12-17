@@ -501,10 +501,23 @@ class FRSCommands(commands.Cog):
             return
         last_request[interaction.user.id] = now
         await interaction.response.defer(thinking=True)
-        key = (interaction.guild_id or 0, interaction.channel_id, interaction.user.id)
+        guild_id = interaction.guild_id or 0
+        user_id = interaction.user.id
+        key = (guild_id, interaction.channel_id, user_id)
         history = histories[key]
         history.append({"role": "user", "content": pergunta})
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}, *list(history)]
+        memory_context = ""
+        try:
+            import myx_memory as memory_module
+            if memory_module.is_enabled(guild_id, user_id):
+                memory_context = memory_module.build_fact_context(guild_id, user_id, pergunta)
+        except Exception as exc:
+            log.warning("Memória contextual do Ghosty indisponível: %s", type(exc).__name__)
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            *([{"role": "system", "content": memory_context}] if memory_context else []),
+            *list(history),
+        ]
         try:
             answer, provider = await ask_ghosty(messages)
             history.append({"role": "assistant", "content": answer})
