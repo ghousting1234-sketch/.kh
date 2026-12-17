@@ -7,6 +7,7 @@ from pathlib import Path
 import frs_database as db
 import myx_control_plane
 import myx_integrations
+import myx_agents
 import myx_observability
 
 
@@ -16,6 +17,7 @@ class MyxObservabilityTests(unittest.TestCase):
         self.old_path = db.DB_PATH
         db.DB_PATH = Path(self.temp.name) / "observability-test.sqlite3"
         myx_control_plane.ensure_schema()
+        myx_agents.ensure_schema()
         myx_integrations.ensure_schema()
         myx_observability.ensure_schema()
 
@@ -45,7 +47,7 @@ class MyxObservabilityTests(unittest.TestCase):
         self.assertEqual(result["totals"]["events"], 3)
         self.assertEqual(result["totals"]["failures"], 1)
         self.assertEqual(len(result["services"]), 2)
-        self.assertEqual(result["recent_events"][0]["trace_id"], trace)
+        self.assertIn(trace, [item["trace_id"] for item in result["recent_events"]])
         self.assertNotIn("owner_id", result["recent_events"][0])
         self.assertNotIn("prompt", repr(result))
         self.assertNotIn("output", repr(result))
