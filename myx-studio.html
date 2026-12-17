@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111e">
+<title>MYX Command Studio · Jarvis</title>
+<style>
+:root{color-scheme:dark;--bg:#07111e;--bg2:#0a1727;--panel:#0e1d30;--panel2:#12243a;--line:#203650;--line2:#2b4968;--cyan:#37d8ef;--cyan2:#14aeca;--blue:#4d87ff;--silver:#dce8f5;--muted:#8ea4bc;--green:#42d69a;--amber:#ffca75;--red:#ff7185;--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% -5%,#123b5b 0,transparent 34%),radial-gradient(ellipse at 4% 52%,#10274b 0,transparent 28%),var(--bg);color:var(--silver);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.shell{min-height:100vh}
+.rail{position:fixed;inset:0 auto 0 0;width:252px;padding:24px 16px;background:linear-gradient(180deg,#091522f5,#091321f0);border-right:1px solid #1c3550;display:flex;flex-direction:column;z-index:5;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 8px 26px}
+.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#49e5f1,#2571c9 72%);color:#061323;font-weight:1000;font-size:17px;box-shadow:0 0 30px #24c6e44a}
+.brand-name{font-size:15px;font-weight:950;letter-spacing:2px}.brand-sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:2px}
+.rail-label{font-size:10px;color:#69839e;font-weight:900;letter-spacing:1.7px;padding:17px 12px 8px}
+.nav{display:grid;gap:5px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid transparent;border-radius:11px;color:#a7bbd0;font-weight:700;transition:.18s}
+.nav a:hover,.nav a.active{background:linear-gradient(100deg,#14344c,#11243a);border-color:#25506d;color:#effaff}
+.nav a.active{box-shadow:inset 3px 0 var(--cyan),0 6px 20px #020a1366}
+.nav-icon{width:22px;text-align:center;font-size:17px;color:var(--cyan)}
+.rail-bottom{margin-top:auto;border:1px solid #23405a;background:#0d1d2e;border-radius:15px;padding:13px}
+.rail-bottom b{display:block;font-size:12px}.rail-bottom span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.main{margin-left:252px;max-width:1700px;padding:0 34px 52px}
+.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1b344d;gap:12px}
+.crumb{font-size:12px;color:var(--muted)}.crumb b{color:#d7e8f6}
+.top-actions{display:flex;align-items:center;gap:10px}
+.ghost-button{border:1px solid #29435e;background:#0d1c2c;color:#c5d7e9;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800}
+.ghost-button:hover{border-color:var(--cyan);color:white}
+.account{display:flex;align-items:center;gap:9px;padding-left:12px;border-left:1px solid #29415a}
+.avatar{width:33px;height:33px;border-radius:11px;background:linear-gradient(145deg,#1d759b,#224f9d);display:grid;place-items:center;color:white;font-weight:900}
+.account-name{font-size:12px;font-weight:800}.account-role{font-size:10px;color:var(--muted)}
+.content{max-width:1450px;margin:0 auto}
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:28px 0 20px}
+.eyebrow{font-size:10px;font-weight:950;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.12;letter-spacing:-1.4px;margin:8px 0 7px}
+.subline{color:var(--muted);font-size:13px}
+.live-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #20533f;background:#0e2a24;color:#8ff0bf;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:850;white-space:nowrap}
+.dot{height:7px;width:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #42d69a}
+.hero{position:relative;overflow:hidden;border:1px solid #23536f;border-radius:23px;padding:26px 28px;background:linear-gradient(112deg,#102d45 0,#0e233b 48%,#182a52 100%);box-shadow:0 18px 55px #02091488}
+.hero:before{content:"";position:absolute;width:360px;height:360px;border:1px solid #5ce4f52a;border-radius:50%;right:4%;top:-235px;box-shadow:0 0 0 35px #5ce4f50b,0 0 0 75px #5ce4f508}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:12%;bottom:-190px;background:#2bcde91c;filter:blur(4px)}
+.hero-content{position:relative;z-index:1;max-width:760px}
+.hero-kicker{font-size:10px;letter-spacing:2.2px;color:#6fe9fa;font-weight:950}
+.hero h2{font-size:clamp(24px,3vw,34px);line-height:1.15;margin:10px 0 9px;letter-spacing:-.8px}
+.hero p{max-width:680px;color:#aac4dc;margin:0;font-size:13px}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tag{font-size:10px;font-weight:850;color:#b5eaf2;background:#0b2137;border:1px solid #28617b;padding:6px 9px;border-radius:7px}
+.section{margin-top:25px;scroll-margin-top:20px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.section-head h2{font-size:17px;margin:0;letter-spacing:-.2px}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.metric{position:relative;overflow:hidden;background:linear-gradient(150deg,#102238,#0d1b2c);border:1px solid var(--line);border-radius:16px;padding:16px}
+.metric:after{content:"";position:absolute;right:-22px;top:-32px;width:92px;height:92px;border-radius:50%;background:#2dd4e912}
+.metric-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:800}
+.metric-icon{font-size:17px;color:var(--cyan)}
+.metric-value{font-size:22px;font-weight:950;letter-spacing:-.5px;margin-top:12px}
+.metric-note{font-size:10px;color:#8299b2;margin-top:3px}
+.status-text{font-size:12px}
+.layout-two{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:14px}
+.panel{background:linear-gradient(150deg,#0e1f32,#0b1929);border:1px solid var(--line);border-radius:17px;padding:18px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.panel-title h3{margin:0;font-size:14px}.panel-title span{font-size:10px;color:var(--muted)}
+.shortcut-list{display:grid;gap:9px}
+.shortcut{display:flex;align-items:center;gap:11px;padding:11px;background:#0b1a2a;border:1px solid #1d3853;border-radius:12px}
+.shortcut-icon{height:34px;width:34px;border-radius:10px;background:#12334a;color:var(--cyan);display:grid;place-items:center;font-size:16px}
+.shortcut strong{display:block;font-size:12px}.shortcut small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.shortcut .arrow{margin-left:auto;color:#7aa1bc}
+.core-note{border:1px solid #294a67;background:#0a1a2b;border-radius:12px;padding:12px;color:#9eb4c9;font-size:11px;margin-top:10px}
+.studio{border:1px solid #25536e;background:linear-gradient(155deg,#10243a,#0b1a2b);border-radius:19px;padding:18px}
+.studio-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.studio-label{display:flex;align-items:center;gap:9px}.studio-badge{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#123d52;color:#55e5f2}
+.studio-label strong{display:block;font-size:13px}.studio-label small{display:block;font-size:10px;color:var(--muted)}
+.controls{display:flex;align-items:center;gap:8px}
+select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9px;padding:9px 11px;outline:none}
+.primary-button{background:linear-gradient(115deg,#3de0ec,#2999ce);border:0;border-radius:9px;padding:10px 15px;color:#031522;font-weight:950;font-size:11px;box-shadow:0 7px 18px #20b5d333}
+.primary-button:disabled{opacity:.55;cursor:wait}
+.editor{width:100%;min-height:240px;resize:vertical;background:#06111d;border:1px solid #223f5b;border-radius:12px;padding:15px;color:#d8efff;outline:none;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}
+.editor:focus{border-color:#39cbe2;box-shadow:0 0 0 3px #22c4dd18}
+.studio-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px;color:#7e9ab5;font-size:10px;flex-wrap:wrap}
+.result{margin-top:14px;display:none}
+.result.show{display:block}
+.result-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.result-top strong{font-size:13px}
+.result-status{font-size:10px;font-weight:900;border-radius:7px;padding:5px 8px;background:#103529;color:#86e6b6;border:1px solid #245e47}
+.result-status.bad{background:#3b2028;color:#ff9caa;border-color:#713542}
+.result-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.result-metric{padding:10px;background:#091827;border:1px solid #1d3750;border-radius:10px}
+.result-metric span{display:block;color:var(--muted);font-size:9px}.result-metric b{display:block;font-size:19px;margin-top:3px}
+.result-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.result-box{background:#091827;border:1px solid #1d3750;border-radius:11px;padding:12px;min-width:0}
+.result-box h4{margin:0 0 8px;font-size:11px}
+.finding{border-top:1px solid #1b344b;padding:9px 0;font-size:11px;color:#c5d5e5}
+.finding:first-of-type{border-top:0}
+.finding small{display:block;color:#7f9ab3;margin-top:3px}
+.finding.high b{color:var(--red)}.finding.medium b{color:var(--amber)}
+.empty{font-size:11px;color:#809bb4;padding:8px 0}
+.roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.stage{position:relative;min-height:134px;border:1px solid #203b55;background:linear-gradient(145deg,#102138,#0c1929);border-radius:14px;padding:14px}
+.stage.current{border-color:#27718a;box-shadow:inset 0 0 28px #0e9ab41a}
+.stage-no{font-size:10px;letter-spacing:1.7px;color:var(--cyan);font-weight:950}
+.stage h3{font-size:13px;margin:8px 0 5px}.stage p{font-size:10px;color:var(--muted);margin:0;line-height:1.55}
+.stage-status{display:inline-block;font-size:9px;font-weight:900;color:#a4bad0;border:1px solid #31506d;border-radius:6px;padding:4px 6px;margin-top:10px}
+.stage.current .stage-status{color:#8feafb;border-color:#2a7890;background:#103447}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #1b344d;margin-top:28px;padding-top:15px;color:#6f89a4;font-size:10px}
+.notice{border:1px solid #3e4e63;background:#111f30;color:#b7cadc;border-radius:10px;padding:11px;font-size:11px;margin:10px 0}
+.notice.error{border-color:#713542;background:#351b24;color:#ffb0bc}
+@media(max-width:1150px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.layout-two{grid-template-columns:1fr}.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.rail{position:sticky;top:0;width:auto;height:auto;padding:11px 12px;display:block;border-right:0;border-bottom:1px solid #1c3550}.brand{padding:0 2px 10px}.brand-mark{width:35px;height:35px;border-radius:11px}.nav{display:flex;overflow:auto;gap:5px;padding-bottom:2px}.nav a{flex:0 0 auto;padding:8px 10px;font-size:11px}.rail-label,.rail-bottom{display:none}.main{margin-left:0;padding:0 17px 35px}.topbar{height:60px}.welcome{padding-top:21px}.hero{padding:22px}.account{padding-left:8px}}
+@media(max-width:540px){.main{padding:0 12px 28px}.topbar{height:55px}.topbar .crumb{font-size:10px}.top-actions{gap:6px}.ghost-button{padding:8px 9px;font-size:10px}.account-name{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.welcome{align-items:flex-start;flex-direction:column;gap:10px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:13px}.metric-value{font-size:19px}.hero{padding:19px;border-radius:17px}.hero h2{font-size:24px}.panel,.studio{padding:13px}.controls{width:100%}.controls select{flex:1}.controls button{flex:0 0 auto}.editor{min-height:210px;padding:11px;font-size:11px}.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.result-columns{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.stage{min-height:auto}.footer{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="rail">
+  <a class="brand" href="/myx" aria-label="MYX Command Studio">
+    <div class="brand-mark">M</div><div><div class="brand-name">MYX</div><div class="brand-sub">JARVIS COMMAND STUDIO</div></div>
+  </a>
+  <div class="rail-label">WORKSPACE</div>
+  <nav class="nav">
+    <a class="active" href="#overview"><span class="nav-icon">⌂</span> Visão geral</a>
+    <a href="#code-studio"><span class="nav-icon">⌘</span> Code Studio</a>
+    <a href="#roadmap"><span class="nav-icon">◈</span> Evolução Jarvis</a>
+  </nav>
+  <div class="rail-label">MYSTRIX</div>
+  <nav class="nav">
+    <a href="/admin"><span class="nav-icon">▦</span> Painel esportivo</a>
+    <a href="/"><span class="nav-icon">↗</span> Site principal</a>
+  </nav>
+  <div class="rail-bottom"><b>MYX CORE · PRIVATE WORKSPACE</b><span>Ferramentas autorizadas, análise sem execução e dados protegidos.</span></div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="crumb">MYX / <b>Command Studio</b></div>
+    <div class="top-actions">
+      <button class="ghost-button" id="refresh">↻ Atualizar</button>
+      <button class="ghost-button" id="logout">Sair</button>
+      <div class="account"><div class="avatar" id="avatar">M</div><div><div class="account-name" id="account-name">Diretoria</div><div class="account-role">Workspace privado</div></div></div>
+    </div>
+  </header>
+  <div class="content" id="overview">
+    <section class="welcome">
+      <div><div class="eyebrow">INTELLIGENCE OPERATING SYSTEM</div><h1>Seu centro de comando.</h1><div class="subline">Um espaço de trabalho para construir, analisar e evoluir o ecossistema MYSTRIX.</div></div>
+      <div class="live-pill"><span class="dot"></span><span id="workspace-state">Verificando ambiente</span></div>
+    </section>
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-kicker">JARVIS · NEXT GENERATION</div>
+        <h2>Mais contexto. Mais controle.<br>Uma interface à altura do MYX.</h2>
+        <p>O Command Studio reúne o estado real da instância, ferramentas de desenvolvimento e a evolução do Jarvis. Cada recurso mostra seu estado verdadeiro — nada de simular integrações ou execuções.</p>
+        <div class="hero-tags"><span class="tag">MYX CORE</span><span class="tag">PRIVATE BY DESIGN</span><span class="tag">MOBILE READY</span><span class="tag">READ-ONLY ANALYSIS</span></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head"><div><h2>Saúde do ambiente</h2><p>Indicadores recebidos da instância atual do MYSTRIX.</p></div></div>
+      <div class="metrics">
+        <article class="metric"><div class="metric-top"><span>DISCORD GATEWAY</span><span class="metric-icon">◉</span></div><div class="metric-value status-text" id="gateway-value">Verificando…</div><div class="metric-note" id="gateway-note">Estado da conexão do bot</div></article>
+        <article class="metric"><div class="metric-top"><span>DATABASE</span><span class="metric-icon">▤</span></div><div class="metric-value status-text" id="database-value">Verificando…</div><div class="metric-note" id="database-note">Conectividade SQLite</div></article>
+        <article class="metric"><div class="metric-top"><span>MYX CORE</span><span class="metric-icon">✧</span></div><div class="metric-value status-text" id="core-value">Verificando…</div><div class="metric-note" id="core-note">Configuração, não health remoto</div></article>
+        <article class="metric"><div class="metric-top"><span>MEMÓRIA</span><span class="metric-icon">⌁</span></div><div class="metric-value status-text" id="memory-value">Verificando…</div><div class="metric-note" id="memory-note">Estrutura de memória contextual</div></article>
+      </div>
+    </section>
+    <section class="section layout-two">
+      <div class="panel">
+        <div class="panel-title"><h3>Seu workspace</h3><span>ATALHOS</span></div>
+        <div class="shortcut-list">
+          <a class="shortcut" href="#code-studio"><span class="shortcut-icon">⌘</span><span><strong>Code Studio</strong><small>Analise Python e JavaScript sem executar o código.</small></span><span class="arrow">↗</span></a>
+          <a class="shortcut" href="#roadmap"><span class="shortcut-icon">◈</span><span><strong>Roadmap Jarvis</strong><small>Acompanhe as etapas planejadas até a versão 3.0.</small></span><span class="arrow">↗</span></a>
+          <a class="shortcut" href="/admin"><span class="shortcut-icon">▦</span><span><strong>Central esportiva</strong><small>Acesse o painel administrativo existente do clube.</small></span><span class="arrow">↗</span></a>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><h3>Instância em tempo real</h3><span>OBSERVABILIDADE</span></div>
+        <div class="shortcut-list">
+          <div class="shortcut"><span class="shortcut-icon">◎</span><span><strong id="guild-count">— servidores</strong><small>Guilds conectadas nesta instância</small></span></div>
+          <div class="shortcut"><span class="shortcut-icon">⌘</span><span><strong id="command-count">— comandos</strong><small>Comandos de prefixo registrados</small></span></div>
+          <div class="shortcut"><span class="shortcut-icon">◷</span><span><strong id="uptime">—</strong><small>Tempo desde o início do processo web</small></span></div>
+        </div>
+        <div class="core-note" id="capability-note">O painel está validando quais recursos estão realmente disponíveis.</div>
+      </div>
+    </section>
+    <section class="section" id="code-studio">
+      <div class="section-head"><div><h2>Code Studio</h2><p>Análise estática para depuração inicial e leitura de estrutura de código.</p></div><span class="tag">JARVIS 2.5</span></div>
+      <div class="studio">
+        <div class="studio-toolbar">
+          <div class="studio-label"><div class="studio-badge">⌘</div><div><strong>Static Code Analyzer</strong><small>O código não é executado nem salvo.</small></div></div>
+          <div class="controls"><select id="language" aria-label="Linguagem"><option value="python">Python · AST</option><option value="javascript">JavaScript · métricas</option></select><button class="primary-button" id="analyze">Analisar código ↗</button></div>
+        </div>
+        <textarea id="source" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="# Cole seu código Python ou JavaScript aqui.
+# A análise é feita em memória e o conteúdo não é armazenado."></textarea>
+        <div class="studio-foot"><span id="source-size">0 caracteres · limite 100.000</span><span>Sem execução · Sem persistência · Acesso privado</span></div>
+        <div class="notice" id="analyzer-notice">A análise Python valida sintaxe e estrutura por AST. JavaScript recebe métricas estáticas; a sintaxe não é validada por parser completo nesta versão.</div>
+        <div class="result" id="analysis-result">
+          <div class="result-top"><strong id="result-summary">Resultado da análise</strong><span class="result-status" id="result-status">Concluído</span></div>
+          <div class="result-metrics">
+            <div class="result-metric"><span>LINHAS</span><b id="metric-lines">0</b></div>
+            <div class="result-metric"><span>FUNÇÕES</span><b id="metric-functions">0</b></div>
+            <div class="result-metric"><span>CLASSES</span><b id="metric-classes">0</b></div>
+            <div class="result-metric"><span>IMPORTS</span><b id="metric-imports">0</b></div>
+            <div class="result-metric"><span>ALERTAS</span><b id="metric-findings">0</b></div>
+          </div>
+          <div class="result-columns">
+            <div class="result-box"><h4>Achados</h4><div id="findings"></div></div>
+            <div class="result-box"><h4>Estrutura detectada</h4><div id="structure"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="roadmap">
+      <div class="section-head"><div><h2>Evolução Jarvis · 2.5 → 3.0</h2><p>Sequência de arquitetura. Etapas futuras não são apresentadas como já entregues.</p></div></div>
+      <div class="roadmap">
+        <article class="stage current"><div class="stage-no">JARVIS 2.5</div><h3>Code Studio</h3><p>Análise estática, diagnóstico inicial e workspace visual personalizado.</p><span class="stage-status">EM REVISÃO</span></article>
+        <article class="stage"><div class="stage-no">JARVIS 2.6</div><h3>Control Plane</h3><p>Planos de tarefa, pré-visualização de mudanças, aprovações humanas e trilha de auditoria.</p><span class="stage-status">PRÓXIMA ETAPA</span></article>
+        <article class="stage"><div class="stage-no">JARVIS 2.7</div><h3>Agent Orchestrator</h3><p>Agentes especializados com escopo limitado, contexto separado e delegação supervisionada.</p><span class="stage-status">PLANEJADO</span></article>
+        <article class="stage"><div class="stage-no">JARVIS 2.8</div><h3>Conectores seguros</h3><p>Integrações graduais com permissões mínimas e credenciais mantidas no servidor.</p><span class="stage-status">PLANEJADO</span></article>
+        <article class="stage"><div class="stage-no">JARVIS 2.9</div><h3>Observabilidade</h3><p>Saúde de provedores, latência, falhas, quotas e histórico de tarefas verificável.</p><span class="stage-status">PLANEJADO</span></article>
+        <article class="stage"><div class="stage-no">JARVIS 3.0</div><h3>Unified Command</h3><p>Um centro visual único para MYX AI, painéis, agentes e projetos conectados.</p><span class="stage-status">META DA ARQUITETURA</span></article>
+      </div>
+    </section>
+    <footer class="footer"><span>MYX COMMAND STUDIO · MYSTRIX OFFICIAL FC</span><span>Privado por padrão · Alterações só após revisão e autorização</span></footer>
+  </div>
+</main>
+</div>
+<script>
+(function(){
+"use strict";
+const el = function(id){return document.getElementById(id);};
+const setText = function(id,value){el(id).textContent=String(value);};
+const showAuth = function(){window.location.href="/auth/discord?next=%2Fmyx";};
+const api = async function(path,options){
+  const response = await fetch(path,Object.assign({credentials:"same-origin",cache:"no-store"},options||{}));
+  if(response.status===401){showAuth();throw new Error("Sessão expirada.");}
+  if(response.status===403){throw new Error("Acesso restrito à Diretoria autorizada.");}
+  const body = await response.json().catch(function(){return {};});
+  if(!response.ok){throw new Error(body.message||body.error||"Falha na solicitação.");}
+  return body;
+};
+const prettyUptime = function(seconds){
+  const value = Math.max(0,Number(seconds)||0);
+  const days=Math.floor(value/86400),hours=Math.floor(value%86400/3600),minutes=Math.floor(value%3600/60);
+  return (days?days+"d ":"")+(hours?hours+"h ":"")+minutes+"min";
+};
+const setState = function(id,value,ok){
+  const node=el(id);node.textContent=value;node.style.color=ok?"#75e6b2":"#ffca75";
+};
+const loadDashboard = async function(){
+  setText("workspace-state","Atualizando ambiente");
+  try{
+    const data=await api("/api/myx/dashboard");
+    const runtime=data.runtime||{};
+    setText("account-name",data.user&&data.user.name?data.user.name:"Diretoria");
+    setText("avatar",(data.user&&data.user.name?data.user.name.charAt(0):"M").toUpperCase());
+    setState("gateway-value",runtime.gateway==="online"?"ONLINE":"OFFLINE",runtime.gateway==="online");
+    setText("gateway-note",(runtime.guilds||0)+" servidor(es) conectados");
+    setState("database-value",runtime.database==="online"?"CONECTADO":"INDISPONÍVEL",runtime.database==="online");
+    setText("database-note","SQLite · verificação simples");
+    setState("core-value",runtime.core_configured?"CONFIGURADO":"PENDENTE",!!runtime.core_configured);
+    setText("core-note",runtime.core_configured?"Variáveis detectadas · health remoto ainda não verificado":(runtime.local_provider_configured?"Provedor local detectado":"Nenhum provedor detectado"));
+    setState("memory-value",runtime.memory_schema==="ready"?"PRONTA":"PENDENTE",runtime.memory_schema==="ready");
+    setText("memory-note","Memória contextual · opt-in individual");
+    setText("guild-count",String(runtime.guilds||0)+" servidores");
+    setText("command-count",String(runtime.prefix_commands||0)+" comandos");
+    setText("uptime",prettyUptime(runtime.uptime_seconds));
+    const capabilities=data.capabilities||{};
+    setText("capability-note",
+      "Disponível: análise estática Python/JavaScript. Execução de código: "+(capabilities.source_execution?"habilitada":"desativada")+
+      ". Armazenamento de código enviado: "+(capabilities.source_persistence?"habilitado":"desativado")+".");
+    setText("workspace-state",runtime.gateway==="online"?"Gateway online":"Painel conectado");
+  }catch(error){
+    setText("workspace-state","Verificação incompleta");
+    setText("capability-note",error.message);
+    ["gateway-value","database-value","core-value","memory-value"].forEach(function(id){setText(id,"NÃO VERIFICADO");});
+  }
+};
+const addLine = function(parent,text,className){
+  const div=document.createElement("div");div.className=className||"empty";div.textContent=text;parent.appendChild(div);return div;
+};
+const renderResults = function(data){
+  const result=el("analysis-result");result.classList.add("show");
+  setText("result-summary",data.summary||"Análise concluída");
+  const invalid=data.syntax==="invalid";
+  const status=el("result-status");status.textContent=invalid?"Revisar sintaxe":(data.syntax==="not_checked"?"Métricas parciais":"Concluído");
+  status.className=invalid?"result-status bad":"result-status";
+  const m=data.metrics||{};
+  setText("metric-lines",m.lines||0);setText("metric-functions",m.functions||0);setText("metric-classes",m.classes||0);
+  setText("metric-imports",m.imports||0);setText("metric-findings",(data.findings||[]).length);
+  const findings=el("findings");findings.replaceChildren();
+  if(!(data.findings||[]).length){addLine(findings,"Nenhum alerta estático encontrado.");}
+  (data.findings||[]).forEach(function(item){
+    const row=document.createElement("div");row.className="finding "+(item.severity||"");
+    const title=document.createElement("b");title.textContent=(item.code||"ALERTA")+" · linha "+(item.line||"?");
+    const detail=document.createElement("small");detail.textContent=item.message||"Revisar este ponto.";
+    row.appendChild(title);row.appendChild(detail);findings.appendChild(row);
+  });
+  const structure=el("structure");structure.replaceChildren();
+  const imports=data.imports||[],functions=data.functions||[],classes=data.classes||[];
+  addLine(structure,"Imports: "+(imports.length?imports.join(", "):"nenhum"),"finding");
+  addLine(structure,"Funções: "+(functions.length?functions.map(function(x){return x.name+" (L"+x.line+")";}).join(", "):"nenhuma"),"finding");
+  addLine(structure,"Classes: "+(classes.length?classes.map(function(x){return x.name+" (L"+x.line+")";}).join(", "):"nenhuma"),"finding");
+  (data.todos||[]).forEach(function(item){addLine(structure,item.code+" · linha "+item.line,"finding");});
+};
+el("source").addEventListener("input",function(){setText("source-size",el("source").value.length+" caracteres · limite 100.000");});
+el("language").addEventListener("change",function(){
+  const js=el("language").value==="javascript";
+  setText("analyzer-notice",js?
+    "JavaScript recebe métricas estáticas e varredura de alertas. O parser completo de sintaxe será adicionado em uma etapa futura.":
+    "Python é analisado por AST para verificar sintaxe, imports, funções, classes e estruturas de decisão.");
+});
+el("analyze").addEventListener("click",async function(){
+  const source=el("source").value,language=el("language").value,button=el("analyze");
+  if(!source.trim()){setText("analyzer-notice","Cole um trecho de código antes de iniciar a análise.");return;}
+  if(source.length>100000){setText("analyzer-notice","O limite por análise é de 100.000 caracteres.");return;}
+  button.disabled=true;button.textContent="Analisando…";
+  setText("analyzer-notice","Análise em andamento. O conteúdo não será salvo nem executado.");
+  try{
+    const result=await api("/api/myx/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({language:language,source:source})});
+    renderResults(result);
+    setText("analyzer-notice","Concluído. Nenhum código foi executado ou armazenado.");
+    el("analysis-result").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }catch(error){
+    setText("analyzer-notice",error.message);
+  }finally{
+    button.disabled=false;button.textContent="Analisar código ↗";
+  }
+});
+el("refresh").addEventListener("click",loadDashboard);
+el("logout").addEventListener("click",async function(){
+  try{await fetch("/auth/logout",{method:"POST",credentials:"same-origin"});}catch(error){}
+  window.location.href="/entrar";
+});
+loadDashboard();
+})();
+</script>
+</body>
+</html>

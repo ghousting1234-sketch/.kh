@@ -7,6 +7,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 BOT_SOURCE = (ROOT / "bot.py").read_text(encoding="utf-8")
 SHIELD_SOURCE = (ROOT / "frs_shield.py").read_text(encoding="utf-8")
+WEB_SOURCE = (ROOT / "frs_web.py").read_text(encoding="utf-8")
+STUDIO_SOURCE = (ROOT / "myx-studio.html").read_text(encoding="utf-8")
 BOT_TREE = ast.parse(BOT_SOURCE)
 SHIELD_TREE = ast.parse(SHIELD_SOURCE)
 
@@ -82,6 +84,35 @@ class MyxContracts(unittest.TestCase):
     def test_welcome_intent_is_opt_in(self) -> None:
         self.assertIn("MYX_WELCOME_ENABLED", BOT_SOURCE)
         self.assertIn("intents.members", BOT_SOURCE)
+
+    def test_web_root_matches_repository_layout(self) -> None:
+        self.assertIn('WEB_ROOT = REPO_ROOT / "web"', WEB_SOURCE)
+        self.assertIn("ROOT = WEB_ROOT if WEB_ROOT.is_dir() else REPO_ROOT", WEB_SOURCE)
+        self.assertTrue((ROOT / "index.html").is_file())
+        self.assertTrue((ROOT / "admin.html").is_file())
+        self.assertTrue((ROOT / "frs-ui.css").is_file())
+        self.assertTrue((ROOT / "frs-ui.js").is_file())
+
+    def test_myx_command_studio_routes_are_registered(self) -> None:
+        self.assertIn('app.router.add_get("/myx", myx_command_center_page)', WEB_SOURCE)
+        self.assertIn('app.router.add_get("/api/myx/dashboard", myx_dashboard)', WEB_SOURCE)
+        self.assertIn('app.router.add_post("/api/myx/analyze", myx_analyze_code)', WEB_SOURCE)
+
+    def test_myx_command_studio_uses_directorate_access_gate(self) -> None:
+        self.assertIn("async def myx_command_center_page", WEB_SOURCE)
+        self.assertIn("await _discord_member(request)", WEB_SOURCE)
+        self.assertIn("next=%2Fmyx", WEB_SOURCE)
+
+    def test_myx_code_studio_is_static_and_does_not_store_source(self) -> None:
+        self.assertIn("analyze_source(language, source)", WEB_SOURCE)
+        self.assertIn('"source_execution": False', WEB_SOURCE)
+        self.assertIn('"source_persistence": False', WEB_SOURCE)
+        self.assertIn("O código não é executado nem salvo.", STUDIO_SOURCE)
+        self.assertIn("MYX COMMAND STUDIO", STUDIO_SOURCE)
+
+    def test_jarvis_roadmap_covers_26_through_30(self) -> None:
+        for version in ("JARVIS 2.6", "JARVIS 2.7", "JARVIS 2.8", "JARVIS 2.9", "JARVIS 3.0"):
+            self.assertIn(version, STUDIO_SOURCE)
 
     def test_general_assistant_prompt_exists(self) -> None:
         prompt = ROOT / "myx_system_prompt.txt"
