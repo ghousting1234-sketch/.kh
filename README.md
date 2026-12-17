@@ -59,6 +59,8 @@ As chaves ficam exclusivamente no ambiente do servidor. Nunca envie tokens ou ch
 
 Ghosty só responde quando o usuário possui um cargo autorizado e utiliza um canal cujo ID esteja em `FRS_GHOSTY_CHANNEL_IDS`. Se nenhum canal estiver configurado, o acesso fica bloqueado por padrão.
 
+O assistente geral é separado do Ghosty: use `!myx "sua pergunta"` no canal `#ghosty-ai`. Opcionalmente, configure `MYX_AI_CHANNEL_IDS` com IDs de canais permitidos e `MYX_AI_ROLE_NAMES` com cargos que podem acessar o recurso. O prompt fica em `myx_system_prompt.txt` ou na variável `MYX_SYSTEM_PROMPT`. Ele compartilha a cadeia de provedores configurada pelo time, mas mantém histórico e instruções separados do Ghosty. Sem uma chave de provedor, o comando informa claramente que a IA não está configurada.
+
 ## Banco de dados e permissões de gestão
 
 O banco SQLite é criado automaticamente em `FRS_DATABASE_PATH` (padrão `data/frs.sqlite3`). Os campos `image_url` dos clubes e `photo_url` dos jogadores são adicionados por migração segura ao iniciar, inclusive em bancos já existentes. Configure esse caminho em armazenamento persistente para não perder os dados ao reiniciar ou reimplantar. `FRS_MANAGEMENT_ROLE_NAMES` define os cargos que podem executar operações administrativas; os comandos de consulta de clubes e classificação são de leitura. Registre os cargos com seus nomes exatos separados por vírgulas.
