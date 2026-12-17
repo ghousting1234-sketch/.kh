@@ -120,7 +120,7 @@ class MyxContracts(unittest.TestCase):
 
     def test_control_plane_never_enables_execution(self) -> None:
         source = (ROOT / "myx_control_plane.py").read_text(encoding="utf-8")
-        self.assertIn('"execution_enabled": False', source)
+        self.assertIn('result["execution_enabled"] = False', source)
         self.assertNotIn("subprocess", source)
         self.assertNotIn("os.system(", source)
 
