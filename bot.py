@@ -611,7 +611,7 @@ class FRSCommands(commands.Cog):
         self,
         interaction: discord.Interaction,
         acao: str,
-        conteudo: str | None = None,
+        conteudo: str = "",
     ):
         if not interaction.guild or not isinstance(interaction.user, discord.Member):
             await interaction.response.send_message("Use este comando dentro de um servidor.", ephemeral=True)
