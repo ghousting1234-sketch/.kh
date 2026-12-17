@@ -47,6 +47,21 @@ class MyxContracts(unittest.TestCase):
     def test_prefix_registration_runs_during_startup(self) -> None:
         self.assertIn("await register_prefix_commands()", BOT_SOURCE)
 
+    def test_myx_personal_memory_command_is_registered(self) -> None:
+        cog = find_class(BOT_TREE, "FRSCommands")
+        self.assertIn("myx-memoria", command_names(cog))
+        self.assertTrue(any(isinstance(node, ast.AsyncFunctionDef) and node.name == "myx_memory" for node in cog.body))
+
+    def test_myx_memory_is_opt_in_and_persistent(self) -> None:
+        self.assertIn("MYX_MEMORY_MESSAGES", BOT_SOURCE)
+        self.assertIn("memory_module.append_exchange", BOT_SOURCE)
+        self.assertIn("memory_module.clear_history", BOT_SOURCE)
+        self.assertIn("myx_memory.ensure_schema()", BOT_SOURCE)
+
+    def test_myx_runtime_context_is_injected(self) -> None:
+        self.assertIn("build_myx_runtime_context(guild_id, memory_enabled)", BOT_SOURCE)
+        self.assertIn("CONTEXTO REAL DA INSTÂNCIA MYX", BOT_SOURCE)
+
     def test_general_ai_channel_is_restricted_to_ghosty_ai(self) -> None:
         self.assertIn("def channel_is_myx_ai_authorized", BOT_SOURCE)
         self.assertIn("MYX_AI_CHANNEL_IDS", BOT_SOURCE)
