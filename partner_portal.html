@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0f">
+<meta name="description" content="Área oficial de parceiros da Federação de Ragdoll Soccer.">
+<title>Área do parceiro · FRS Official</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0f;--panel:#141923;--line:#2a3341;--red:#d71935;--muted:#a0a8b6;--white:#f5f6f8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 82% 0,#38111d 0,transparent 35%),var(--bg);color:var(--white);font:15px Inter,system-ui,Arial}
+a{color:inherit}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 5%;border-bottom:1px solid var(--line);background:#090a0fee;position:sticky;top:0;z-index:3}.brand{font-weight:950;letter-spacing:2px}.brand b,.eyebrow{color:#f05b70}.top nav{display:flex;gap:8px;flex-wrap:wrap}.top nav a,.btn{border:1px solid var(--line);border-radius:8px;padding:10px 14px;text-decoration:none;background:#171c26;color:white;font-weight:750;font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:36px 20px 70px}.hero{padding:18px 0 28px;border-bottom:1px solid var(--line)}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:900}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:12px 0}.muted{color:var(--muted);line-height:1.6}.panel{background:linear-gradient(145deg,#171e29,#11151d);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.field{margin:12px 0}.field label{display:block;margin-bottom:6px;color:#d7dce5;font-size:13px;font-weight:750}.field input,.field select,.field textarea{width:100%;border:1px solid #343e4d;border-radius:8px;padding:12px;background:#090d14;color:#fff;font:inherit}.field textarea{min-height:100px;resize:vertical}.btn{background:var(--red);border-color:var(--red);cursor:pointer}.btn.secondary{background:#202530;border-color:#394252}.btn:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.notice{padding:14px;border:1px solid #5c3540;background:#21141a;border-radius:10px;color:#e5cbd0;line-height:1.55}.team-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.team-choice{display:flex;gap:9px;align-items:center;background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:10px}.team-choice input{width:auto}.team-choice small{display:block;color:var(--muted);font-size:11px}.preview{width:100%;max-height:250px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#080b10;margin-top:10px}.tournament{display:grid;grid-template-columns:160px 1fr;gap:15px;padding:14px;border:1px solid var(--line);background:#0e131b;border-radius:12px;margin:12px 0}.poster{width:100%;height:130px;object-fit:cover;border-radius:8px;background:#080b10}.status{font-size:11px;font-weight:900;border:1px solid var(--line);padding:5px 8px;border-radius:30px}.teams{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.teams span{font-size:11px;background:#1d2633;border:1px solid #354154;border-radius:30px;padding:5px 8px}.feedback{min-height:22px;font-size:13px;margin-top:12px}footer{border-top:1px solid var(--line);padding:24px 5%;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:620px){.top{align-items:flex-start;flex-direction:column}.wrap{padding:24px 13px 50px}.panel{padding:15px}.tournament{grid-template-columns:1fr}.poster{height:190px}}
+
+:root{color-scheme:dark;--app:#313338;--top:#1e1f22;--rail:#1e1f22;--side:#2b2d31;--surface:#383a40;--surface2:#232428;--line:#41434a;--red:#d71935;--text:#f2f3f5;--muted:#b5bac1}
+body{margin:0;background:var(--app);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}.app-topbar{height:64px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 22px;background:var(--top);border-bottom:1px solid #151619;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.8px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#f0445c,#9f1028);display:grid;place-items:center;font-weight:1000;color:white;box-shadow:0 5px 16px #d7193538}.brand-copy{display:grid;gap:2px}.brand-copy small{font-size:9px;color:#aeb2ba;letter-spacing:1.5px;font-weight:700}
+.top-actions{display:flex;gap:8px;align-items:center}.top-link{padding:9px 12px;border:1px solid #42444b;border-radius:8px;color:#dcdee3;font-size:12px;background:#292a2f}
+.discord-shell{min-height:calc(100vh - 64px);display:grid;grid-template-columns:68px 250px minmax(0,1fr)}
+.server-rail{background:var(--rail);display:flex;align-items:center;flex-direction:column;gap:12px;padding:14px 0;border-right:1px solid #191a1e}.server-icon,.rail-symbol{height:44px;width:44px;border-radius:15px;display:grid;place-items:center;font-weight:950;text-decoration:none}.server-icon{background:linear-gradient(145deg,#ed334e,#8d1024);box-shadow:0 5px 16px #0004}.rail-divider{width:30px;height:2px;border-radius:5px;background:#4a4c53}.rail-symbol{background:#34363d;color:#f2f3f5;font-size:17px}
+.channel-sidebar{min-width:0;background:var(--side);border-right:1px solid #25262a;display:flex;flex-direction:column;height:calc(100vh - 64px);position:sticky;top:64px}.workspace-head{height:67px;padding:15px 16px;border-bottom:1px solid #202126;display:flex;flex-direction:column;justify-content:center;gap:4px;font-weight:850}.workspace-head small{color:#b5bac1;font-size:10px;font-weight:550;letter-spacing:.2px}.sidebar-scroll{padding:14px 9px 18px;overflow:auto;flex:1}.sidebar-label{font-size:10px;color:#aeb2ba;font-weight:850;letter-spacing:1.1px;padding:15px 9px 6px}.channel-link{width:100%;height:38px;border:0;border-radius:6px;background:transparent;display:flex;align-items:center;gap:10px;padding:0 10px;color:#b5bac1;text-align:left;cursor:pointer;font-weight:600;margin:2px 0;transition:background .12s,color .12s;font-size:13px}.channel-link:hover,.channel-link.active{background:#41434b;color:#fff}.channel-link.active{box-shadow:inset 3px 0 #d71935}.channel-hash{font-size:19px;line-height:1;color:#9398a1;font-weight:500;width:16px;text-align:center}.channel-anchor{display:flex;text-decoration:none}.sidebar-footer{padding:13px 12px;border-top:1px solid #202126;background:#26272c;display:flex;align-items:center;gap:9px}.status-dot{width:9px;height:9px;background:#3ba675;border-radius:50%;box-shadow:0 0 0 3px #3ba67524}.sidebar-footer strong{font-size:11px;display:block}.sidebar-footer small{font-size:10px;color:#aeb2ba}
+.main-area{min-width:0;background:var(--app);display:flex;flex-direction:column}.channel-topbar{min-height:104px;padding:20px 30px 17px;border-bottom:1px solid #26272c;display:flex;justify-content:space-between;align-items:center;gap:18px;background:#313338}.channel-kicker{font-size:10px;text-transform:uppercase;color:#f07888;font-weight:900;letter-spacing:1.7px}.channel-topbar h1{margin:5px 0 3px;font-size:23px;letter-spacing:-.4px;display:flex;align-items:center;gap:7px}.channel-topbar .hash{font-size:27px;color:#aeb2ba;font-weight:500}.channel-topbar p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.channel-scroll{padding:22px 30px 50px;overflow:auto;flex:1}.channel-inner{max-width:980px;margin:0 auto}.channel-panel{display:none;animation:channelIn .16s ease}.channel-panel.active{display:block}@keyframes channelIn{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.panel{background:#2b2d31;border:1px solid #41434a;border-radius:12px;padding:23px;box-shadow:0 7px 22px #00000012;margin:0}.panel h2{font-size:18px;margin:0 0 7px}.panel p,.muted{color:#b5bac1;font-size:12px;line-height:1.7}.eyebrow{font-size:10px;letter-spacing:1.7px;color:#f07888;font-weight:900}.field{display:grid;gap:7px;margin-top:16px}.field label{font-size:12px;color:#d7d9df;font-weight:700}.field input,.field textarea,.field select{width:100%;min-width:0;padding:12px 13px;background:#1e1f22;border:1px solid #454851;border-radius:8px;color:#f2f3f5;font:inherit}.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:#d74a60;box-shadow:0 0 0 3px #d7193525}.field textarea{min-height:125px;resize:vertical}.btn{border:1px solid #4a4d55;border-radius:8px;padding:11px 15px;background:#d71935;color:#fff;cursor:pointer;font-weight:800;font-size:12px}.btn.secondary{background:#292b30}.btn:disabled{opacity:.5;cursor:wait}.notice{padding:14px;border:1px solid #70404a;background:#35272b;border-radius:10px;color:#f0d5da;line-height:1.55;margin-bottom:15px}.team-choice{background:#24262b;border-color:#42454d}.tournament{background:#24262b;border-color:#42454d}.status{border-color:#4a4d55}.teams span{background:#34363d;border-color:#4a4d55}.preview{background:#1e1f22;border-color:#454851}
+footer{background:#1e1f22;border-top:1px solid #151619;padding:18px;text-align:center;color:#aeb2ba;font-size:11px}
+@media(max-width:1050px){.discord-shell{grid-template-columns:60px 220px minmax(0,1fr)}.channel-topbar{padding-left:22px;padding-right:22px}.channel-scroll{padding-left:22px;padding-right:22px}}
+@media(max-width:720px){.app-topbar{height:58px;padding:0 13px}.brand-mark{width:34px;height:34px}.top-link{padding:8px 9px;font-size:11px}.discord-shell{min-height:calc(100vh - 58px);display:flex;flex-direction:column}.server-rail{display:none}.channel-sidebar{position:relative;top:auto;height:auto;min-height:0;border-right:0;border-bottom:1px solid #202126}.workspace-head{height:51px;padding:9px 14px}.sidebar-scroll{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 10px 10px}.sidebar-label{display:none}.channel-link{width:auto;min-width:max-content;height:35px;padding:0 10px;margin:0;font-size:11px}.channel-hash{font-size:17px}.sidebar-footer{display:none}.channel-topbar{min-height:90px;padding:15px 16px}.channel-topbar h1{font-size:20px}.channel-scroll{padding:16px 14px 35px}.panel{padding:17px}.channel-topbar p{max-width:430px}.channel-topbar{align-items:flex-start}}
+@media(max-width:470px){.top-link.public-link{display:none}.channel-topbar p{font-size:11px}.channel-actions{display:none}.grid{grid-template-columns:1fr}.tournament{grid-template-columns:1fr}.poster{height:190px}}
+
+
+/* FRS unified Discord workspace skin */
+:root{color-scheme:dark;--frs-app:#313338;--frs-top:#1e1f22;--frs-side:#2b2d31;--frs-line:#41434a;--frs-red:#d71935;--frs-text:#f2f3f5;--frs-muted:#b5bac1}
+html,body{background:var(--frs-app)!important;color:var(--frs-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+input,select,textarea{background:#1e1f22!important;border:1px solid #454851!important;color:#f2f3f5!important;border-radius:8px!important}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#d74a60!important;box-shadow:0 0 0 3px #d7193525}
+.panel,.card,.metric,.summary-card{background:#2b2d31!important;border:1px solid #41434a!important;border-radius:12px!important;box-shadow:none}
+.muted,.muted-text,.description{color:#b5bac1}
+button{border-radius:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Shared Discord palette and consistent spacing */
+:root{--bg:#313338;--panel:#2b2d31;--line:#41434a;--red:#d71935;--muted:#b5bac1;--white:#f2f3f5}
+body{background:#313338!important;color:#f2f3f5!important}
+.app-topbar{background:#1e1f22!important;border-color:#151619!important}
+.channel-sidebar{background:#2b2d31!important;border-color:#25262a!important}
+.workspace-head{border-color:#202126!important}
+.sidebar-label{color:#aeb2ba!important}
+.channel-link{color:#b5bac1!important;border-radius:6px!important}
+.channel-link:hover,.channel-link.active{background:#41434b!important;border-color:#41434b!important;color:#fff!important}
+.channel-link.active{box-shadow:inset 3px 0 #d71935!important}
+.main-area{background:#313338!important}
+.channel-topbar{border-color:#41434a!important}
+.panel,.tournament,.team-choice{background:#2b2d31!important;border-color:#41434a!important}
+footer{background:#1e1f22!important}
+
+</style>
+<link rel="stylesheet" href="/frs-ui.css?v=channels-14">
+</head>
+<body>
+<header class="app-topbar"><a class="brand" href="/parcerias"><span class="brand-mark">FRS</span><span class="brand-copy">FRS OFFICIAL<small>ESPAÇO DE PARCEIROS</small></span></a><nav class="top-actions"><a class="top-link" href="/parcerias">Parcerias</a><a class="top-link" href="/admin/institucional">Gestão institucional</a><a class="top-link" href="/comunidade">Chat geral 💬</a><a class="top-link public-link" href="/">Portal público ↗</a></nav></header>
+<main class="discord-shell" aria-label="Portal de torneios parceiros">
+ <aside class="server-rail" aria-label="Servidor FRS"><a class="server-icon" href="/parcerias">FRS</a><span class="rail-divider"></span><a class="rail-symbol" href="/admin/institucional" title="Gestão institucional">🏛</a><a class="rail-symbol" href="/parcerias" title="Parcerias">🤝</a></aside>
+ <aside class="channel-sidebar" aria-label="Canais do parceiro">
+  <div class="workspace-head">FRS OFFICIAL <small>ESPAÇO DA ORGANIZAÇÃO · PARCEIRO</small></div>
+  <div class="sidebar-scroll">
+   <div class="sidebar-label">TORNEIOS</div>
+   <button class="channel-link active" type="button" data-channel="submit" aria-current="page"><span class="channel-hash">#</span>Novo torneio</button>
+   <button class="channel-link" type="button" data-channel="mine"><span class="channel-hash">#</span>Meus torneios</button>
+   <div class="sidebar-label">FEDERAÇÃO</div>
+   <a class="channel-link channel-anchor" href="/parcerias"><span class="channel-hash">↗</span>Central de parcerias</a>
+   <a class="channel-link channel-anchor" href="/institucional"><span class="channel-hash">↗</span>Centro institucional</a>
+  </div>
+  <div class="sidebar-footer"><span class="status-dot"></span><div><strong>FRS ONLINE</strong><small>Portal de parceiros</small></div></div>
+ </aside>
+ <section class="main-area">
+  <div class="channel-topbar"><div><div class="channel-kicker" id="channel-category">PARCERIAS · FRS OFFICIAL</div><h1><span class="hash">#</span><span id="channel-title">novo-torneio</span></h1><p id="channel-description">Envie a proposta oficial do torneio e selecione clubes filiados aprovados.</p></div><div class="channel-actions"><a class="channel-action secondary" href="/parcerias">Ver parcerias</a></div></div>
+  <div class="channel-scroll"><div class="channel-inner">
+   <div id="loading" class="notice">Validando o perfil da parceria...</div>
+   <div id="locked" class="notice" hidden></div>
+   <div id="workspace" hidden>
+<section class="channel-panel panel active" data-panel="submit">
+ <div class="eyebrow">CADASTRO OFICIAL</div><h2 id="form-title">Enviar torneio para aprovação</h2>
+ <p class="muted">Somente a conta FRS vinculada ao perfil parceiro pode cadastrar ou editar os torneios daquela organização. A imagem é armazenada pela FRS; use uma arte que sua organização tenha autorização para publicar.</p>
+ <form id="tournament-form">
+  <input type="hidden" id="editing-id" value="">
+  <div class="grid">
+   <div class="field"><label for="partner-profile">Perfil parceiro responsável</label><select id="partner-profile" required></select></div>
+   <div class="field"><label for="tournament-name">Nome completo do torneio</label><input id="tournament-name" maxlength="160" minlength="5" required placeholder="Ex.: Copa Sul-Americana de Ragdoll Soccer"></div>
+   <div class="field"><label for="event-start">Data de início (opcional)</label><input id="event-start" type="date"></div>
+   <div class="field"><label for="event-end">Data de encerramento (opcional)</label><input id="event-end" type="date"></div>
+  </div>
+  <div class="field"><label for="tournament-description">Apresentação do torneio</label><textarea id="tournament-description" maxlength="1200" placeholder="Formato, objetivo e informações que devem aparecer no portal público..."></textarea></div>
+  <div class="field"><label for="tournament-poster">Arte / print oficial do torneio (PNG, JPG ou WEBP, até 5 MB)</label><input id="tournament-poster" type="file" accept="image/png,image/jpeg,image/webp" required><img id="poster-preview" class="preview" alt="Prévia da arte selecionada" hidden></div>
+  <div class="field"><label>Times participantes (selecione de 2 a 32 clubes aprovados)</label><div id="approved-clubs" class="team-list"><div class="muted">Carregando clubes aprovados...</div></div><small id="team-count" class="muted">0 clubes selecionados.</small></div>
+  <div class="actions"><button id="submit-tournament" class="btn" type="submit">Enviar para aprovação da FRS</button><button class="btn secondary" id="cancel-edit" type="button" hidden>Cancelar edição</button></div>
+  <div id="form-feedback" class="feedback" role="status" aria-live="polite"></div>
+ </form>
+</section>
+<section class="channel-panel panel" data-panel="mine">
+ <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><div class="eyebrow">GESTÃO DO SEU PERFIL</div><h2>Seus torneios</h2></div><button class="btn secondary" id="refresh-tournaments" type="button">Atualizar</button></div>
+ <p class="muted">Os estados “Pendente” e “Rejeitado” não são exibidos ao público. Quando a Diretoria aprovar, o torneio aparecerá no portal oficial da FRS.</p>
+ <div id="my-tournaments"><div class="muted">Carregando...</div></div>
+</section>
+
+   </div>
+  </div></div>
+ </section>
+</main>
+<footer>FRS OFFICIAL · Torneios parceiros · A publicação depende de aprovação institucional</footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json',...(options.headers||{})},...options});const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{data={message:raw}}if(!r.ok)throw Error(data.message||data.error||('Falha HTTP '+r.status));return data}
+let workspace=null;
+function selectedTeams(){return [...document.querySelectorAll('[data-team]:checked')].map(x=>Number(x.value))}
+function refreshTeamCount(){const n=selectedTeams().length;$('#team-count').textContent=n+' clube(s) selecionado(s). Escolha entre 2 e 32.'}
+function renderTeams(clubs,selected=[]){
+ const chosen=new Set(selected.map(Number));
+ $('#approved-clubs').innerHTML=clubs.length?clubs.map(c=>'<label class="team-choice"><input type="checkbox" data-team value="'+Number(c.id)+'" '+(chosen.has(Number(c.id))?'checked':'')+'><span><strong>'+esc(c.name)+'</strong><small>'+esc(c.short_name)+' · '+esc(c.division||'Divisão não informada')+'</small></span></label>').join(''):'<div class="notice">Ainda não há clubes aprovados na FRS para selecionar.</div>';
+ refreshTeamCount();
+}
+function renderTournaments(items){
+ const box=$('#my-tournaments');
+ if(!items.length){box.innerHTML='<div class="notice">Sua organização ainda não enviou torneios.</div>';return}
+ const labels={pending:'Pendente de análise',approved:'Publicado',rejected:'Precisa de ajustes',paused:'Pausado'};
+ box.innerHTML=items.map(t=>'<article class="tournament"><img class="poster" src="'+esc(t.image_url)+'" alt="Arte de '+esc(t.full_name)+'"><div><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+esc(t.full_name)+'</strong><span class="status">'+esc(labels[t.status]||t.status)+'</span></div><small class="muted">'+esc(t.company_name)+' · '+(t.event_start?esc(t.event_start):'Data a definir')+(t.event_end?' até '+esc(t.event_end):'')+'</small><p class="muted">'+esc(t.description||'Sem apresentação cadastrada.')+'</p><div class="teams">'+(t.teams||[]).map(team=>'<span>'+esc(team.name)+(team.short_name?' · '+esc(team.short_name):'')+'</span>').join('')+'</div>'+(t.admin_note?'<p class="notice">Nota da Diretoria: '+esc(t.admin_note)+'</p>':'')+(t.status==='paused'?'<span class="muted">Edição bloqueada enquanto o torneio estiver pausado.</span>':'<button type="button" class="btn secondary" data-edit-tournament="'+Number(t.id)+'">Editar e reenviar</button>')+'</div></article>').join('');
+}
+async function initialize(){
+ try{
+  workspace=await api('/api/partner/workspace');
+  $('#loading').hidden=true;
+  $('#workspace').hidden=false;
+  const profiles=workspace.approved_profiles||[];
+  if(!profiles.length){
+   $('#workspace').hidden=true;$('#locked').hidden=false;
+   $('#locked').textContent='Esta conta ainda não está vinculada a um parceiro aprovado. O representante que enviou a solicitação original da parceria terá acesso depois que a Diretoria aprovar a organização.';
+   return;
+  }
+  $('#partner-profile').innerHTML=profiles.map(p=>'<option value="'+Number(p.id)+'">'+esc(p.company_name)+'</option>').join('');
+  renderTeams(workspace.clubs||[]);
+  await loadTournaments();
+ }catch(e){
+  $('#loading').hidden=true;$('#locked').hidden=false;
+  $('#locked').innerHTML='Entre com a conta FRS responsável pela parceria para acessar este espaço. <a href="/entrar?next=%2Fparcerias%2Fpainel">Entrar na conta FRS ↗</a><p>'+esc(e.message)+'</p>';
+ }
+}
+$('#approved-clubs').addEventListener('change',refreshTeamCount);
+$('#tournament-poster').addEventListener('change',()=>{
+ const file=$('#tournament-poster').files[0],preview=$('#poster-preview');
+ if(!file){preview.hidden=true;return}
+ if(file.size>5*1024*1024){$('#form-feedback').textContent='A imagem ultrapassa 5 MB.';$('#tournament-poster').value='';preview.hidden=true;return}
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)){ $('#form-feedback').textContent='Escolha uma imagem PNG, JPG ou WEBP.';$('#tournament-poster').value='';preview.hidden=true;return}
+ preview.src=URL.createObjectURL(file);preview.hidden=false;
+});
+$('#tournament-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const teams=selectedTeams(),editing=$('#editing-id').value,poster=$('#tournament-poster').files[0];
+ if(teams.length<2||teams.length>32){$('#form-feedback').textContent='Selecione entre 2 e 32 clubes aprovados.';return}
+ if(!editing&&!poster){$('#form-feedback').textContent='Anexe a arte oficial do torneio.';return}
+ const form=new FormData();
+ form.append('partner_id',$('#partner-profile').value);
+ form.append('full_name',$('#tournament-name').value);
+ form.append('description',$('#tournament-description').value);
+ form.append('event_start',$('#event-start').value);
+ form.append('event_end',$('#event-end').value);
+ form.append('team_ids',JSON.stringify(teams));
+ if(poster)form.append('poster',poster);
+ const button=$('#submit-tournament');button.disabled=true;button.textContent='Enviando...';
+ try{
+  const url=editing?'/api/partner/tournaments/'+Number(editing):'/api/partner/tournaments';
+  const result=await api(url,{method:editing?'PUT':'POST',body:form});
+  $('#form-feedback').textContent=result.message;
+  resetForm();
+  await loadTournaments();
+ }catch(err){$('#form-feedback').textContent='Não foi possível salvar: '+err.message}
+ finally{button.disabled=false;button.textContent='Enviar para aprovação da FRS'}
+});
+function resetForm(){
+ $('#editing-id').value='';$('#tournament-form').reset();
+ $('#form-title').textContent='Enviar torneio para aprovação';
+ $('#submit-tournament').textContent='Enviar para aprovação da FRS';
+ $('#cancel-edit').hidden=true;$('#tournament-poster').required=true;
+ $('#poster-preview').hidden=true;$('#poster-preview').removeAttribute('src');
+ renderTeams(workspace?.clubs||[]);
+}
+$('#cancel-edit').addEventListener('click',resetForm);
+$('#my-tournaments').addEventListener('click',e=>{
+ const button=e.target.closest('[data-edit-tournament]');if(!button)return;
+ const item=(window.currentPartnerTournaments||[]).find(x=>Number(x.id)===Number(button.dataset.editTournament));
+ if(!item)return;
+ $('#editing-id').value=item.id;$('#partner-profile').value=String(item.partner_id);
+ $('#tournament-name').value=item.full_name;$('#tournament-description').value=item.description||'';
+ $('#event-start').value=item.event_start||'';$('#event-end').value=item.event_end||'';
+ $('#tournament-poster').required=false;$('#poster-preview').src=item.image_url;$('#poster-preview').hidden=false;
+ renderTeams(workspace?.clubs||[],(item.teams||[]).map(t=>t.club_id));
+ $('#form-title').textContent='Editar e reenviar torneio';
+ $('#submit-tournament').textContent='Reenviar para aprovação';
+ $('#cancel-edit').hidden=false;
+ setPartnerChannel('submit');$('#tournament-form').scrollIntoView({behavior:'smooth',block:'start'});
+});
+async function loadTournaments(){
+ try{
+  const data=await api('/api/partner/tournaments');window.currentPartnerTournaments=data.items||[];renderTournaments(window.currentPartnerTournaments)
+ }catch(e){$('#my-tournaments').textContent='Não foi possível carregar seus torneios: '+e.message}
+}
+$('#refresh-tournaments').addEventListener('click',loadTournaments);
+
+function setPartnerChannel(name){
+ const meta={
+  submit:{title:'novo-torneio',category:'PARCERIAS · CADASTRO',description:'Envie a proposta oficial do torneio e selecione clubes filiados aprovados.'},
+  mine:{title:'meus-torneios',category:'PARCERIAS · ACOMPANHAMENTO',description:'Consulte o estado, edite e acompanhe os torneios enviados pela sua organização.'}
+ };
+ const selected=meta[name]||meta.submit;
+ document.querySelectorAll('#workspace .channel-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.panel===name));
+ document.querySelectorAll('[data-channel]').forEach(button=>{const active=button.dataset.channel===name;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')});
+ $('#channel-title').textContent=selected.title;$('#channel-category').textContent=selected.category;$('#channel-description').textContent=selected.description;
+}
+document.querySelectorAll('[data-channel]').forEach(button=>button.addEventListener('click',()=>setPartnerChannel(button.dataset.channel)));
+
+initialize();
+</script>
+<script src="/frs-ui.js?v=channels-15" defer></script>
+</body></html>

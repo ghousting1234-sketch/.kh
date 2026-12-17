@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1e1f22"><meta name="description" content="Chat Geral da comunidade FRS Official.">
+<title># geral · Comunidade FRS Official</title>
+<style>
+:root{color-scheme:dark;--app:#313338;--top:#1e1f22;--rail:#1e1f22;--side:#2b2d31;--line:#41434a;--red:#d71935;--text:#f2f3f5;--muted:#b5bac1}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--app);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}
+.topbar{height:64px;background:var(--top);border-bottom:1px solid #151619;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;font-weight:950;letter-spacing:.7px}.crest{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#f0445c,#9f1028);display:grid;place-items:center;box-shadow:0 5px 16px #d7193538}.brand small{display:block;color:#aeb2ba;font-size:9px;letter-spacing:1.4px;margin-top:3px}
+.top-actions{display:flex;gap:8px;align-items:center}.top-link{padding:9px 12px;border:1px solid #42444b;border-radius:8px;background:#292a2f;color:#dcdee3;font-size:12px}
+.shell{min-height:calc(100vh - 64px);display:grid;grid-template-columns:68px 250px minmax(0,1fr)}
+.rail{background:var(--rail);display:flex;align-items:center;flex-direction:column;gap:12px;padding:14px 0;border-right:1px solid #191a1e}.rail-icon{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#ed334e,#8d1024);display:grid;place-items:center;font-weight:1000}.rail-divider{height:2px;width:30px;border-radius:5px;background:#4a4c53}.rail-link{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#34363d;font-size:17px}
+.sidebar{min-width:0;background:var(--side);border-right:1px solid #25262a;display:flex;flex-direction:column;height:calc(100vh - 64px);position:sticky;top:64px}
+.workspace{height:67px;padding:15px 16px;border-bottom:1px solid #202126;display:flex;flex-direction:column;justify-content:center;gap:4px;font-weight:850}.workspace small{color:#b5bac1;font-size:10px;font-weight:550}
+.side-scroll{padding:14px 9px 18px;overflow:auto;flex:1}.label{font-size:10px;color:#aeb2ba;font-weight:850;letter-spacing:1.1px;padding:15px 9px 6px}
+.channel{height:38px;border:0;border-radius:6px;background:transparent;display:flex;align-items:center;gap:10px;padding:0 10px;color:#b5bac1;font-weight:600;margin:2px 0;cursor:pointer;width:100%;text-align:left}
+.channel:hover,.channel.active{background:#41434b;color:white}.channel.active{box-shadow:inset 3px 0 var(--red)}.hash{font-size:20px;color:#9398a1;width:16px;text-align:center}
+.side-footer{padding:13px 12px;border-top:1px solid #202126;background:#26272c;display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;background:#3ba675;border-radius:50%;box-shadow:0 0 0 3px #3ba67524}.side-footer strong{font-size:11px;display:block}.side-footer small{font-size:10px;color:#aeb2ba}
+.main{min-width:0;display:flex;flex-direction:column;height:calc(100vh - 64px)}.channel-head{min-height:94px;padding:19px 28px 15px;border-bottom:1px solid #26272c;display:flex;align-items:center;justify-content:space-between;gap:16px}.kicker{font-size:10px;color:#f07888;font-weight:900;letter-spacing:1.7px}.channel-head h1{margin:5px 0;font-size:22px}.channel-head p{margin:0;color:var(--muted);font-size:12px}
+.chat-area{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 26px 20px}.intro{padding:22px 2px 16px;border-bottom:1px solid #41434a}.intro h2{margin:0 0 6px;font-size:19px}.intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.messages{flex:1;min-height:180px;overflow-y:auto;padding:16px 2px 18px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}
+.message{display:grid;grid-template-columns:38px minmax(0,1fr);gap:11px;max-width:900px}.avatar{width:36px;height:36px;border-radius:50%;background:#41434b;display:grid;place-items:center;font-weight:900;color:#f2f3f5}.message.mine .avatar{background:#713142}.message-meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}.message-meta strong{font-size:13px}.message-meta time{font-size:10px;color:#9298a2}.message p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dbdee3;line-height:1.55;font-size:13px}
+.composer-wrap{border:1px solid #454851;background:#383a40;border-radius:10px;padding:9px 10px 8px}.composer{display:flex;gap:10px;align-items:flex-end}.composer textarea{flex:1;min-height:42px;max-height:130px;resize:vertical;background:transparent;border:0;outline:none;color:#f2f3f5;padding:9px 6px}.composer button{border:0;border-radius:8px;padding:10px 16px;background:var(--red);color:white;font-weight:850;cursor:pointer}.composer button:disabled{opacity:.5;cursor:wait}.composer-foot{display:flex;justify-content:space-between;gap:10px;padding:3px 7px 0;color:#aeb2ba;font-size:10px}.notice{padding:11px 13px;border:1px solid #70404a;background:#35272b;border-radius:9px;color:#f0d5da;font-size:11px;line-height:1.5;margin:12px 0}
+.state{padding:22px;border:1px dashed #51545d;border-radius:9px;color:#b5bac1;text-align:center;font-size:12px}
+@media(max-width:1000px){.shell{grid-template-columns:60px 220px minmax(0,1fr)}.chat-area{padding-left:18px;padding-right:18px}}
+@media(max-width:720px){.topbar{height:58px;padding:0 13px}.shell{min-height:calc(100vh - 58px);display:flex;flex-direction:column}.rail{display:none}.sidebar{position:relative;top:auto;height:auto;min-height:0;border-right:0;border-bottom:1px solid #202126}.workspace{height:48px;padding:8px 13px}.side-scroll{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:7px 9px 9px}.label{display:none}.channel{width:auto;min-width:max-content;height:34px;padding:0 10px;margin:0;font-size:11px}.hash{font-size:17px}.side-footer{display:none}.main{height:calc(100dvh - 140px);min-height:460px}.channel-head{min-height:80px;padding:13px 15px}.channel-head h1{font-size:19px}.chat-area{padding:0 12px 12px}.intro{padding:16px 2px 12px}.intro h2{font-size:17px}.messages{padding:12px 1px}.message{grid-template-columns:32px minmax(0,1fr);gap:8px}.avatar{width:30px;height:30px;font-size:11px}.composer-wrap{padding:6px}.composer{gap:6px}.composer textarea{min-width:0}.composer button{padding:10px 12px;font-size:11px}.top-link.public{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/frs-ui.css?v=channels-14">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/"><span class="crest">FRS</span><span>FRS OFFICIAL<small>COMUNIDADE DA FEDERAÇÃO</small></span></a><nav class="top-actions"><a class="top-link" href="/conta">Minha conta</a><a class="top-link public" href="/institucional">Centro institucional</a><a class="top-link" href="/">Portal público ↗</a></nav></header>
+<div class="shell">
+<aside class="rail" aria-label="Servidor FRS"><a class="rail-icon" href="/">FRS</a><span class="rail-divider"></span><a class="rail-link" href="/institucional" title="Gestão institucional">🏛</a><a class="rail-link" href="/parcerias" title="Parcerias">🤝</a><a class="rail-link" href="/seu-clube" title="Seu clube">⚽</a></aside>
+<aside class="sidebar"><div class="workspace">FRS OFFICIAL<small>ESPAÇO DA COMUNIDADE</small></div><div class="side-scroll"><div class="label">CANAIS DE TEXTO</div><button class="channel active" type="button"><span class="hash">#</span>geral</button><div class="label">ATALHOS</div><a class="channel" href="/institucional"><span class="hash">↗</span>Centro institucional</a><a class="channel" href="/parcerias"><span class="hash">↗</span>Parceiros oficiais</a><a class="channel" href="/seu-clube"><span class="hash">↗</span>Workspace do clube</a></div><div class="side-footer"><span class="dot"></span><div><strong>FRS ONLINE</strong><small id="chat-user">Conectando à comunidade...</small></div></div></aside>
+<main class="main"><header class="channel-head"><div><div class="kicker">COMUNIDADE · FRS OFFICIAL</div><h1># geral</h1><p>Converse com jogadores, clubes e membros da Federação.</p></div><div class="top-actions"><button class="top-link" id="push-toggle" type="button">Ativar notificações</button><button class="top-link" id="refresh" type="button">Atualizar</button></div></header>
+<section class="chat-area"><div class="intro"><h2>Bem-vindo ao Chat Geral da FRS!</h2><p>Um espaço para trocar ideias, conhecer outros clubes e acompanhar a comunidade. Respeite os membros: sem spam, ofensas ou divulgação de dados pessoais.</p></div>
+<div class="notice">O chat é separado das áreas administrativas. Entrar aqui não concede acesso ao painel da Diretoria. Limite de 8 mensagens por minuto por conta.</div>
+<div id="push-feedback" class="muted" role="status" aria-live="polite">Ative as notificações para receber avisos de novas mensagens em #geral mesmo fora do chat.</div>
+<div class="messages" id="messages" aria-live="polite"><div class="state">Carregando conversa...</div></div>
+<form class="composer-wrap" id="message-form"><div class="composer"><textarea id="message" maxlength="1000" rows="1" placeholder="Conversar em #geral..." required></textarea><button id="send" type="submit">Enviar</button></div><div class="composer-foot"><span id="feedback">Mensagens de texto · Seja respeitoso com a comunidade.</span><span id="counter">0/1000</span></div></form>
+</section></main></div>
+<script>
+const $=s=>document.querySelector(s);
+let currentUser=null,lastId=0,loading=false;
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(value){try{return new Date(String(value).replace(' ','T')+'Z').toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch{return ''}}
+function initials(value){const parts=String(value||'FRS').trim().split(/\s+/);return (parts.length>1?parts[0][0]+parts[1][0]:parts[0].slice(0,2)).toUpperCase()}
+async function api(url,options={}){let response;try{response=await fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json',...(options.headers||{})},...options})}catch(e){throw Error('Não foi possível conectar à FRS. Confira sua internet.')}const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{data={message:raw.slice(0,240)}}if(!response.ok)throw Error(data.message||data.error||('Falha HTTP '+response.status));return data}
+function render(rows){const box=$('#messages');if(!rows.length){box.innerHTML='<div class="state">Ainda não há mensagens. Comece a conversa em #geral!</div>';lastId=0;return}box.innerHTML=rows.map(m=>'<article class="message '+(m.mine?'mine':'')+'"><div class="avatar">'+esc(initials(m.author_name))+'</div><div><div class="message-meta"><strong>'+esc(m.author_name)+'</strong><time>'+esc(fmt(m.created_at))+'</time></div><p>'+esc(m.body)+'</p></div></article>').join('');lastId=Number(rows[rows.length-1].id||0)}
+async function load(silent=false){if(loading)return;loading=true;try{const data=await api('/api/community/messages');currentUser=data.me;$('#chat-user').textContent='Conectado como '+currentUser.display_name;const oldLast=lastId;render(data.messages||[]);if(!silent||oldLast===0||lastId>oldLast)boxBottom();}catch(e){if(/401|sessão|Entre novamente/i.test(e.message)){location.href='/entrar?next=%2Fcomunidade';return}$('#feedback').textContent=e.message;if(!silent)$('#messages').innerHTML='<div class="state">'+esc(e.message)+'</div>'}finally{loading=false}}
+function boxBottom(){const box=$('#messages');box.scrollTop=box.scrollHeight}
+$('#message').addEventListener('input',()=>{$('#counter').textContent=$('#message').value.length+'/1000'});
+$('#message-form').addEventListener('submit',async e=>{e.preventDefault();const field=$('#message'),button=$('#send'),body=field.value.trim();if(!body)return;button.disabled=true;button.textContent='Enviando...';$('#feedback').textContent='';try{await api('/api/community/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body})});field.value='';$('#counter').textContent='0/1000';await load(true);boxBottom();field.focus()}catch(err){$('#feedback').textContent=err.message}finally{button.disabled=false;button.textContent='Enviar'}});
+$('#refresh').addEventListener('click',()=>load(false));
+function vapidBytes(value){
+ const padding='='.repeat((4-value.length%4)%4);
+ const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+ const raw=atob(base64),output=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+ return output;
+}
+async function initPush(){
+ const button=$('#push-toggle'),status=$('#push-feedback');
+ if(!button)return;
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+  button.disabled=true;button.textContent='Notificações indisponíveis';
+  status.textContent='Este navegador não oferece suporte a notificações push.';
+  return;
+ }
+ let registration,subscription;
+ try{
+  registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+  subscription=await registration.pushManager.getSubscription();
+  if(subscription){
+   button.textContent='Desativar notificações';
+   api('/api/community/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:subscription.toJSON()})}).catch(()=>{});
+   status.textContent='Notificações ativadas neste dispositivo.';
+  }
+ }catch(error){
+  button.disabled=true;button.textContent='Notificações indisponíveis';
+  status.textContent='Não foi possível preparar as notificações neste dispositivo.';
+  return;
+ }
+ button.addEventListener('click',async()=>{
+  button.disabled=true;
+  try{
+   if(subscription){
+    await api('/api/community/push/subscribe',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:subscription.endpoint})});
+    await subscription.unsubscribe();subscription=null;
+    button.textContent='Ativar notificações';
+    status.textContent='Notificações desativadas neste dispositivo.';
+    return;
+   }
+   let permission=Notification.permission;
+   if(permission==='default')permission=await Notification.requestPermission();
+   if(permission!=='granted'){
+    status.textContent=permission==='denied'?'Notificações bloqueadas nas permissões do navegador.':'Permissão de notificação não concedida.';
+    return;
+   }
+   const config=await api('/api/community/push/public-key');
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(config.public_key)});
+   await api('/api/community/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:subscription.toJSON()})});
+   button.textContent='Desativar notificações';
+   status.textContent='Pronto! Este dispositivo receberá avisos de novas mensagens em #geral.';
+  }catch(error){
+   status.textContent=error.message||'Não foi possível ativar as notificações.';
+   if(subscription){try{await subscription.unsubscribe()}catch{}subscription=null}
+  }finally{button.disabled=false}
+ });
+}
+initPush();
+load(false);setInterval(()=>load(true),6000);
+</script>
+<script src="/frs-ui.js?v=channels-15" defer></script>
+</body></html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090b"><title>Minha conta · FRS Official</title>
+<style>
+:root{color-scheme:dark;--bg:#08090d;--panel:#131821;--line:#2b3441;--red:#df1f3d;--muted:#a5afbd;--text:#f6f7fa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#51101d55,transparent 45%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial}a{color:#ff788c;text-decoration:none}.top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--line)}.brand{font-weight:1000;letter-spacing:2px}.brand span{color:#ef4058}.wrap{width:min(760px,92vw);margin:38px auto;padding-bottom:60px}.eyebrow{color:#ff657c;font-size:11px;font-weight:950;letter-spacing:2px}.panel{background:linear-gradient(145deg,#171d27,#0f131b);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}.panel h1{font-size:clamp(28px,5vw,42px);margin:8px 0}.muted{color:var(--muted);font-size:13px;line-height:1.6}.field{margin:14px 0}.field label{display:block;font-size:13px;margin:0 0 7px;color:#d9dee7}.field input{width:100%;padding:13px;border:1px solid #3a4656;border-radius:9px;background:#090d14;color:white;font:inherit}.button{display:inline-block;padding:12px 16px;border:0;border-radius:9px;background:var(--red);color:white;font-weight:900;cursor:pointer}.secondary{background:#252e3b}.feedback{display:none;margin-top:14px;padding:12px;border-radius:9px;font-size:13px}.feedback.ok{display:block;background:#10231c;border:1px solid #2d674e;color:#c1f5d9}.feedback.error{display:block;background:#2a141b;border:1px solid #843146;color:#ffd0d8}footer{padding:24px;text-align:center;color:#7d8795;border-top:1px solid var(--line);font-size:12px}
+
+/* FRS member workspaces — Discord-inspired common navigation */
+:root{color-scheme:dark;--bg:#313338;--panel:#2b2d31;--line:#41434a;--red:#d71935;--muted:#b5bac1;--text:#f2f3f5}
+body{background:var(--bg)!important;color:var(--text)!important}
+.frs-server-rail{position:fixed;z-index:40;left:0;top:0;bottom:0;width:68px;background:#1e1f22;border-right:1px solid #191a1e;display:flex;align-items:center;flex-direction:column;gap:12px;padding:14px 0}
+.frs-server-rail>a{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#34363d;text-decoration:none;color:#fff;font-size:17px;font-weight:900}
+.frs-server-rail .frs-server-icon{height:46px;width:46px;border-radius:16px;background:linear-gradient(145deg,#ed334e,#8d1024);box-shadow:0 5px 16px #0004}
+.frs-server-rail .frs-divider{width:30px;height:2px;border-radius:5px;background:#4a4c53}
+.frs-channel-sidebar{position:fixed;z-index:39;left:68px;top:0;bottom:0;width:250px;padding:16px 12px;background:#2b2d31;border-right:1px solid #25262a;overflow:auto}
+.frs-side-title{font-size:13px;font-weight:900;padding:5px 10px 17px;border-bottom:1px solid #202126}
+.frs-side-title small{display:block;color:#aeb2ba;font-size:9px;letter-spacing:1.4px;margin-top:5px;font-weight:650}
+.frs-side-label{font-size:10px;color:#aeb2ba;font-weight:850;letter-spacing:1.1px;padding:17px 10px 6px}
+.frs-channel-sidebar>a{display:block;padding:10px;border-radius:6px;color:#b5bac1;font-weight:650;font-size:13px}
+.frs-channel-sidebar>a:hover{background:#41434b;color:#fff}
+header.top{margin-left:318px!important;padding-left:22px!important}
+main.wrap,main{margin-left:318px!important;max-width:none!important;width:auto!important;padding-left:clamp(16px,3vw,38px)!important;padding-right:clamp(16px,3vw,38px)!important}
+footer{margin-left:318px!important}
+.panel,.card,.hero,.metric{background:#2b2d31!important;border-color:#41434a!important;border-radius:12px!important}
+input,select,textarea{background:#1e1f22!important;border-color:#454851!important;color:#f2f3f5!important;border-radius:8px!important}
+button,.button,.primary{border-radius:8px!important}
+@media(max-width:820px){
+ .frs-server-rail{display:none}
+ .frs-channel-sidebar{position:sticky;top:0;left:auto;bottom:auto;width:100%;height:auto;display:flex;gap:5px;align-items:center;white-space:nowrap;overflow-x:auto;padding:7px 9px;border-right:0;border-bottom:1px solid #202126}
+ .frs-side-title,.frs-side-label{display:none}
+ .frs-channel-sidebar>a{flex:0 0 auto;padding:8px 10px;font-size:11px}
+ header.top{margin-left:0!important;padding-left:14px!important}
+ main.wrap,main{margin-left:0!important;padding-left:13px!important;padding-right:13px!important}
+ footer{margin-left:0!important}
+}
+
+
+/* FRS unified Discord workspace skin */
+:root{color-scheme:dark;--frs-app:#313338;--frs-top:#1e1f22;--frs-side:#2b2d31;--frs-line:#41434a;--frs-red:#d71935;--frs-text:#f2f3f5;--frs-muted:#b5bac1}
+html,body{background:var(--frs-app)!important;color:var(--frs-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+input,select,textarea{background:#1e1f22!important;border:1px solid #454851!important;color:#f2f3f5!important;border-radius:8px!important}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#d74a60!important;box-shadow:0 0 0 3px #d7193525}
+.panel,.card,.metric,.summary-card{background:#2b2d31!important;border:1px solid #41434a!important;border-radius:12px!important;box-shadow:none}
+.muted,.muted-text,.description{color:#b5bac1}
+button{border-radius:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Member account uses the community Discord shell */
+:root{--bg:#313338;--panel:#2b2d31;--line:#41434a;--red:#d71935;--muted:#b5bac1}
+body{background:#313338!important;color:#f2f3f5!important}
+.frs-server-rail{background:#1e1f22!important;border-color:#191a1e!important}
+.frs-server-rail>a{background:#34363d!important;color:#fff!important}
+.frs-server-rail .frs-server-icon{background:linear-gradient(145deg,#ed334e,#8d1024)!important}
+.frs-channel-sidebar{background:#2b2d31!important;border-color:#25262a!important}
+.frs-side-title{border-color:#202126!important}
+.frs-channel-sidebar>a{color:#b5bac1!important;border-radius:6px!important}
+.frs-channel-sidebar>a:hover{background:#41434b!important;color:#fff!important}
+header.top{background:#1e1f22!important;border-color:#151619!important}
+main.wrap{margin:28px 30px 55px 340px!important;padding:0 22px!important;max-width:none!important}
+.panel{background:#2b2d31!important;border-color:#41434a!important}
+button.secondary{background:#292b30!important;border-color:#4a4d55!important}
+@media(max-width:820px){.frs-server-rail{display:none!important}.frs-channel-sidebar{position:sticky!important;top:0!important;left:auto!important;width:100%!important;height:auto!important;display:flex!important;gap:5px!important;align-items:center!important;white-space:nowrap!important;overflow-x:auto!important;padding:7px 9px!important;border-right:0!important;border-bottom:1px solid #202126!important}.frs-side-title,.frs-side-label{display:none!important}.frs-channel-sidebar>a{flex:0 0 auto!important;padding:8px 10px!important;font-size:11px!important}header.top{margin-left:0!important;padding:14px!important}main.wrap,main{margin:16px auto!important;padding:0 13px 45px!important}}
+
+</style><link rel="stylesheet" href="/frs-ui.css?v=channels-14">
+</head><body><aside class="frs-server-rail" aria-label="Servidor FRS"><a class="frs-server-icon" href="/">FRS</a><span class="frs-divider"></span><a href="/institucional" title="Institucional">🏛</a><a href="/parcerias" title="Parcerias">🤝</a><a href="/comunidade" title="Comunidade">💬</a></aside><aside class="frs-channel-sidebar"><div class="frs-side-title">FRS OFFICIAL<small>ESPAÇO DO MEMBRO</small></div><div class="frs-side-label">CANAIS DE TEXTO</div><a href="/comunidade"># geral</a><div class="frs-side-label">SUA CONTA</div><a href="/conta"># minha-conta</a><a href="/minha-carta"># carreira</a><a href="/clube"># seu-clube</a><div class="frs-side-label">FEDERAÇÃO</div><a href="/institucional"># institucional</a><a href="/parcerias"># parcerias</a><a href="/"># portal-publico</a></aside><header class="top"><div class="brand">FRS <span>OFFICIAL</span></div><nav style="display:flex;gap:8px;flex-wrap:wrap"><a href="/comunidade">Chat geral ↗</a><a href="/">Portal público ↗</a></nav></header>
+<main class="wrap"><div class="eyebrow">IDENTIDADE DIGITAL FRS</div><h1>Minha conta</h1><p class="muted">Gerencie sua sessão e proteja sua conta FRS.</p>
+<section class="panel"><h2 id="display-name">Carregando conta...</h2><p class="muted" id="username"></p><p class="muted" id="role"></p><button class="button secondary" id="logout">Sair desta conta</button></section>
+<section class="panel hidden" id="discord-session-info"><div class="eyebrow">SESSÃO RECONHECIDA</div><h2>Discord conectado</h2><p class="muted">O FRS reconheceu automaticamente sua conta Discord. Você não precisa entrar novamente enquanto esta sessão permanecer ativa. A senha FRS só aparece quando existe uma credencial nativa vinculada.</p></section>
+<section class="panel" id="password-panel"><div class="eyebrow">SEGURANÇA</div><h2>Alterar minha senha</h2><p class="muted">Use uma senha exclusiva de pelo menos 10 caracteres. Ao salvar, as outras sessões da sua conta serão encerradas.</p>
+<form id="password-form"><div class="field"><label for="current-password">Senha atual</label><input id="current-password" type="password" autocomplete="current-password" required maxlength="128"></div><div class="field"><label for="new-password">Nova senha</label><input id="new-password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></div><div class="field"><label for="confirm-password">Confirmar nova senha</label><input id="confirm-password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></div><button class="button" type="submit">Atualizar senha</button></form><div id="feedback" class="feedback"></div></section>
+<section class="panel hidden" id="club-entry"><div class="eyebrow">ESPAÇO PRIVADO</div><h2>Seu clube</h2><p class="muted" id="club-entry-desc">Seu acesso ao workspace do clube.</p><a class="button" href="/seu-clube">Entrar no workspace ↗</a></section>
+<section class="panel"><h2>Áreas da Federação</h2><p><a href="/comunidade">Chat Geral da FRS ↗</a></p><p><a href="/minha-carta">Minha carreira de jogador ↗</a></p><p><a href="/clube">Solicitar cadastro de clube ↗</a></p><p id="director-link-row" hidden><a href="/admin">Painel da Diretoria ↗</a></p><p><a href="/">Portal público ↗</a></p></section>
+</main><footer>FRS Official · Conta independente do Discord</footer>
+<script>
+const $=s=>document.querySelector(s);
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json',...(options.headers||{})},...options});const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{data={message:raw}}if(!r.ok)throw Error(data.message||'Não foi possível concluir a ação.');return data}
+function say(message,ok=false){$('#feedback').textContent=message;$('#feedback').className='feedback '+(ok?'ok':'error')}
+(async()=>{try{
+ const data=await api('/api/auth/me'),provider=data.provider||data.user.provider||'site';
+ try{await api('/api/admin/me');$('#director-link-row').hidden=false}catch(e){}
+ $('#display-name').textContent=data.user.display_name||data.user.username;
+ $('#username').textContent='@'+data.user.username;
+ $('#role').textContent=provider==='discord'?'Sessão reconhecida automaticamente pelo Discord':'Acesso FRS: '+(data.user.role==='director'?'Diretoria':data.user.role==='club_manager'?'Gestor de clube':'Membro');
+ if(provider==='discord'){$('#discord-session-info').classList.remove('hidden');$('#password-panel').classList.add('hidden')}
+ try{const clubs=await api('/api/club/workspace');if(clubs.clubs&&clubs.clubs.length){$('#club-entry').classList.remove('hidden');$('#club-entry-desc').textContent=clubs.clubs.length===1?'Você está vinculado a '+clubs.clubs[0].name+'.':'Você está vinculado a '+clubs.clubs.length+' clubes. Abra seu workspace para escolher.'}}catch(e){}
+ }catch(e){location.href='/entrar?next=%2Fconta'}})();
+$('#password-form').addEventListener('submit',async e=>{e.preventDefault();if($('#new-password').value!==$('#confirm-password').value){say('As novas senhas não conferem.');return}const b=e.submitter;b.disabled=true;b.textContent='Atualizando...';try{const data=await api('/api/auth/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password:$('#current-password').value,new_password:$('#new-password').value})});say(data.message,true);$('#password-form').reset()}catch(err){say(err.message)}finally{b.disabled=false;b.textContent='Atualizar senha'}});
+$('#logout').addEventListener('click',async()=>{try{await fetch('/auth/logout',{method:'POST',credentials:'same-origin'});location.href='/'}catch(e){say('Não foi possível encerrar a sessão.') }});
+</script><script src="/frs-ui.js?v=channels-15" defer></script>
+</body></html>
