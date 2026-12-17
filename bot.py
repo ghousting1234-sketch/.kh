@@ -4,6 +4,7 @@ import asyncio
 import logging
 import inspect
 import functools
+import json
 import shlex
 import typing
 import os
@@ -294,6 +295,122 @@ async def send_long(interaction: discord.Interaction, text: str, provider: str, 
         suffix = f"\n\n— {assistant_name} · {provider}" if index == len(chunks) - 1 else ""
         await interaction.followup.send(chunk + suffix, allowed_mentions=discord.AllowedMentions.none())
 
+async def ask_myx(messages: list[dict], guild_id: int) -> tuple[str, str]:
+    """Use bounded local read-only tools when supported; gracefully fall back to plain chat."""
+    if not PROVIDERS:
+        raise RuntimeError("Nenhum provedor de IA está configurado.")
+    from myx_tools import MYX_TOOL_DEFINITIONS, execute_myx_tool
+
+    timeout = aiohttp.ClientTimeout(total=AI_TIMEOUT)
+    failures = []
+    async with request_semaphore:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            for name, url, api_key, model in PROVIDERS:
+                current_messages = [dict(message) for message in messages]
+                tools_enabled = True
+                tool_calls_used = 0
+                try:
+                    for _round in range(5):
+                        headers = {
+                            "Authorization": f"Bearer {api_key}",
+                            "Content-Type": "application/json",
+                        }
+                        if name == "OpenRouter":
+                            site_url = os.getenv("FRS_SITE_URL", "").strip()
+                            if site_url:
+                                headers["HTTP-Referer"] = site_url
+                            headers["X-Title"] = "MYSTRIX OFFICIAL FC - MYX AI"
+                        payload = {
+                            "model": model,
+                            "messages": current_messages,
+                            "max_tokens": MAX_TOKENS,
+                            "temperature": 0.45,
+                        }
+                        if tools_enabled:
+                            payload["tools"] = MYX_TOOL_DEFINITIONS
+                            payload["tool_choice"] = "auto"
+
+                        async with session.post(url, headers=headers, json=payload) as response:
+                            body = await response.json(content_type=None)
+                            if response.status >= 400:
+                                if tools_enabled and response.status in {400, 422}:
+                                    log.info("Provedor %s não aceitou ferramentas; tentando chat simples.", name)
+                                    tools_enabled = False
+                                    continue
+                                failures.append(f"{name}: HTTP {response.status}")
+                                log.warning("Provedor MYX %s respondeu HTTP %s", name, response.status)
+                                break
+                        if not isinstance(body, dict):
+                            failures.append(f"{name}: resposta inválida")
+                            break
+                        choices = body.get("choices")
+                        if not isinstance(choices, list) or not choices:
+                            failures.append(f"{name}: sem choices")
+                            break
+                        message = choices[0].get("message", {})
+                        if not isinstance(message, dict):
+                            failures.append(f"{name}: mensagem inválida")
+                            break
+                        tool_calls = message.get("tool_calls") or []
+                        if tool_calls:
+                            if not tools_enabled:
+                                failures.append(f"{name}: chamada de ferramenta inesperada")
+                                break
+                            remaining = 4 - tool_calls_used
+                            if remaining <= 0:
+                                failures.append(f"{name}: limite de ferramentas atingido")
+                                break
+                            assistant_message = {
+                                "role": "assistant",
+                                "content": message.get("content"),
+                                "tool_calls": tool_calls[:remaining],
+                            }
+                            current_messages.append(assistant_message)
+                            for call in tool_calls[:remaining]:
+                                if not isinstance(call, dict):
+                                    continue
+                                call_id = str(call.get("id", ""))[:120]
+                                function = call.get("function") or {}
+                                tool_name = str(function.get("name", ""))
+                                raw_arguments = function.get("arguments", "{}")
+                                try:
+                                    arguments = json.loads(raw_arguments) if isinstance(raw_arguments, str) else raw_arguments
+                                    if not isinstance(arguments, dict):
+                                        arguments = {}
+                                    result = execute_myx_tool(tool_name, arguments, int(guild_id))
+                                except (ValueError, TypeError, json.JSONDecodeError):
+                                    result = json.dumps(
+                                        {"ok": False, "error": "Argumentos inválidos."},
+                                        ensure_ascii=False,
+                                    )
+                                if call_id:
+                                    current_messages.append({
+                                        "role": "tool",
+                                        "tool_call_id": call_id,
+                                        "content": result[:12000],
+                                    })
+                                tool_calls_used += 1
+                            continue
+
+                        content = message.get("content", "")
+                        if isinstance(content, list):
+                            content = "\n".join(
+                                part.get("text", "")
+                                for part in content
+                                if isinstance(part, dict)
+                            )
+                        if content and str(content).strip():
+                            return str(content).strip(), name
+                        failures.append(f"{name}: resposta vazia")
+                        break
+                    else:
+                        failures.append(f"{name}: limite de etapas atingido")
+                except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, IndexError) as exc:
+                    failures.append(f"{name}: {type(exc).__name__}")
+                    log.warning("Falha no MYX/provider %s: %s", name, type(exc).__name__)
+    raise RuntimeError("Todos os provedores MYX falharam. " + "; ".join(failures))
+
+
 def build_myx_runtime_context(guild_id: int, memory_enabled: bool) -> str:
     """Provide verified, non-sensitive facts from this running MYX instance."""
     ready = bot.is_ready()
@@ -306,6 +423,8 @@ def build_myx_runtime_context(guild_id: int, memory_enabled: bool) -> str:
         f"- Comandos prefixados registrados: {len(bot.commands)}.",
         f"- Provedores de IA configurados: {', '.join(name for name, *_ in PROVIDERS) if PROVIDERS else 'nenhum'}.",
         f"- Memória persistente desta conta: {'ativada' if memory_enabled else 'desativada'} (não presuma que existe histórico quando desativada).",
+        "- Ferramentas locais confirmadas: consultas somente de leitura a clubes aprovados, jogadores ativos, competições, partidas e resumo do servidor.",
+        "- As ferramentas locais não criam, editam, transferem, punem, banem ou excluem registros; pedidos de alteração devem usar os comandos administrativos existentes com suas permissões.",
         "- Prefixo oficial: !. O MYX não possui autorização automática para alterar contas, cargos, punições ou dados fora das funções implementadas.",
         "- GitHub, Railway e serviços externos não estão conectados como ferramentas executáveis nesta instância; não afirme que realizou ações neles.",
     ]
@@ -448,7 +567,7 @@ class FRSCommands(commands.Cog):
                 *prior_messages,
                 {"role": "user", "content": pergunta},
             ]
-            answer, provider = await ask_ghosty(messages)
+            answer, provider = await ask_myx(messages, guild_id)
             if memory_enabled and memory_module is not None:
                 memory_module.append_exchange(
                     guild_id, user_id, pergunta, answer, limit=MYX_MEMORY_MESSAGES
