@@ -105,6 +105,8 @@ class MyxMemoryStoreTests(unittest.TestCase):
             myx_memory.save_fact(100, 200, "Minha senha é super-secreta-123")
         with self.assertRaises(ValueError):
             myx_memory.save_fact(100, 200, "Meu CPF é 12345678900")
+        with self.assertRaises(ValueError):
+            myx_memory.save_fact(100, 200, "Meu e-mail é exemplo@dominio.com")
 
     def test_fact_length_limit_is_enforced(self) -> None:
         myx_memory.set_enabled(100, 200, True)
