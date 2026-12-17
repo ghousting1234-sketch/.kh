@@ -414,6 +414,118 @@ async def myx_analyze_code(request: web.Request) -> web.Response:
     return web.json_response(result, headers={"Cache-Control": "no-store, private"})
 
 
+def _myx_actor_id(user: dict) -> int:
+    raw = user.get("id") or user.get("account_id")
+    try:
+        actor_id = int(raw)
+    except (TypeError, ValueError):
+        raise web.HTTPUnauthorized(text="Não foi possível identificar sua conta autorizada.")
+    if actor_id <= 0:
+        raise web.HTTPUnauthorized(text="Identidade de usuário inválida.")
+    return actor_id
+
+
+async def myx_list_tasks(request: web.Request) -> web.Response:
+    await _discord_member(request)
+    try:
+        import myx_control_plane as control
+        tasks = control.list_tasks(_guild_id(), limit=60)
+    except Exception as exc:
+        log.warning("Falha ao listar tarefas MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível carregar as tarefas.")
+    return web.json_response({"tasks": tasks, "execution_enabled": False},
+                             headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_create_task(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    if request.content_length is not None and request.content_length > 24 * 1024:
+        raise web.HTTPRequestEntityTooLarge(max_size=24 * 1024, actual_size=request.content_length)
+    try:
+        data = await request.json()
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="Envie um objeto JSON válido.")
+    if not isinstance(data, dict):
+        raise web.HTTPBadRequest(text="O corpo precisa ser um objeto JSON.")
+    try:
+        import myx_control_plane as control
+        task = control.create_task(
+            _guild_id(),
+            _myx_actor_id(user),
+            title=data.get("title"),
+            goal=data.get("goal"),
+            task_type=data.get("task_type"),
+            scope=data.get("scope"),
+            plan=data.get("plan"),
+            risks=data.get("risks"),
+        )
+    except control.ControlPlaneError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    except Exception as exc:
+        log.warning("Falha ao criar tarefa MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível criar o rascunho.")
+    return web.json_response({"task": task, "message": "Rascunho criado; nenhuma ação foi executada."},
+                             status=201, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_submit_task(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    try:
+        import myx_control_plane as control
+        task_id = int(request.match_info["task_id"])
+        task = control.submit_for_approval(_guild_id(), task_id, _myx_actor_id(user))
+    except ValueError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    except Exception as exc:
+        if isinstance(exc, web.HTTPException):
+            raise
+        log.warning("Falha ao enviar tarefa MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível enviar a tarefa para aprovação.")
+    return web.json_response({"task": task}, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_decide_task(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    try:
+        data = await request.json()
+        if not isinstance(data, dict):
+            raise ValueError("Envie uma decisão válida.")
+        import myx_control_plane as control
+        task_id = int(request.match_info["task_id"])
+        task = control.decide_task(
+            _guild_id(), task_id, _myx_actor_id(user),
+            data.get("decision", ""), data.get("reason", ""),
+        )
+    except ValueError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    except Exception as exc:
+        if isinstance(exc, web.HTTPException):
+            raise
+        log.warning("Falha ao decidir tarefa MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível registrar a decisão.")
+    return web.json_response({"task": task}, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_cancel_task(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    try:
+        import myx_control_plane as control
+        task_id = int(request.match_info["task_id"])
+        task = control.cancel_task(_guild_id(), task_id, _myx_actor_id(user))
+    except ValueError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    except Exception as exc:
+        if isinstance(exc, web.HTTPException):
+            raise
+        log.warning("Falha ao cancelar tarefa MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível cancelar a tarefa.")
+    return web.json_response({"task": task}, headers={"Cache-Control": "no-store, private"})
+
+
 async def admin_me(request: web.Request) -> web.Response:
     user, roles = await _discord_member(request)
     avatar = user.get("avatar")
@@ -2642,6 +2754,8 @@ def create_app(discord_bot=None) -> web.Application:
     app = web.Application(client_max_size=14 * 1024 * 1024,
                           middlewares=[_session_cookie_middleware])
     app["discord_bot"] = discord_bot
+    import myx_control_plane
+    myx_control_plane.ensure_schema()
     app["frs_started_at"] = time.time()
     reports_module = __import__("frs_reports")
     reports_module.ensure_schema()
@@ -2685,6 +2799,11 @@ def create_app(discord_bot=None) -> web.Application:
     app.router.add_get("/myx", myx_command_center_page)
     app.router.add_get("/api/myx/dashboard", myx_dashboard)
     app.router.add_post("/api/myx/analyze", myx_analyze_code)
+    app.router.add_get("/api/myx/tasks", myx_list_tasks)
+    app.router.add_post("/api/myx/tasks", myx_create_task)
+    app.router.add_post("/api/myx/tasks/{task_id}/submit", myx_submit_task)
+    app.router.add_post("/api/myx/tasks/{task_id}/decision", myx_decide_task)
+    app.router.add_post("/api/myx/tasks/{task_id}/cancel", myx_cancel_task)
     app.router.add_get("/jogador/{player_id}", player_page)
     app.router.add_get("/time/{club_id}", public_club_page)
     app.router.add_get("/api/clubs/{club_id}/profile", public_club_profile)

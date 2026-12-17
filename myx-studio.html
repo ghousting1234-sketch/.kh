@@ -114,6 +114,30 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
 @media(max-width:1150px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.layout-two{grid-template-columns:1fr}.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.rail{position:sticky;top:0;width:auto;height:auto;padding:11px 12px;display:block;border-right:0;border-bottom:1px solid #1c3550}.brand{padding:0 2px 10px}.brand-mark{width:35px;height:35px;border-radius:11px}.nav{display:flex;overflow:auto;gap:5px;padding-bottom:2px}.nav a{flex:0 0 auto;padding:8px 10px;font-size:11px}.rail-label,.rail-bottom{display:none}.main{margin-left:0;padding:0 17px 35px}.topbar{height:60px}.welcome{padding-top:21px}.hero{padding:22px}.account{padding-left:8px}}
 @media(max-width:540px){.main{padding:0 12px 28px}.topbar{height:55px}.topbar .crumb{font-size:10px}.top-actions{gap:6px}.ghost-button{padding:8px 9px;font-size:10px}.account-name{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.welcome{align-items:flex-start;flex-direction:column;gap:10px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:13px}.metric-value{font-size:19px}.hero{padding:19px;border-radius:17px}.hero h2{font-size:24px}.panel,.studio{padding:13px}.controls{width:100%}.controls select{flex:1}.controls button{flex:0 0 auto}.editor{min-height:210px;padding:11px;font-size:11px}.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.result-columns{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.stage{min-height:auto}.footer{font-size:9px}}
+
+.task-board{display:grid;grid-template-columns:minmax(280px,.86fr) minmax(0,1.5fr);gap:13px}
+.task-form{display:grid;gap:9px}
+.task-form label{font-size:10px;color:#8ea4bc;font-weight:850;letter-spacing:.7px;display:block;margin-bottom:5px}
+.task-form input,.task-form select,.task-form textarea{width:100%;background:#071523;border:1px solid #28445e;color:#dce8f5;border-radius:9px;padding:10px 11px;outline:none}
+.task-form textarea{min-height:76px;resize:vertical;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.task-form input:focus,.task-form textarea:focus,.task-form select:focus{border-color:#37d8ef;box-shadow:0 0 0 3px #22c4dd18}
+.task-list{display:grid;gap:9px}
+.task-card{border:1px solid #25425d;background:#0a1928;border-radius:13px;padding:12px}
+.task-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}
+.task-card h4{font-size:12px;margin:0 0 4px}.task-card p{font-size:10px;color:#9ab0c6;margin:0;line-height:1.5}
+.task-state{font-size:9px;font-weight:900;border:1px solid #36536c;border-radius:7px;padding:4px 7px;white-space:nowrap;color:#bfd0e0}
+.task-state.pending_approval{color:#ffcf82;border-color:#795b31;background:#2a2114}
+.task-state.approved{color:#8fe6b5;border-color:#29654a;background:#10291f}
+.task-state.rejected,.task-state.cancelled{color:#ff9aaa;border-color:#6f3544;background:#301b24}
+.task-meta{font-size:9px;color:#7892ab;margin-top:8px;display:flex;gap:9px;flex-wrap:wrap}
+.task-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.task-actions button{border:1px solid #2b4f6d;background:#102b43;color:#d5ebfa;padding:7px 9px;border-radius:8px;font-size:10px;font-weight:850}
+.task-actions button.approve{border-color:#28644a;background:#103326;color:#a1f1c6}
+.task-actions button.reject{border-color:#673544;background:#2b1a21;color:#ffb1bd}
+.task-actions button:disabled{opacity:.45;cursor:not-allowed}
+.task-plan{margin-top:9px;border-top:1px solid #203951;padding-top:8px;font-size:10px;color:#9cb1c6}
+.task-plan ul{padding-left:17px;margin:5px 0}
+.task-plan li{margin:3px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -210,6 +234,28 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
             <div class="result-box"><h4>Achados</h4><div id="findings"></div></div>
             <div class="result-box"><h4>Estrutura detectada</h4><div id="structure"></div></div>
           </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="task-control">
+      <div class="section-head"><div><h2>Control Plane</h2><p>Transforme ideias em planos revisáveis. Nenhuma tarefa executa comandos ou altera recursos nesta versão.</p></div><span class="tag">JARVIS 2.6</span></div>
+      <div class="task-board">
+        <div class="studio">
+          <div class="panel-title"><h3>Novo plano de tarefa</h3><span>RASCUNHO</span></div>
+          <form id="task-form" class="task-form">
+            <div><label for="task-title">TÍTULO</label><input id="task-title" maxlength="100" required placeholder="Ex.: Corrigir painel de competições"></div>
+            <div><label for="task-goal">OBJETIVO</label><textarea id="task-goal" maxlength="1200" required placeholder="Descreva o resultado esperado."></textarea></div>
+            <div><label for="task-type">CATEGORIA</label><select id="task-type"><option value="code_review">Revisão de código</option><option value="bug_fix_plan">Plano de correção</option><option value="discord_change">Alteração Discord</option><option value="documentation">Documentação</option><option value="panel_design">Painel e interface</option><option value="general">Geral</option></select></div>
+            <div><label for="task-scope">LIMITES DE ESCOPO · UM POR LINHA</label><textarea id="task-scope" required placeholder="Não alterar main&#10;Não mexer em tokens&#10;Preservar comandos !"></textarea></div>
+            <div><label for="task-plan">ETAPAS DO PLANO · UMA POR LINHA</label><textarea id="task-plan" required placeholder="Inspecionar os arquivos envolvidos&#10;Preparar uma alteração isolada&#10;Executar testes automatizados"></textarea></div>
+            <div><label for="task-risks">RISCOS E CUIDADOS · UM POR LINHA</label><textarea id="task-risks" placeholder="Possível incompatibilidade de API&#10;Necessidade de rollback"></textarea></div>
+            <button class="primary-button" id="task-create" type="submit">Criar rascunho ↗</button>
+            <div class="notice" id="task-feedback">O rascunho ficará visível para a Diretoria. O envio exige aprovação de outra pessoa autorizada.</div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>Quadro de tarefas</h3><button class="ghost-button" id="task-refresh" type="button">↻ Atualizar</button></div>
+          <div class="task-list" id="task-list"><div class="empty">Carregando tarefas...</div></div>
         </div>
       </div>
     </section>
@@ -330,12 +376,93 @@ el("analyze").addEventListener("click",async function(){
     button.disabled=false;button.textContent="Analisar código ↗";
   }
 });
+
+const taskApi = async function(path,options){
+  const result=await api(path,options);
+  return result;
+};
+const linesFrom = function(value){
+  return value.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean);
+};
+const taskStatusLabels={draft:"Rascunho",pending_approval:"Aguardando aprovação",approved:"Aprovado",rejected:"Rejeitado",cancelled:"Cancelado"};
+const taskRequest = async function(path,method,body){
+  return taskApi(path,{method:method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+};
+const refreshTasks = async function(){
+  const list=el("task-list");list.replaceChildren();
+  try{
+    const response=await taskApi("/api/myx/tasks");
+    const tasks=response.tasks||[];
+    if(!tasks.length){addLine(list,"Nenhum plano registrado ainda. Crie um rascunho para começar.");return;}
+    tasks.forEach(function(task){
+      const card=document.createElement("article");card.className="task-card";
+      const top=document.createElement("div");top.className="task-card-top";
+      const heading=document.createElement("div");
+      const title=document.createElement("h4");title.textContent="#"+task.id+" · "+task.title;
+      const goal=document.createElement("p");goal.textContent=task.goal;
+      heading.appendChild(title);heading.appendChild(goal);
+      const status=document.createElement("span");status.className="task-state "+task.status;status.textContent=taskStatusLabels[task.status]||task.status;
+      top.appendChild(heading);top.appendChild(status);card.appendChild(top);
+      const meta=document.createElement("div");meta.className="task-meta";
+      meta.textContent="Criado por "+task.owner_id+" · "+task.task_type+" · "+(task.execution_enabled?"execução habilitada":"somente plano, sem execução");
+      card.appendChild(meta);
+      const details=document.createElement("div");details.className="task-plan";
+      const planTitle=document.createElement("b");planTitle.textContent="Plano proposto";details.appendChild(planTitle);
+      const ul=document.createElement("ul");
+      (task.plan||[]).forEach(function(item){const li=document.createElement("li");li.textContent=item;ul.appendChild(li);});
+      details.appendChild(ul);
+      const scope=document.createElement("div");scope.textContent="Escopo: "+(task.scope||[]).join(" · ");details.appendChild(scope);
+      if((task.risks||[]).length){const risk=document.createElement("div");risk.textContent="Riscos: "+task.risks.join(" · ");details.appendChild(risk);}
+      card.appendChild(details);
+      const actions=document.createElement("div");actions.className="task-actions";
+      const addAction=function(label,className,fn,disabled){
+        const button=document.createElement("button");button.type="button";button.textContent=label;button.className=className||"";button.disabled=!!disabled;button.addEventListener("click",fn);actions.appendChild(button);
+      };
+      if(task.status==="draft" && task.owner_id){
+        addAction("Enviar para aprovação","",async function(){await changeTask(task.id,"submit");},false);
+        addAction("Cancelar","reject",async function(){await changeTask(task.id,"cancel");},false);
+      }else if(task.status==="pending_approval"){
+        addAction("Aprovar","approve",async function(){await changeTask(task.id,"approve");},false);
+        addAction("Rejeitar","reject",async function(){const reason=window.prompt("Justificativa da rejeição (mín. 5 caracteres):");if(reason!==null)await changeTask(task.id,"reject",reason);},false);
+      }
+      if(actions.childElementCount)card.appendChild(actions);
+      if(task.approved_by){const approval=document.createElement("div");approval.className="task-meta";approval.textContent="Aprovado por "+task.approved_by+" · "+(task.approved_at||"");card.appendChild(approval);}
+      if(task.events&&task.events.length){const history=document.createElement("div");history.className="task-meta";history.textContent="Auditoria: "+task.events.map(function(event){return event.event_type;}).join(" → ");card.appendChild(history);}
+      list.appendChild(card);
+    });
+  }catch(error){addLine(list,error.message,"empty");}
+};
+const changeTask=async function(id,action,reason){
+  try{
+    if(action==="submit")await taskRequest("/api/myx/tasks/"+id+"/submit","POST",{});
+    else if(action==="cancel")await taskRequest("/api/myx/tasks/"+id+"/cancel","POST",{});
+    else await taskRequest("/api/myx/tasks/"+id+"/decision","POST",{decision:action,reason:reason||""});
+    setText("task-feedback","Alteração registrada. A atualização aparece no histórico de auditoria.");
+    await refreshTasks();
+  }catch(error){setText("task-feedback",error.message);}
+};
+el("task-form").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const button=el("task-create");button.disabled=true;button.textContent="Salvando…";
+  try{
+    const payload={
+      title:el("task-title").value,goal:el("task-goal").value,task_type:el("task-type").value,
+      scope:linesFrom(el("task-scope").value),plan:linesFrom(el("task-plan").value),risks:linesFrom(el("task-risks").value)
+    };
+    const result=await taskRequest("/api/myx/tasks","POST",payload);
+    setText("task-feedback","Rascunho #"+result.task.id+" criado. Revise e envie para aprovação.");
+    el("task-form").reset();await refreshTasks();
+  }catch(error){setText("task-feedback",error.message);}
+  finally{button.disabled=false;button.textContent="Criar rascunho ↗";}
+});
+el("task-refresh").addEventListener("click",refreshTasks);
 el("refresh").addEventListener("click",loadDashboard);
 el("logout").addEventListener("click",async function(){
   try{await fetch("/auth/logout",{method:"POST",credentials:"same-origin"});}catch(error){}
   window.location.href="/entrar";
 });
 loadDashboard();
+refreshTasks();
 })();
 </script>
 </body>

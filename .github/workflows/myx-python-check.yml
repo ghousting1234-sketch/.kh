@@ -26,7 +26,7 @@ jobs:
           node-version: "22"
       - name: Check changed bot modules and unit tests
         run: |
-          python -m py_compile bot.py frs_shield.py frs_web.py myx_memory.py myx_tools.py myx_code_analysis.py
+          python -m py_compile bot.py frs_shield.py frs_web.py myx_memory.py myx_tools.py myx_code_analysis.py myx_control_plane.py
           python -m unittest discover -s tests -v
       - name: Check MYX Command Studio JavaScript
         run: |
