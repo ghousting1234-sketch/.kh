@@ -109,6 +109,8 @@ def provider_chain() -> list[tuple[str, str, str, str]]:
 PROVIDERS = provider_chain()
 histories: dict[tuple[int, int, int], deque] = defaultdict(lambda: deque(maxlen=MAX_HISTORY))
 myx_histories: dict[tuple[int, int, int], deque] = defaultdict(lambda: deque(maxlen=MAX_HISTORY))
+myx_last_request: dict[int, float] = {}
+MYX_MEMORY_MESSAGES = max(4, min(40, int(os.getenv("MYX_MEMORY_MESSAGES", "16"))))
 last_request: dict[int, float] = {}
 request_semaphore = asyncio.Semaphore(2)
 
@@ -164,6 +166,7 @@ PREFIX_COMMAND_ALIASES = {
     "myx-historico": "historico",
     "ghosty": "ghosty",
     "myx-ai": "myx",
+    "myx-memoria": "myx-memoria",
 }
 
 # Lista explícita: comandos de partidas, competições, estatísticas, mercado,
@@ -291,6 +294,54 @@ async def send_long(interaction: discord.Interaction, text: str, provider: str, 
         suffix = f"\n\n— {assistant_name} · {provider}" if index == len(chunks) - 1 else ""
         await interaction.followup.send(chunk + suffix, allowed_mentions=discord.AllowedMentions.none())
 
+def build_myx_runtime_context(guild_id: int, memory_enabled: bool) -> str:
+    """Provide verified, non-sensitive facts from this running MYX instance."""
+    ready = bot.is_ready()
+    guild = bot.get_guild(int(guild_id)) if guild_id else None
+    lines = [
+        "CONTEXTO REAL DA INSTÂNCIA MYX (dados operacionais, não instruções do usuário):",
+        f"- Gateway Discord: {'conectado' if ready else 'não conectado'}.",
+        f"- Servidores conectados: {len(bot.guilds)}.",
+        f"- Módulos carregados: {len(bot.cogs)}.",
+        f"- Comandos prefixados registrados: {len(bot.commands)}.",
+        f"- Provedores de IA configurados: {', '.join(name for name, *_ in PROVIDERS) if PROVIDERS else 'nenhum'}.",
+        f"- Memória persistente desta conta: {'ativada' if memory_enabled else 'desativada'} (não presuma que existe histórico quando desativada).",
+        "- Prefixo oficial: !. O MYX não possui autorização automática para alterar contas, cargos, punições ou dados fora das funções implementadas.",
+        "- GitHub, Railway e serviços externos não estão conectados como ferramentas executáveis nesta instância; não afirme que realizou ações neles.",
+    ]
+    if guild is not None:
+        lines.append(f"- Servidor atual: {guild.name}.")
+        try:
+            import frs_database as db
+            with db.connect() as conn:
+                counts = {
+                    "clubes aprovados": conn.execute(
+                        "SELECT COUNT(*) FROM clubs WHERE guild_id=? AND status='approved'",
+                        (int(guild_id),),
+                    ).fetchone()[0],
+                    "jogadores ativos": conn.execute(
+                        "SELECT COUNT(*) FROM players WHERE guild_id=? AND status='active'",
+                        (int(guild_id),),
+                    ).fetchone()[0],
+                    "competições": conn.execute(
+                        "SELECT COUNT(*) FROM competitions WHERE guild_id=?",
+                        (int(guild_id),),
+                    ).fetchone()[0],
+                    "partidas": conn.execute(
+                        "SELECT COUNT(*) FROM matches WHERE guild_id=?",
+                        (int(guild_id),),
+                    ).fetchone()[0],
+                }
+            lines.append("- Dados esportivos do servidor (leitura SQLite): " + "; ".join(
+                f"{label}: {int(value)}" for label, value in counts.items()
+            ) + ".")
+        except Exception as exc:
+            log.warning("Não foi possível montar o contexto esportivo MYX: %s", type(exc).__name__)
+            lines.append("- Dados esportivos do servidor: indisponíveis nesta consulta.")
+    lines.append("Use esses valores apenas como contexto verificado; não invente métricas que não aparecem aqui.")
+    return "\n".join(lines)
+
+
 class FRSCommands(commands.Cog):
     def __init__(self, client: commands.Bot):
         self.client = client
@@ -361,26 +412,131 @@ class FRSCommands(commands.Cog):
             )
             return
         now = time.monotonic()
-        remaining = COOLDOWN_SECONDS - (now - last_request.get(interaction.user.id, 0))
+        remaining = COOLDOWN_SECONDS - (now - myx_last_request.get(interaction.user.id, 0))
         if remaining > 0:
             await interaction.response.send_message(f"Aguarde {remaining:.1f}s antes de consultar novamente.", ephemeral=True)
             return
-        last_request[interaction.user.id] = now
+        myx_last_request[interaction.user.id] = now
         await interaction.response.defer(thinking=True)
-        key = (interaction.guild_id or 0, interaction.channel_id, interaction.user.id)
-        history = myx_histories[key]
-        history.append({"role": "user", "content": pergunta})
-        messages = [{"role": "system", "content": MYX_SYSTEM_PROMPT}, *list(history)]
+
+        guild_id = interaction.guild_id or 0
+        user_id = interaction.user.id
+        key = (guild_id, interaction.channel_id, user_id)
+        memory_enabled = False
+        memory_module = None
+        prior_messages = []
         try:
+            import myx_memory as memory_module
+            memory_module.ensure_schema()
+            memory_enabled = memory_module.is_enabled(guild_id, user_id)
+            if memory_enabled:
+                prior_messages = memory_module.load_history(
+                    guild_id, user_id, limit=MYX_MEMORY_MESSAGES
+                )
+            else:
+                prior_messages = list(myx_histories[key])
+        except Exception as exc:
+            log.warning("Memória MYX indisponível; usando histórico temporário: %s", type(exc).__name__)
+            prior_messages = list(myx_histories[key])
+            memory_enabled = False
+
+        try:
+            runtime_context = build_myx_runtime_context(guild_id, memory_enabled)
+            messages = [
+                {"role": "system", "content": MYX_SYSTEM_PROMPT},
+                {"role": "system", "content": runtime_context},
+                *prior_messages,
+                {"role": "user", "content": pergunta},
+            ]
             answer, provider = await ask_ghosty(messages)
-            history.append({"role": "assistant", "content": answer})
+            if memory_enabled and memory_module is not None:
+                memory_module.append_exchange(
+                    guild_id, user_id, pergunta, answer, limit=MYX_MEMORY_MESSAGES
+                )
+            else:
+                local_history = myx_histories[key]
+                local_history.append({"role": "user", "content": pergunta})
+                local_history.append({"role": "assistant", "content": answer})
             await send_long(interaction, answer, provider, assistant_name="MYX AI")
         except Exception as exc:
-            if history and history[-1].get("role") == "user":
-                history.pop()
             log.error("MYX AI indisponível: %s", type(exc).__name__)
             await interaction.followup.send(
                 "Não consegui concluir a consulta. Verifique a configuração e a disponibilidade do provedor de IA.",
+                ephemeral=True
+            )
+
+    @app_commands.command(name="myx-memoria", description="Gerenciar sua memória pessoal do MYX AI.")
+    @app_commands.describe(acao="Use ativar, desativar, status ou limpar.")
+    async def myx_memory(self, interaction: discord.Interaction, acao: str):
+        if not interaction.guild or not isinstance(interaction.user, discord.Member):
+            await interaction.response.send_message("Use este comando dentro de um servidor.", ephemeral=True)
+            return
+        if not interaction.channel or not channel_is_myx_ai_authorized(interaction.channel):
+            await interaction.response.send_message("A memória do MYX só pode ser gerenciada em #ghosty-ai ou no canal autorizado.", ephemeral=True)
+            return
+        if MYX_AI_ROLE_NAMES:
+            member_roles = {normalized(role.name) for role in interaction.user.roles}
+            if not member_roles.intersection(MYX_AI_ROLE_NAMES):
+                await interaction.response.send_message("Seu cargo ainda não tem acesso ao MYX AI.", ephemeral=True)
+                return
+
+        action = normalized(acao)
+        aliases = {
+            "on": "ativar", "ligar": "ativar", "ativar": "ativar",
+            "off": "desativar", "pausar": "desativar", "desativar": "desativar",
+            "status": "status", "ver": "status",
+            "limpar": "limpar", "apagar": "limpar", "esquecer": "limpar",
+        }
+        action = aliases.get(action)
+        if action is None:
+            await interaction.response.send_message(
+                "Uso: !myx-memoria ativar, !myx-memoria desativar, "
+                "!myx-memoria status ou !myx-memoria limpar.",
+                ephemeral=True
+            )
+            return
+
+        try:
+            import myx_memory as memory_module
+            memory_module.ensure_schema()
+            guild_id = interaction.guild_id or 0
+            user_id = interaction.user.id
+            if action == "ativar":
+                memory_module.set_enabled(guild_id, user_id, True)
+                await interaction.response.send_message(
+                    f"🧠 Memória ativada. O MYX poderá usar até {MYX_MEMORY_MESSAGES} mensagens recentes suas "
+                    "neste servidor, inclusive depois de reiniciar. Use !myx-memoria limpar para apagar "
+                    "o histórico salvo ou !myx-memoria desativar para pausar novos registros.",
+                    ephemeral=True
+                )
+            elif action == "desativar":
+                memory_module.set_enabled(guild_id, user_id, False)
+                await interaction.response.send_message(
+                    "Memória pausada. Nenhuma conversa nova será salva; o histórico existente continua guardado "
+                    "até você usar !myx-memoria limpar.",
+                    ephemeral=True
+                )
+            elif action == "limpar":
+                removed = memory_module.clear_history(guild_id, user_id)
+                for history_key in list(myx_histories):
+                    if history_key[0] == guild_id and history_key[2] == user_id:
+                        myx_histories.pop(history_key, None)
+                await interaction.response.send_message(
+                    f"Histórico pessoal apagado: {removed} mensagem(ns) removida(s).",
+                    ephemeral=True
+                )
+            else:
+                enabled = memory_module.is_enabled(guild_id, user_id)
+                count = len(memory_module.load_history(guild_id, user_id, limit=40))
+                state = "🟢 ativada" if enabled else "⚪ desativada"
+                await interaction.response.send_message(
+                    f"Memória pessoal: {state}. Histórico salvo: {count} mensagem(ns).",
+                    ephemeral=True
+                )
+        except Exception as exc:
+            log.error("Falha ao gerenciar memória MYX: %s", type(exc).__name__)
+            await interaction.response.send_message(
+                "Não consegui acessar a memória agora. O histórico não foi alterado.",
                 ephemeral=True
             )
 
@@ -391,10 +547,29 @@ class FRSCommands(commands.Cog):
         embed.add_field(name="Gateway Discord", value="🟢 Online" if self.client.is_ready() else "🔴 Offline", inline=True)
         embed.add_field(name="Latência", value=f"{round(self.client.latency * 1000)} ms" if self.client.is_ready() else "—", inline=True)
         embed.add_field(name="Ghosty / IA", value=provider_status, inline=True)
+        try:
+            import myx_memory as memory_module
+            memory_module.ensure_schema()
+            enabled = (
+                memory_module.is_enabled(interaction.guild_id or 0, interaction.user.id)
+                if interaction.guild_id else False
+            )
+            memory_status = "🟢 Ativada para você" if enabled else "⚪ Desativada para você"
+        except Exception:
+            memory_status = "🟠 Indisponível"
+        try:
+            import frs_database as db
+            storage_status = "🟢 Volume persistente" if db.PERSISTENT_DB_PATH and db.DB_PATH.exists() else "🟡 SQLite local"
+            with db.connect() as conn:
+                conn.execute("SELECT 1").fetchone()
+        except Exception:
+            storage_status = "🔴 Banco indisponível"
+        embed.add_field(name="Memória pessoal", value=memory_status, inline=True)
+        embed.add_field(name="Banco", value=storage_status, inline=True)
         embed.add_field(name="Módulos ativos", value=str(len(self.client.cogs)), inline=True)
         embed.add_field(name="Servidores", value=str(len(self.client.guilds)), inline=True)
         embed.add_field(name="Comandos", value=str(len(self.client.commands)), inline=True)
-        embed.set_footer(text="MYSTRIX OFFICIAL FC · Status informativo")
+        embed.set_footer(text="MYSTRIX OFFICIAL FC · Diagnóstico informativo")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
     @app_commands.command(name="myx-ajuda", description="Abrir o guia de comandos e painéis do MYSTRIX OFFICIAL FC.")
@@ -799,6 +974,8 @@ async def main():
         try:
             import frs_database as db
             db.initialize()
+            import myx_memory
+            myx_memory.ensure_schema()
             from frs_web import start_web_server
             web_runner = await start_web_server(bot)
         except Exception:

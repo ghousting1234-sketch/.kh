@@ -36,30 +36,30 @@ Provedores suportados:
 
 As chaves ficam exclusivamente no ambiente do servidor. Nunca envie tokens ou chaves pelo Discord nem os coloque no repositório.
 
-## Comandos
+## Comandos MYX (prefixo !)
 
-- `!frs_status`: verifica o estado do bot.
-- `!ghosty pergunta:`: consulta o assistente técnico.
-- `!frs-clube-adicionar`, `/frs-clube-aprovar`, `/frs-clubes`.
-- `/frs-jogador-adicionar`.
-- `/frs-clube-imagem`: definir ou atualizar a imagem/escudo do clube.
-- `/frs-jogador-foto`: definir ou atualizar a foto de um jogador.
-- `/frs-elenco`: exibir o escudo, nome, divisão e cartões dos jogadores com suas fotos.
-- `/frs-estatistica-registrar`: registrar gols, assistências e avaliação de um jogador em uma partida oficial; operação restrita à gestão.
-- `/frs-artilharia`: ranking de gols por competição.
-- `/frs-assistencias`: ranking de assistências por competição.
-- `/frs-ranking-notas`: ranking pela média das avaliações registradas.
-- `/frs-jogador-estatisticas`: perfil estatístico acumulado do jogador.
-- `/frs-competicao-criar`, `/frs-partida-registrar`, `/frs-classificacao`.
-- `/frs-transferencia`, `/frs-transferencia-aprovar`.
-- `/frs-caso-registrar`, `/frs-caso-decidir`, `/frs-historico`.
-- `/frs-premio-indicar`, `/frs-premio-sugerir`, `/frs-premios`, `/frs-premio-vencedor`, `/frs-premio-integridade`.
-- `/frs-hall-indicar`, `/frs-hall`.
-- `/frs-painel`: único comando de publicação inicial; publica a Central FRS e o painel fixo de amistosos. Depois disso, os membros usam botões.
+Os comandos ativos são prefixados com `!`. Para ver a lista gerada a partir do que realmente está registrado, use `!ajuda` ou `!myx-ajuda`.
 
-Ghosty só responde quando o usuário possui um cargo autorizado e utiliza um canal cujo ID esteja em `FRS_GHOSTY_CHANNEL_IDS`. Se nenhum canal estiver configurado, o acesso fica bloqueado por padrão.
+- `!myx`: conversa com o assistente geral MYX AI em `#ghosty-ai`.
+- `!myx-memoria ativar|desativar|status|limpar`: controla a memória pessoal do MYX AI.
+- `!myx-status`: diagnóstico do Gateway, provedores, módulos, comandos e armazenamento.
+- `!ghosty`: assistente técnico especializado em Ragdoll Soccer.
+- Os demais comandos esportivos usam o prefixo `!`; os nomes e argumentos disponíveis são mostrados por `!ajuda`.
 
-O assistente geral é separado do Ghosty: use `!myx "sua pergunta"` no canal `#ghosty-ai`. Opcionalmente, configure `MYX_AI_CHANNEL_IDS` com IDs de canais permitidos e `MYX_AI_ROLE_NAMES` com cargos que podem acessar o recurso. O prompt fica em `myx_system_prompt.txt` ou na variável `MYX_SYSTEM_PROMPT`. Ele compartilha a cadeia de provedores configurada pelo time, mas mantém histórico e instruções separados do Ghosty. Sem uma chave de provedor, o comando informa claramente que a IA não está configurada.
+Os comandos de aplicação são mantidos internamente para reutilização dos callbacks, mas a sincronização remota de comandos slash permanece desativada. O usuário deve utilizar o prefixo `!`.
+
+## MYX AI 2.0 · Memória e contexto
+
+A memória persistente é individual por servidor e usuário, e vem **desativada por padrão**. Cada pessoa controla sua própria memória com:
+
+- `!myx-memoria ativar`: permite salvar até 16 mensagens recentes da conversa no SQLite persistente.
+- `!myx-memoria status`: mostra se a memória está ativa e quantas mensagens estão salvas.
+- `!myx-memoria desativar`: pausa novos registros; o histórico existente permanece até ser apagado.
+- `!myx-memoria limpar`: apaga o histórico pessoal salvo.
+
+O MYX também recebe contexto operacional não sensível desta instância, como estado do Gateway, módulos carregados, provedores configurados e contagens de clubes, jogadores, competições e partidas do servidor. Esse contexto é apenas de leitura. Ele não concede acesso automático ao GitHub, Railway, Roblox ou a outras contas externas.
+
+Formatos comuns de tokens e chaves são mascarados antes de salvar conversas, mas nunca envie credenciais ao bot. O armazenamento persistente usa `FRS_PERSISTENT_DATABASE_PATH`; a memória depende de o volume SQLite estar montado e acessível.
 
 ## Banco de dados e permissões de gestão
 
