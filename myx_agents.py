@@ -7,7 +7,6 @@ import time
 from collections import defaultdict, deque
 from typing import Any
 
-import aiohttp
 
 import frs_database as db
 
@@ -15,7 +14,6 @@ MAX_INSTRUCTION = 6000
 MAX_OUTPUT = 12000
 RATE_LIMIT = 3
 RATE_WINDOW = 60
-_TIMEOUT = aiohttp.ClientTimeout(total=45)
 _REQUESTS: dict[tuple[int, int], deque[float]] = defaultdict(deque)
 
 
@@ -227,6 +225,8 @@ async def run_agent(
         )
 
     _check_rate(guild_id, owner_id)
+    import aiohttp
+    timeout = aiohttp.ClientTimeout(total=45)
     started = time.monotonic()
     with db.transaction() as conn:
         cursor = conn.execute(
@@ -249,7 +249,7 @@ async def run_agent(
     }
     provider = ""
     try:
-        async with aiohttp.ClientSession(timeout=_TIMEOUT) as session:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
             async with session.post(
                 f"{core_url}/api/myx-core/v1/chat/completions",
                 headers={"Authorization": f"Bearer {core_key}", "Content-Type": "application/json"},
