@@ -746,8 +746,8 @@ async def myx_workspace_memory_delete(request: web.Request) -> web.Response:
 async def myx_workspace_chat(request: web.Request) -> web.Response:
     user, _ = await _discord_member(request)
     _check_same_origin(request)
-    if request.content_length is not None and request.content_length > 8 * 1024:
-        raise web.HTTPRequestEntityTooLarge(max_size=8 * 1024, actual_size=request.content_length)
+    if request.content_length is not None and request.content_length > 64 * 1024:
+        raise web.HTTPRequestEntityTooLarge(max_size=64 * 1024, actual_size=request.content_length)
     try:
         data = await request.json()
     except (ValueError, TypeError):
