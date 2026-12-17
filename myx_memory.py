@@ -184,6 +184,51 @@ def append_exchange(
     return int(count)
 
 
+def append_exchange_if_enabled(
+    guild_id: int,
+    user_id: int,
+    user_content: str,
+    assistant_content: str,
+    limit: int = DEFAULT_HISTORY_LIMIT,
+) -> bool:
+    """Atomically check opt-in and persist a completed exchange."""
+    bounded_limit = max(2, min(40, int(limit)))
+    user_text = redact_secrets(user_content)
+    assistant_text = redact_secrets(assistant_content)
+    with db.transaction() as conn:
+        preference = conn.execute(
+            "SELECT memory_enabled FROM myx_ai_preferences WHERE guild_id=? AND user_id=?",
+            (int(guild_id), int(user_id)),
+        ).fetchone()
+        if not preference or not bool(preference["memory_enabled"]):
+            return False
+        conn.executemany(
+            """
+            INSERT INTO myx_ai_messages(guild_id,user_id,role,content)
+            VALUES(?,?,?,?)
+            """,
+            [
+                (int(guild_id), int(user_id), "user", user_text),
+                (int(guild_id), int(user_id), "assistant", assistant_text),
+            ],
+        )
+        conn.execute(
+            """
+            DELETE FROM myx_ai_messages
+            WHERE guild_id=? AND user_id=? AND id NOT IN (
+                SELECT id FROM myx_ai_messages
+                WHERE guild_id=? AND user_id=?
+                ORDER BY id DESC LIMIT ?
+            )
+            """,
+            (
+                int(guild_id), int(user_id),
+                int(guild_id), int(user_id), bounded_limit,
+            ),
+        )
+    return True
+
+
 def save_fact(guild_id: int, user_id: int, content: str) -> int:
     """Save one user-authored memory explicitly; never auto-extract personal facts."""
     if not is_enabled(guild_id, user_id):
