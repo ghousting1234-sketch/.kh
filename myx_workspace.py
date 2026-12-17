@@ -149,14 +149,35 @@ def _check_chat_rate(guild_id: int, owner_id: int) -> None:
 async def run_stateless_chat(
     guild_id: int,
     owner_id: int,
-    message: str,
+    message: Any,
     trace_id: str,
 ) -> dict[str, Any]:
-    text = " ".join(str(message or "").split())
-    if not text:
+    chat_messages: list[dict[str, str]] = []
+    if isinstance(message, str):
+        text = " ".join(message.split())
+        if text:
+            chat_messages = [{"role": "user", "content": text}]
+    elif isinstance(message, list) and 1 <= len(message) <= 12:
+        total_chars = 0
+        for item in message:
+            if not isinstance(item, dict) or item.get("role") not in {"user", "assistant"}:
+                raise WorkspaceError("Histórico de chat contém uma mensagem inválida.")
+            content = item.get("content")
+            if not isinstance(content, str):
+                raise WorkspaceError("Conteúdo de mensagem inválido.")
+            normalized = " ".join(content.split())
+            if not normalized or len(normalized) > MAX_CHAT_CHARS:
+                raise WorkspaceError("Cada mensagem precisa ter entre 1 e 3.000 caracteres.")
+            total_chars += len(normalized)
+            chat_messages.append({"role": item["role"], "content": normalized})
+        if total_chars > 9000:
+            raise WorkspaceError("O contexto desta conversa ultrapassa 9.000 caracteres.")
+        if not chat_messages or chat_messages[-1]["role"] != "user":
+            raise WorkspaceError("A última mensagem precisa ser sua pergunta.")
+    else:
+        raise WorkspaceError("Envie uma mensagem ou até 12 mensagens de contexto.")
+    if not chat_messages:
         raise WorkspaceError("Escreva uma mensagem para o MYX.")
-    if len(text) > MAX_CHAT_CHARS:
-        raise WorkspaceError(f"A mensagem ultrapassa {MAX_CHAT_CHARS} caracteres.")
 
     core_url = os.getenv("MYX_CORE_URL", "").strip().rstrip("/")
     core_key = os.getenv("MYX_CORE_API_KEY", "").strip()
@@ -186,7 +207,7 @@ async def run_stateless_chat(
                 json={
                     "messages": [
                         {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": text},
+                        *chat_messages,
                     ],
                     "temperature": 0.4,
                     "max_tokens": 1000,
