@@ -174,6 +174,25 @@ class MyxContracts(unittest.TestCase):
         self.assertIn("/api/myx/agents/run", STUDIO_SOURCE)
         self.assertIn("/api/myx/agents/runs", STUDIO_SOURCE)
 
+    def test_integrations_routes_are_registered(self) -> None:
+        self.assertIn('app.router.add_get("/api/myx/integrations", myx_integrations_status)', WEB_SOURCE)
+        self.assertIn('app.router.add_post("/api/myx/integrations/check", myx_check_integration)', WEB_SOURCE)
+        self.assertIn("myx_integrations.ensure_schema()", WEB_SOURCE)
+
+    def test_integrations_do_not_expose_secret_values_or_write_capabilities(self) -> None:
+        source = (ROOT / "myx_integrations.py").read_text(encoding="utf-8")
+        self.assertIn('"write_operations": False', source)
+        self.assertIn('os.getenv("MYX_GITHUB_TOKEN"', source)
+        self.assertIn('os.getenv("MYX_RAILWAY_API_TOKEN"', source)
+        self.assertNotIn("Authorization.*return", source)
+        self.assertNotIn("PATCH", source)
+        self.assertNotIn("DELETE", source)
+
+    def test_integrations_panel_is_part_of_unified_studio(self) -> None:
+        self.assertIn('id="integrations"', STUDIO_SOURCE)
+        self.assertIn("/api/myx/integrations/check", STUDIO_SOURCE)
+        self.assertIn("Credenciais ficam exclusivamente nas variáveis secretas", STUDIO_SOURCE)
+
     def test_jarvis_roadmap_covers_26_through_30(self) -> None:
         for version in ("JARVIS 2.6", "JARVIS 2.7", "JARVIS 2.8", "JARVIS 2.9", "JARVIS 3.0"):
             self.assertIn(version, STUDIO_SOURCE)

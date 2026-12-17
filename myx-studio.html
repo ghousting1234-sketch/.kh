@@ -115,6 +115,22 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
 @media(max-width:800px){.rail{position:sticky;top:0;width:auto;height:auto;padding:11px 12px;display:block;border-right:0;border-bottom:1px solid #1c3550}.brand{padding:0 2px 10px}.brand-mark{width:35px;height:35px;border-radius:11px}.nav{display:flex;overflow:auto;gap:5px;padding-bottom:2px}.nav a{flex:0 0 auto;padding:8px 10px;font-size:11px}.rail-label,.rail-bottom{display:none}.main{margin-left:0;padding:0 17px 35px}.topbar{height:60px}.welcome{padding-top:21px}.hero{padding:22px}.account{padding-left:8px}}
 @media(max-width:540px){.main{padding:0 12px 28px}.topbar{height:55px}.topbar .crumb{font-size:10px}.top-actions{gap:6px}.ghost-button{padding:8px 9px;font-size:10px}.account-name{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.welcome{align-items:flex-start;flex-direction:column;gap:10px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:13px}.metric-value{font-size:19px}.hero{padding:19px;border-radius:17px}.hero h2{font-size:24px}.panel,.studio{padding:13px}.controls{width:100%}.controls select{flex:1}.controls button{flex:0 0 auto}.editor{min-height:210px;padding:11px;font-size:11px}.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.result-columns{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.stage{min-height:auto}.footer{font-size:9px}}
 
+.integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.integration-card{background:linear-gradient(145deg,#102238,#0d1b2c);border:1px solid #25415c;border-radius:15px;padding:15px}
+.integration-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.integration-brand{display:flex;align-items:center;gap:10px}
+.integration-icon{height:36px;width:36px;border-radius:11px;background:#12334a;display:grid;place-items:center;color:var(--cyan);font-size:17px;font-weight:950}
+.integration-brand strong{display:block;font-size:13px}.integration-brand small{display:block;font-size:9px;color:#8ea4bc;margin-top:2px}
+.integration-state{font-size:9px;font-weight:900;border:1px solid #31536d;border-radius:7px;padding:5px 7px;color:#c1d4e4}
+.integration-state.validated,.integration-state.reachable{color:#8ff0bf;border-color:#28664c;background:#10291f}
+.integration-state.authentication_failed,.integration-state.unavailable,.integration-state.remote_error{color:#ff9eae;border-color:#713745;background:#311d25}
+.integration-state.credential_missing,.integration-state.endpoint_not_configured{color:#ffce86;border-color:#755932;background:#302515}
+.integration-card p{font-size:10px;color:#9ab0c6;min-height:30px}
+.integration-card select{width:100%;margin:5px 0 8px;background:#081624;border:1px solid #2b4965;color:#dce8f5;border-radius:9px;padding:9px}
+.integration-card button{border:1px solid #2b617c;background:#10344b;color:#bdeefa;padding:8px 10px;border-radius:8px;font-size:10px;font-weight:900}
+.integration-history{display:grid;gap:6px;margin-top:12px}
+.integration-history-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #203951;padding:8px 0;font-size:10px;color:#9ab0c6}
+@media(max-width:850px){.integration-grid{grid-template-columns:1fr}}
 .agent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
 .agent-chip{border:1px solid #25435d;background:#0a1b2c;border-radius:11px;padding:10px}
 .agent-chip strong{font-size:11px;display:block}.agent-chip small{font-size:9px;display:block;color:#8ea4bc;margin-top:4px;line-height:1.4}
@@ -165,6 +181,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
     <a href="#code-studio"><span class="nav-icon">⌘</span> Code Studio</a>
     <a href="#task-control"><span class="nav-icon">◧</span> Control Plane</a>
     <a href="#agent-orchestrator"><span class="nav-icon">✧</span> Agentes</a>
+    <a href="#integrations"><span class="nav-icon">⇄</span> Integrações</a>
     <a href="#roadmap"><span class="nav-icon">◈</span> Evolução Jarvis</a>
   </nav>
   <div class="rail-label">MYSTRIX</div>
@@ -295,6 +312,27 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
             <div class="agent-history" id="agent-history"><div class="empty">Carregando histórico…</div></div>
           </div>
         </div>
+      </div>
+    </section>
+    <section class="section" id="integrations">
+      <div class="section-head"><div><h2>Integrações seguras</h2><p>Conectores com permissões mínimas. Credenciais ficam exclusivamente nas variáveis secretas do servidor.</p></div><span class="tag">JARVIS 2.8</span></div>
+      <div class="integration-grid">
+        <article class="integration-card">
+          <div class="integration-top"><div class="integration-brand"><div class="integration-icon">⌘</div><div><strong>GitHub</strong><small>Repositórios MYSTRIX · somente leitura</small></div></div><span class="integration-state" id="github-state">NÃO VERIFICADO</span></div>
+          <p id="github-detail">Consulta apenas metadados dos repositórios permitidos. Não cria commits, branches ou PRs.</p>
+          <select id="github-repo" aria-label="Repositório GitHub"><option value="ghousting1234-sketch/.kh">.kh · MYX</option><option value="ghousting1234-sketch/codenexus-discord-bot">CodeNexus · legado</option></select>
+          <button type="button" id="github-check">Validar acesso GitHub ↗</button>
+        </article>
+        <article class="integration-card">
+          <div class="integration-top"><div class="integration-brand"><div class="integration-icon">▲</div><div><strong>Railway</strong><small>Identidade de conta · somente leitura</small></div></div><span class="integration-state" id="railway-state">NÃO VERIFICADO</span></div>
+          <p id="railway-detail">Valida a identidade pela consulta GraphQL read-only. Exige MYX_RAILWAY_API_TOKEN e endpoint HTTPS permitido configurados no servidor.</p>
+          <button type="button" id="railway-check">Validar acesso Railway ↗</button>
+        </article>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <div class="panel-title"><h3>Últimas validações</h3><button type="button" class="ghost-button" id="integration-refresh">↻ Atualizar</button></div>
+        <div class="integration-history" id="integration-history"><div class="empty">Carregando histórico…</div></div>
+        <div class="notice">O painel nunca recebe nem mostra tokens. Não cole credenciais aqui. Configure MYX_GITHUB_TOKEN, MYX_RAILWAY_API_TOKEN e MYX_RAILWAY_API_URL somente como variáveis secretas no ambiente do servidor. Acesso validado não concede permissões de escrita.</div>
       </div>
     </section>
     <section class="section" id="roadmap">
@@ -549,6 +587,60 @@ el("agent-form").addEventListener("submit",async function(event){
     setText("agent-output",error.message);setText("agent-run-state","NÃO CONCLUÍDO");setText("agent-feedback",error.message);
   }finally{button.disabled=false;button.textContent="Executar análise consultiva ↗";}
 });
+
+const integrationLabels={
+  reachable:"REPOSITÓRIO ACESSÍVEL",validated:"IDENTIDADE VALIDADA",
+  authentication_failed:"FALHA DE AUTENTICAÇÃO",access_limited:"ACESSO LIMITADO",
+  not_found:"NÃO ENCONTRADO",unavailable:"INDISPONÍVEL",remote_error:"ERRO REMOTO",
+  credential_missing:"CREDENCIAL AUSENTE",endpoint_not_configured:"ENDPOINT PENDENTE",
+  not_checked:"NÃO VERIFICADO"
+};
+const setIntegrationCard=function(provider,result){
+  const state=el(provider+"-state");state.className="integration-state "+(result.status||"");
+  state.textContent=integrationLabels[result.status]||String(result.status||"NÃO VERIFICADO").toUpperCase();
+  setText(provider+"-detail",result.detail||(
+    result.repository?result.repository+" · branch padrão "+(result.default_branch||"não informado"):
+    "Validação concluída."
+  ));
+};
+const loadIntegrations=async function(){
+  const list=el("integration-history");list.replaceChildren();
+  try{
+    const data=await api("/api/myx/integrations");
+    (data.connectors||[]).forEach(function(connector){
+      const provider=connector.id;
+      const state=el(provider+"-state");
+      state.className="integration-state";
+      if(provider==="github"){
+        state.textContent=connector.credential_configured?"TOKEN CONFIGURADO":"ACESSO PÚBLICO / SEM TOKEN";
+      }else{
+        state.textContent=connector.credential_configured&&connector.endpoint_configured?"CONFIGURAÇÃO PRESENTE":
+          (!connector.credential_configured?"TOKEN AUSENTE":"ENDPOINT AUSENTE");
+      }
+    });
+    (data.checks||[]).forEach(function(check){
+      const row=document.createElement("div");row.className="integration-history-row";
+      const label=document.createElement("span");label.textContent=check.provider.toUpperCase()+" · "+check.target+" · "+(integrationLabels[check.status]||check.status);
+      const time=document.createElement("span");time.textContent=(check.duration_ms||0)+" ms · "+check.created_at;
+      row.appendChild(label);row.appendChild(time);list.appendChild(row);
+    });
+    if(!list.childElementCount)addLine(list,"Nenhuma validação executada ainda.");
+  }catch(error){addLine(list,error.message);}
+};
+const checkIntegration=async function(provider){
+  const button=el(provider+"-check");button.disabled=true;button.textContent="Validando…";
+  try{
+    const body={provider:provider};
+    if(provider==="github")body.repository=el("github-repo").value;
+    const response=await taskRequest("/api/myx/integrations/check","POST",body);
+    setIntegrationCard(provider,response.result||{});
+    await loadIntegrations();
+  }catch(error){setIntegrationCard(provider,{status:"unavailable",detail:error.message});}
+  finally{button.disabled=false;button.textContent=provider==="github"?"Validar acesso GitHub ↗":"Validar acesso Railway ↗";}
+};
+el("github-check").addEventListener("click",function(){checkIntegration("github");});
+el("railway-check").addEventListener("click",function(){checkIntegration("railway");});
+el("integration-refresh").addEventListener("click",loadIntegrations);
 el("agent-history-refresh").addEventListener("click",refreshAgentHistory);
 el("task-refresh").addEventListener("click",refreshTasks);
 el("refresh").addEventListener("click",loadDashboard);
@@ -560,6 +652,7 @@ loadDashboard();
 refreshTasks();
 loadAgents();
 refreshAgentHistory();
+loadIntegrations();
 })();
 </script>
 </body>

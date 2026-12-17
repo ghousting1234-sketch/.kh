@@ -52,6 +52,8 @@ Objetivo: agentes especializados sem transformar cada agente em um administrador
 
 ## Jarvis 2.8 — Integrações seguras
 
+Estado: conectores read-only em revisão. GitHub valida metadados dos dois repositórios permitidos; Railway valida identidade somente quando token e URL Railway permitida forem configurados.
+
 Objetivo: conectar ferramentas externas sem espalhar credenciais pelos bots.
 
 - Integrações explícitas com GitHub, Railway e serviços MYSTRIX conforme permissões concedidas.

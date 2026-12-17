@@ -597,6 +597,42 @@ async def myx_delete_agent_run(request: web.Request) -> web.Response:
     return web.json_response({"deleted": True}, headers={"Cache-Control": "no-store, private"})
 
 
+async def myx_integrations_status(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    import myx_integrations as integrations
+    return web.json_response({
+        "connectors": integrations.connector_status(),
+        "checks": integrations.list_checks(_guild_id(), _myx_actor_id(user), limit=12),
+        "secret_values_exposed": False,
+    }, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_check_integration(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    try:
+        data = await request.json()
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="Envie um objeto JSON válido.")
+    if not isinstance(data, dict):
+        raise web.HTTPBadRequest(text="O corpo precisa ser um objeto JSON.")
+    try:
+        import myx_integrations as integrations
+        provider = integrations.check_provider_allowed(data.get("provider", ""))
+        if provider == "github":
+            result = await integrations.check_github(
+                _guild_id(), _myx_actor_id(user), data.get("repository", "")
+            )
+        else:
+            result = await integrations.check_railway(_guild_id(), _myx_actor_id(user))
+    except integrations.IntegrationError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    except Exception as exc:
+        log.warning("Falha isolada na validação de conector MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível validar o conector.")
+    return web.json_response({"result": result}, headers={"Cache-Control": "no-store, private"})
+
+
 async def admin_me(request: web.Request) -> web.Response:
     user, roles = await _discord_member(request)
     avatar = user.get("avatar")
@@ -2829,6 +2865,8 @@ def create_app(discord_bot=None) -> web.Application:
     myx_control_plane.ensure_schema()
     import myx_agents
     myx_agents.ensure_schema()
+    import myx_integrations
+    myx_integrations.ensure_schema()
     app["frs_started_at"] = time.time()
     reports_module = __import__("frs_reports")
     reports_module.ensure_schema()
@@ -2881,6 +2919,8 @@ def create_app(discord_bot=None) -> web.Application:
     app.router.add_get("/api/myx/agents/runs", myx_agent_history)
     app.router.add_post("/api/myx/agents/run", myx_run_agent)
     app.router.add_delete("/api/myx/agents/runs/{run_id}", myx_delete_agent_run)
+    app.router.add_get("/api/myx/integrations", myx_integrations_status)
+    app.router.add_post("/api/myx/integrations/check", myx_check_integration)
     app.router.add_get("/jogador/{player_id}", player_page)
     app.router.add_get("/time/{club_id}", public_club_page)
     app.router.add_get("/api/clubs/{club_id}/profile", public_club_profile)
