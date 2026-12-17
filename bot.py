@@ -717,7 +717,9 @@ class FRSCommands(commands.Cog):
                     ephemeral=True
                 )
             elif action == "limpar":
-                removed = memory_module.clear_memory(guild_id, user_id)
+                removed_messages = memory_module.clear_history(guild_id, user_id)
+                removed_facts = memory_module.clear_facts(guild_id, user_id)
+                removed = {"messages": removed_messages, "facts": removed_facts}
                 for history_key in list(myx_histories):
                     if history_key[0] == guild_id and history_key[2] == user_id:
                         myx_histories.pop(history_key, None)
