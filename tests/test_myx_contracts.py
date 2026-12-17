@@ -110,6 +110,26 @@ class MyxContracts(unittest.TestCase):
         self.assertIn("O código não é executado nem salvo.", STUDIO_SOURCE)
         self.assertIn("MYX COMMAND STUDIO", STUDIO_SOURCE)
 
+    def test_control_plane_routes_and_schema_are_registered(self) -> None:
+        self.assertIn('app.router.add_get("/api/myx/tasks", myx_list_tasks)', WEB_SOURCE)
+        self.assertIn('app.router.add_post("/api/myx/tasks", myx_create_task)', WEB_SOURCE)
+        self.assertIn('app.router.add_post("/api/myx/tasks/{task_id}/submit", myx_submit_task)', WEB_SOURCE)
+        self.assertIn('app.router.add_post("/api/myx/tasks/{task_id}/decision", myx_decide_task)', WEB_SOURCE)
+        self.assertIn('app.router.add_post("/api/myx/tasks/{task_id}/cancel", myx_cancel_task)', WEB_SOURCE)
+        self.assertIn("myx_control_plane.ensure_schema()", WEB_SOURCE)
+
+    def test_control_plane_never_enables_execution(self) -> None:
+        source = (ROOT / "myx_control_plane.py").read_text(encoding="utf-8")
+        self.assertIn('"execution_enabled": False', source)
+        self.assertNotIn("subprocess", source)
+        self.assertNotIn("os.system(", source)
+
+    def test_control_plane_board_is_in_the_studio(self) -> None:
+        self.assertIn('id="task-control"', STUDIO_SOURCE)
+        self.assertIn('id="task-form"', STUDIO_SOURCE)
+        self.assertIn('id="task-list"', STUDIO_SOURCE)
+        self.assertIn("/api/myx/tasks", STUDIO_SOURCE)
+
     def test_jarvis_roadmap_covers_26_through_30(self) -> None:
         for version in ("JARVIS 2.6", "JARVIS 2.7", "JARVIS 2.8", "JARVIS 2.9", "JARVIS 3.0"):
             self.assertIn(version, STUDIO_SOURCE)
