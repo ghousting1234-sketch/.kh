@@ -246,10 +246,11 @@ def decide_task(
         status = "approved" if choice == "approve" else "rejected"
         conn.execute(
             """
-            UPDATE myx_tasks SET status=?,approved_by=?,approved_at=CURRENT_TIMESTAMP,
+            UPDATE myx_tasks SET status=?,approved_by=?,
+                approved_at=CASE WHEN ?='approved' THEN CURRENT_TIMESTAMP ELSE NULL END,
                 updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND id=?
             """,
-            (status, int(actor_id) if choice == "approve" else None, int(guild_id), int(task_id)),
+            (status, int(actor_id) if choice == "approve" else None, status, int(guild_id), int(task_id)),
         )
         _event(
             conn, guild_id, task_id, actor_id,
