@@ -132,7 +132,7 @@ async def login(request: web.Request) -> web.Response:
     state, binding = secrets.token_urlsafe(32), secrets.token_urlsafe(24)
     now = time.time()
     next_path = request.query.get("next", "/admin")
-    if next_path not in {"/", "/admin", "/minha-carta", "/clube", "/conta", "/seu-clube"}:
+    if next_path not in {"/", "/admin", "/myx", "/minha-carta", "/clube", "/conta", "/seu-clube"}:
         next_path = "/admin"
     _OAUTH_STATES[state] = (binding, now + STATE_SECONDS, next_path)
     for key, (_, expires, _) in list(_OAUTH_STATES.items()):
@@ -311,6 +311,102 @@ async def admin_page(request: web.Request) -> web.StreamResponse:
         page,
         headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"},
     )
+
+
+async def myx_command_center_page(request: web.Request) -> web.StreamResponse:
+    """Private MYX command studio; reuses the existing Directorate access gate."""
+    try:
+        await _discord_member(request)
+    except web.HTTPUnauthorized:
+        raise web.HTTPFound("/auth/discord?next=%2Fmyx")
+    page = Path(__file__).parent / "myx-studio.html"
+    if not page.is_file():
+        raise web.HTTPNotFound(text="MYX Command Studio não instalado.")
+    return web.FileResponse(
+        page,
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"},
+    )
+
+
+async def myx_dashboard(request: web.Request) -> web.Response:
+    user, roles = await _discord_member(request)
+    bot_instance = request.app.get("discord_bot")
+    try:
+        with db.connect() as conn:
+            conn.execute("SELECT 1").fetchone()
+            tables = {
+                row["name"] for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('myx_ai_messages','myx_ai_facts')"
+                ).fetchall()
+            }
+        database_ok = True
+    except Exception:
+        database_ok = False
+        tables = set()
+
+    core_configured = bool(
+        os.getenv("MYX_CORE_URL", "").strip()
+        and os.getenv("MYX_CORE_API_KEY", "").strip()
+    )
+    local_provider_configured = any(
+        os.getenv(name, "").strip()
+        for name in ("GROQ_API_KEY", "KAFOX_API_KEY", "OPENROUTER_API_KEY", "CLOUDFLARE_API_TOKEN")
+    )
+    gateway_ready = bool(bot_instance and getattr(bot_instance, "is_ready", lambda: False)())
+    guilds = getattr(bot_instance, "guilds", []) if bot_instance else []
+    commands = getattr(bot_instance, "commands", []) if bot_instance else []
+    display_name = (
+        user.get("global_name")
+        or user.get("display_name")
+        or user.get("username")
+        or user.get("name")
+        or "Diretoria"
+    )
+    return web.json_response({
+        "ok": True,
+        "user": {"name": str(display_name)[:80]},
+        "runtime": {
+            "gateway": "online" if gateway_ready else "offline",
+            "guilds": len(guilds),
+            "prefix_commands": len(commands),
+            "database": "online" if database_ok else "unavailable",
+            "memory_schema": "ready" if {"myx_ai_messages", "myx_ai_facts"}.issubset(tables) else "pending",
+            "core_configured": core_configured,
+            "local_provider_configured": local_provider_configured,
+            "uptime_seconds": max(0, int(time.time() - request.app.get("frs_started_at", time.time()))),
+            "role_count": len(roles),
+        },
+        "capabilities": {
+            "static_python_analysis": True,
+            "static_javascript_metrics": True,
+            "source_execution": False,
+            "source_persistence": False,
+            "external_repository_access": False,
+        },
+    }, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_analyze_code(request: web.Request) -> web.Response:
+    await _discord_member(request)
+    if request.content_length is not None and request.content_length > 120 * 1024:
+        raise web.HTTPRequestEntityTooLarge(max_size=120 * 1024, actual_size=request.content_length)
+    try:
+        payload = await request.json()
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="Envie um objeto JSON válido.")
+    if not isinstance(payload, dict):
+        raise web.HTTPBadRequest(text="O corpo precisa ser um objeto JSON.")
+    source = payload.get("source", "")
+    language = payload.get("language", "python")
+    try:
+        from myx_code_analysis import analyze_source
+        result = analyze_source(language, source)
+    except ValueError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    except Exception as exc:
+        log.warning("Falha isolada na análise estática MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível concluir a análise estática.")
+    return web.json_response(result, headers={"Cache-Control": "no-store, private"})
 
 
 async def admin_me(request: web.Request) -> web.Response:
@@ -2581,6 +2677,9 @@ def create_app(discord_bot=None) -> web.Application:
     app.router.add_patch("/api/admin/site-accounts/{account_id}", __import__("frs_site_auth").admin_update_account)
     app.router.add_post("/api/admin/site-accounts/{account_id}/password", __import__("frs_site_auth").admin_reset_password)
     app.router.add_get("/admin", admin_page)
+    app.router.add_get("/myx", myx_command_center_page)
+    app.router.add_get("/api/myx/dashboard", myx_dashboard)
+    app.router.add_post("/api/myx/analyze", myx_analyze_code)
     app.router.add_get("/jogador/{player_id}", player_page)
     app.router.add_get("/time/{club_id}", public_club_page)
     app.router.add_get("/api/clubs/{club_id}/profile", public_club_profile)
