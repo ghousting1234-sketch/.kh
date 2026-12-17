@@ -86,6 +86,18 @@ if not MYX_SYSTEM_PROMPT:
         )
 
 def provider_chain() -> list[tuple[str, str, str, str]]:
+    # MYX CORE is authoritative when configured: model credentials stay in CodeNexus.
+    core_url = os.getenv("MYX_CORE_URL", "").strip().rstrip("/")
+    core_key = os.getenv("MYX_CORE_API_KEY", "").strip()
+    if core_url and core_key:
+        return [(
+            "MYX CORE",
+            f"{core_url}/api/myx-core/v1/chat/completions",
+            core_key,
+            "myx-core",
+        )]
+
+    # Local provider fallback remains available for development and recovery.
     providers = []
     kafox_key = os.getenv("KAFOX_API_KEY", "").strip()
     if kafox_key:
@@ -106,7 +118,6 @@ def provider_chain() -> list[tuple[str, str, str, str]]:
         providers.append(("OpenRouter", "https://openrouter.ai/api/v1/chat/completions",
                           router_key, os.getenv("OPENROUTER_CHAT_MODEL", os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")).strip()))
     return providers
-
 PROVIDERS = provider_chain()
 histories: dict[tuple[int, int, int], deque] = defaultdict(lambda: deque(maxlen=MAX_HISTORY))
 myx_histories: dict[tuple[int, int, int], deque] = defaultdict(lambda: deque(maxlen=MAX_HISTORY))
@@ -274,7 +285,7 @@ async def ask_ghosty(messages: list[dict]) -> tuple[str, str]:
                         if isinstance(content, list):
                             content = "\n".join(part.get("text", "") for part in content if isinstance(part, dict))
                         if content and str(content).strip():
-                            return str(content).strip(), name
+                            return str(content).strip(), provider_used
                         failures.append(f"{name}: resposta vazia")
                 except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, IndexError) as exc:
                     failures.append(f"{name}: {type(exc).__name__}")
@@ -332,6 +343,8 @@ async def ask_myx(messages: list[dict], guild_id: int) -> tuple[str, str]:
 
                         async with session.post(url, headers=headers, json=payload) as response:
                             body = await response.json(content_type=None)
+                            provider_used = response.headers.get("X-MYX-Provider", name)
+                            provider_used = response.headers.get("X-MYX-Provider", name)
                             if response.status >= 400:
                                 if tools_enabled and response.status in {400, 422}:
                                     log.info("Provedor %s não aceitou ferramentas; tentando chat simples.", name)
@@ -400,7 +413,7 @@ async def ask_myx(messages: list[dict], guild_id: int) -> tuple[str, str]:
                                 if isinstance(part, dict)
                             )
                         if content and str(content).strip():
-                            return str(content).strip(), name
+                            return str(content).strip(), provider_used
                         failures.append(f"{name}: resposta vazia")
                         break
                     else:
