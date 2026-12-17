@@ -618,6 +618,23 @@ async def migrate_legacy_myx_panels():
     log.info("Migração MYSTRIX finalizada: %s mensagens atualizadas; %s mensagens do bot verificadas; %s canais sem acesso ao histórico.", updated, scanned, inaccessible)
 
 @bot.event
+async def on_interaction(interaction: discord.Interaction):
+    name = getattr(getattr(interaction, "command", None), "name", None)
+    log.info("Interação recebida: tipo=%s comando=%s usuário=%s servidor=%s", interaction.type.name, name, interaction.user, interaction.guild_id)
+
+@bot.tree.error
+async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError):
+    log.error("Erro no comando /%s: %r", getattr(interaction.command, "name", "?"), error, exc_info=error)
+    msg = "Não consegui executar este comando agora. Tente novamente em instantes."
+    try:
+        if interaction.response.is_done():
+            await interaction.followup.send(msg, ephemeral=True)
+        else:
+            await interaction.response.send_message(msg, ephemeral=True)
+    except discord.HTTPException:
+        pass
+
+@bot.event
 async def on_ready():
     global commands_synced
     log.info("MYSTRIX OFFICIAL FC conectado como %s | servidores: %s",
