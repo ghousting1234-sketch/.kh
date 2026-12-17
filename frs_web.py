@@ -350,7 +350,10 @@ async def myx_dashboard(request: web.Request) -> web.Response:
     )
     local_provider_configured = any(
         os.getenv(name, "").strip()
-        for name in ("GROQ_API_KEY", "KAFOX_API_KEY", "OPENROUTER_API_KEY", "CLOUDFLARE_API_TOKEN")
+        for name in ("GROQ_API_KEY", "KAFOX_API_KEY", "OPENROUTER_API_KEY")
+    ) or bool(
+        os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+        and os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
     )
     gateway_ready = bool(bot_instance and getattr(bot_instance, "is_ready", lambda: False)())
     guilds = getattr(bot_instance, "guilds", []) if bot_instance else []
