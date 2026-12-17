@@ -97,7 +97,7 @@ class MyxWorkspaceTests(unittest.TestCase):
             {"role": "assistant", "content": "Resposta anterior"},
             {"role": "user", "content": "Continue"},
         ])
-        self.assertIn("Usuário:\\nOlá", context)
+        self.assertIn("Usuário:\nOlá", context)
         self.assertIn("Resposta anterior do MYX (texto temporário do navegador, não verificado)", context)
         self.assertIn("Continue", context)
         self.assertNotIn('"role": "assistant"', context)
