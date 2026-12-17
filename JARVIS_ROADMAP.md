@@ -78,6 +78,8 @@ Objetivo: mostrar o que aconteceu e por quê, sem adivinhar estado.
 
 ## Jarvis 3.0 — Unified Command
 
+Estado: implementação integrada em revisão. O workspace oferece preferências visuais individuais, visibilidade de módulos e chat MYX temporário via MYX CORE; não existe persistência de chat nem execução de ações externas nesta interface.
+
 Objetivo: reunir assistente, ferramentas, agentes e painéis num único workspace MYX.
 
 - Workspace visual personalizável por usuário e função.
