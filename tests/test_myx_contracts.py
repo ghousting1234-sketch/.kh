@@ -47,6 +47,12 @@ class MyxContracts(unittest.TestCase):
     def test_prefix_registration_runs_during_startup(self) -> None:
         self.assertIn("await register_prefix_commands()", BOT_SOURCE)
 
+    def test_myx_ai_uses_local_tool_orchestration(self) -> None:
+        self.assertIn("async def ask_myx(", BOT_SOURCE)
+        self.assertIn("await ask_myx(messages, guild_id)", BOT_SOURCE)
+        self.assertIn("MYX_TOOL_DEFINITIONS", BOT_SOURCE)
+        self.assertIn("execute_myx_tool", BOT_SOURCE)
+
     def test_myx_personal_memory_command_is_registered(self) -> None:
         cog = find_class(BOT_TREE, "FRSCommands")
         self.assertIn("myx-memoria", command_names(cog))
