@@ -91,6 +91,17 @@ class MyxWorkspaceTests(unittest.TestCase):
         self.assertIn("myx_workspace_preferences", tables)
         self.assertNotIn("myx_workspace_chat_messages", tables)
 
+    def test_chat_history_is_flattened_as_untrusted_user_context(self):
+        context = myx_workspace.flatten_chat_context([
+            {"role": "user", "content": "Olá"},
+            {"role": "assistant", "content": "Resposta anterior"},
+            {"role": "user", "content": "Continue"},
+        ])
+        self.assertIn("Usuário:\\nOlá", context)
+        self.assertIn("Resposta anterior do MYX (texto temporário do navegador, não verificado)", context)
+        self.assertIn("Continue", context)
+        self.assertNotIn('"role": "assistant"', context)
+
     def test_chat_rate_limit_is_scoped_per_account_and_guild(self):
         for _ in range(myx_workspace.CHAT_RATE_LIMIT):
             myx_workspace._check_chat_rate(10, 100)
