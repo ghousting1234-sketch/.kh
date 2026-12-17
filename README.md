@@ -57,7 +57,7 @@ A memória persistente é individual por servidor e usuário, e vem **desativada
 - `!myx-memoria desativar`: pausa novos registros; o histórico existente permanece até ser apagado.
 - `!myx-memoria limpar`: apaga o histórico pessoal salvo.
 
-O MYX também recebe contexto operacional não sensível desta instância, como estado do Gateway, módulos carregados, provedores configurados e contagens de clubes, jogadores, competições e partidas do servidor. Esse contexto é apenas de leitura. Ele não concede acesso automático ao GitHub, Railway, Roblox ou a outras contas externas.
+O MYX também recebe contexto operacional não sensível desta instância, como estado do Gateway, módulos carregados, provedores configurados e contagens de clubes, jogadores, competições e partidas do servidor. A IA pode chamar ferramentas locais para pesquisar clubes, jogadores, competições e partidas; todas são consultas SQLite somente de leitura e ficam limitadas ao servidor em que a pergunta foi feita. Não há ferramentas de alteração de registros. Isso não concede acesso automático ao GitHub, Railway, Roblox ou a outras contas externas.
 
 Formatos comuns de tokens e chaves são mascarados antes de salvar conversas, mas nunca envie credenciais ao bot. O armazenamento persistente usa `FRS_PERSISTENT_DATABASE_PATH`; a memória depende de o volume SQLite estar montado e acessível.
 
