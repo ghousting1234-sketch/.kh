@@ -48,6 +48,10 @@ class _PythonMetrics(ast.NodeVisitor):
         self.functions.append({"name": node.name, "line": node.lineno, "async": isinstance(node, ast.AsyncFunctionDef)})
         self.generic_visit(node)
 
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        self.functions.append({"name": node.name, "line": node.lineno, "async": True})
+        self.generic_visit(node)
+
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         self.classes.append({"name": node.name, "line": node.lineno})
         self.generic_visit(node)
@@ -57,6 +61,10 @@ class _PythonMetrics(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_For(self, node: ast.For | ast.AsyncFor) -> None:
+        self.branches += 1
+        self.generic_visit(node)
+
+    def visit_AsyncFor(self, node: ast.AsyncFor) -> None:
         self.branches += 1
         self.generic_visit(node)
 
