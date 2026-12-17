@@ -797,6 +797,100 @@ const loadObservability=async function(){
     addLine(el("obs-services"),error.message);
   }
 };
+
+const moduleNames={
+  "code-studio":"Code Studio",
+  "task-control":"Control Plane",
+  "agent-orchestrator":"Agentes",
+  "integrations":"Integrações",
+  "observability":"Observabilidade",
+  "roadmap":"Roadmap"
+};
+const applyWorkspacePreferences=function(prefs){
+  const theme=prefs.theme==="silver"?"silver":"navy_cyan";
+  const density=prefs.density==="compact"?"compact":"comfortable";
+  document.body.classList.toggle("theme-silver",theme==="silver");
+  document.body.classList.toggle("density-compact",density==="compact");
+  el("workspace-theme").value=theme;
+  el("workspace-density").value=density;
+  const visible=new Set(Array.isArray(prefs.visible_modules)?prefs.visible_modules:Object.keys(moduleNames));
+  document.querySelectorAll("[data-module]").forEach(function(section){
+    section.hidden=!visible.has(section.dataset.module);
+  });
+  document.querySelectorAll("[data-module-nav]").forEach(function(link){
+    link.hidden=!visible.has(link.dataset.moduleNav);
+  });
+  document.querySelectorAll("[data-module-toggle]").forEach(function(toggle){
+    toggle.checked=visible.has(toggle.dataset.moduleToggle);
+  });
+};
+const loadWorkspacePreferences=async function(){
+  try{
+    const prefs=await api("/api/myx/workspace/preferences");
+    applyWorkspacePreferences(prefs);
+    setText("preferences-feedback","Personalização carregada para esta conta e servidor.");
+  }catch(error){setText("preferences-feedback",error.message);}
+};
+el("preferences-form").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const button=el("preferences-save");button.disabled=true;button.textContent="Salvando…";
+  try{
+    const modules=Array.from(document.querySelectorAll("[data-module-toggle]:checked"))
+      .map(function(toggle){return toggle.dataset.moduleToggle;});
+    const prefs=await taskRequest("/api/myx/workspace/preferences","PUT",{
+      theme:el("workspace-theme").value,
+      density:el("workspace-density").value,
+      visible_modules:modules
+    });
+    applyWorkspacePreferences(prefs);
+    setText("preferences-feedback","Preferências salvas. O layout foi atualizado.");
+  }catch(error){setText("preferences-feedback",error.message);}
+  finally{button.disabled=false;button.textContent="Salvar personalização ↗";}
+});
+
+let unifiedChatMessages=[];
+const renderUnifiedChat=function(){
+  const feed=el("unified-chat-feed");feed.replaceChildren();
+  if(!unifiedChatMessages.length){
+    const welcome=document.createElement("div");welcome.className="chat-message assistant";
+    welcome.textContent="MYX AI preparado. Esta conversa existe somente na memória desta aba.";
+    feed.appendChild(welcome);
+  }
+  unifiedChatMessages.forEach(function(message){
+    const bubble=document.createElement("div");
+    bubble.className="chat-message "+(message.role==="user"?"user":"assistant");
+    bubble.textContent=message.content;
+    feed.appendChild(bubble);
+  });
+  feed.scrollTop=feed.scrollHeight;
+};
+el("unified-chat-form").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const input=el("unified-chat-input");
+  const question=input.value.trim();
+  if(!question)return;
+  if(question.length>3000){setText("unified-chat-feedback","O limite por mensagem é 3.000 caracteres.");return;}
+  const button=el("unified-chat-send");button.disabled=true;button.textContent="Pensando…";
+  const next=[...unifiedChatMessages,{role:"user",content:question}].slice(-12);
+  if(next.length&&next[0].role==="assistant")next.shift();
+  setText("unified-chat-feedback","Consultando MYX CORE. O contexto permanece somente nesta aba.");
+  try{
+    const response=await taskRequest("/api/myx/workspace/chat","POST",{messages:next});
+    const result=response.message||{};
+    if(!result.answer)throw new Error("O MYX não retornou uma resposta.");
+    unifiedChatMessages=[...next,{role:"assistant",content:result.answer}].slice(-12);
+    if(unifiedChatMessages.length&&unifiedChatMessages[0].role==="assistant")unifiedChatMessages.shift();
+    input.value="";
+    renderUnifiedChat();
+    setText("unified-chat-feedback","Respondido por "+(result.provider||"MYX CORE")+" · "+(result.duration_ms||0)+" ms · não salvo no servidor.");
+  }catch(error){setText("unified-chat-feedback",error.message);}
+  finally{button.disabled=false;button.textContent="Enviar ↗";}
+});
+el("unified-chat-clear").addEventListener("click",function(){
+  unifiedChatMessages=[];
+  renderUnifiedChat();
+  setText("unified-chat-feedback","Conversa temporária limpa desta aba.");
+});
 el("observability-refresh").addEventListener("click",loadObservability);
 el("integration-refresh").addEventListener("click",loadIntegrations);
 el("agent-history-refresh").addEventListener("click",refreshAgentHistory);
@@ -812,6 +906,8 @@ loadAgents();
 refreshAgentHistory();
 loadIntegrations();
 loadObservability();
+loadWorkspacePreferences();
+renderUnifiedChat();
 })();
 </script>
 </body>
