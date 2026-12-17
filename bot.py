@@ -99,6 +99,9 @@ request_semaphore = asyncio.Semaphore(2)
 intents = discord.Intents.default()
 intents.guilds = True
 intents.message_content = True
+intents.members = os.getenv("MYX_WELCOME_ENABLED", "0").strip().casefold() in {"1", "true", "yes", "on"}
+if not intents.members:
+    log.warning("Boas-vindas automáticas desativadas: ative Server Members Intent e MYX_WELCOME_ENABLED=1.")
 bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 
 @bot.tree.error
@@ -314,17 +317,45 @@ class FRSCommands(commands.Cog):
 
     @app_commands.command(name="myx-ajuda", description="Abrir o guia de comandos e painéis do MYSTRIX OFFICIAL FC.")
     async def myx_help(self, interaction: discord.Interaction):
-        embed = discord.Embed(
-            title="📘 MYSTRIX OFFICIAL FC · CENTRAL DE COMANDOS",
-            description="Guia rápido dos comandos disponíveis. Os painéis são o caminho recomendado para os integrantes.",
-            color=MYX_CYAN,
+        client = interaction.client
+        active = sorted(
+            (
+                command for command in client.walk_commands()
+                if not command.hidden and command.qualified_name not in {"ajuda", "myx-ajuda"}
+            ),
+            key=lambda command: command.qualified_name.casefold(),
         )
-        embed.add_field(name="👤 CLUBE & JOGADORES", value="!painel · !clubes · !clube-adicionar · !clube-aprovar · !jogador-adicionar · !clube-imagem · !jogador-foto · !elenco · !historico", inline=False)
-        embed.add_field(name="🛡️ MODERAÇÃO", value="!myx-modhelp · !myx-painel-mod · !myx-painel-denuncia · !myx-denunciar · !myx-warn · !myx-timeout · !myx-kick · !myx-ban", inline=False)
-        embed.add_field(name="🧠 ASSISTENTE", value="Use !ghosty no canal autorizado e com um cargo habilitado.", inline=False)
-        embed.add_field(name="🔐 PERMISSÕES", value="Comandos de gestão exigem os cargos autorizados. Ações administrativas e dados sensíveis permanecem restritos.", inline=False)
-        embed.set_footer(text="MYSTRIX OFFICIAL FC · BUILT ON DISCIPLINE")
-        await interaction.response.send_message(embed=embed, ephemeral=True)
+        lines = []
+        for command in active:
+            usage = f"!{command.qualified_name} {command.signature}".strip()
+            description = (command.help or command.brief or "Comando MYSTRIX.").splitlines()[0][:110]
+            lines.append(f"`{usage}` — {description}")
+        if not lines:
+            lines = ["Nenhum comando prefixado foi registrado."]
+        pages = []
+        current = []
+        current_size = 0
+        for line in lines:
+            if current and current_size + len(line) + 1 > 3400:
+                pages.append(current)
+                current = []
+                current_size = 0
+            current.append(line)
+            current_size += len(line) + 1
+        if current:
+            pages.append(current)
+        for index, page in enumerate(pages, start=1):
+            embed = discord.Embed(
+                title="📘 MYSTRIX OFFICIAL FC · COMANDOS ATIVOS",
+                description=f"**{len(active)} comandos carregados** · página {index}/{len(pages)}\n\n" + "\n".join(page),
+                color=MYX_CYAN,
+            )
+            embed.set_footer(text="Lista gerada a partir dos comandos realmente registrados · Prefixo !")
+            if index == 1:
+                await interaction.response.send_message(embed=embed, ephemeral=True)
+            else:
+                await interaction.followup.send(embed=embed, ephemeral=True)
+
 class PrefixResponse:
     def __init__(self, ctx: commands.Context):
         self.ctx = ctx
@@ -515,16 +546,28 @@ async def register_prefix_commands():
             registered += 1
 
     async def club_help(ctx: commands.Context):
-        await ctx.send(
-            "**MYSTRIX OFFICIAL FC · COMANDOS**\n"
-            "`!painel` — publicar a central do jogador (Diretoria).\n"
-            "`!elenco` — consultar o elenco, sem informar ID.\n"
-            '`!jogador-adicionar "Nick" "Posição" [@membro]` — cadastrar jogador (Diretoria).\n'
-            "`!historico` — consultar ações administrativas.\n"
-            "`!ghosty pergunta` — consultar o assistente técnico no canal autorizado.\n"
-            "`!status` — verificar o bot.\n"
-            "`!ajuda` — mostrar esta lista."
+        active = sorted(
+            (
+                command for command in ctx.bot.walk_commands()
+                if not command.hidden and command.qualified_name not in {"ajuda", "myx-ajuda"}
+            ),
+            key=lambda command: command.qualified_name.casefold(),
         )
+        lines = [
+            f"`!{command.qualified_name} {command.signature}`".strip()
+            for command in active
+        ]
+        pages = []
+        current = "**MYSTRIX OFFICIAL FC · COMANDOS ATIVOS**\n"
+        for line in lines or ["Nenhum comando foi registrado."]:
+            if len(current) + len(line) + 1 > 1800:
+                pages.append(current)
+                current = ""
+            current += line + "\n"
+        if current:
+            pages.append(current)
+        for page in pages:
+            await ctx.send(page, allowed_mentions=discord.AllowedMentions.none())
 
     if bot.get_command("ajuda") is None:
         bot.add_command(commands.Command(club_help, name="ajuda", help="Lista os comandos do clube."))
@@ -639,28 +682,26 @@ async def on_ready():
     if not PROVIDERS:
         log.warning("Ghosty sem provedor configurado. O bot permanece online.")
 
-    # O application_id só está disponível depois que o cliente autentica
-    # e conecta ao Gateway. Sincronizar aqui evita MissingApplicationID.
+    # MYSTRIX usa prefixo !. Limpa comandos slash globais e de cada servidor conectado.
     if not commands_synced:
         try:
-            guild_id = os.getenv("FRS_GUILD_ID", "").strip()
-            names = sorted({c.name for c in bot.tree.get_commands()})
-            log.info("Slash na árvore antes do sync (%s): %s", len(names), ", ".join(names[:40]) + ("..." if len(names) > 40 else ""))
-            boost_names = [n for n in names if n.startswith("boost")]
-            log.info("Comandos boost na árvore: %s", boost_names or "NENHUM — BoostCog não carregou")
-            if guild_id.isdigit():
-                target_guild = discord.Object(id=int(guild_id))
-                synced = await bot.tree.sync(guild=target_guild)
-                log.info("Sync guild %s: %s comandos", guild_id, len(synced))
-            # também global (pode demorar a propagar)
-            try:
-                synced_g = await bot.tree.sync()
-                log.info("Sync global: %s comandos", len(synced_g))
-            except Exception:
-                log.exception("Sync global falhou (guild sync pode bastar)")
+            global_count = len(bot.tree.get_commands())
+            bot.tree.clear_commands(guild=None)
+            await bot.tree.sync()
+            guilds_cleared = 0
+            for guild in bot.guilds:
+                try:
+                    bot.tree.clear_commands(guild=guild)
+                    await bot.tree.sync(guild=guild)
+                    guilds_cleared += 1
+                except discord.Forbidden:
+                    log.warning("Sem acesso para limpar comandos slash no servidor %s (%s).", guild.name, guild.id)
+                except discord.HTTPException:
+                    log.exception("Falha ao limpar comandos slash no servidor %s (%s).", guild.name, guild.id)
+            log.info("Comandos slash desativados: %s globais; limpeza tentada em %s servidores.", global_count, guilds_cleared)
             commands_synced = True
         except Exception:
-            log.exception("Não foi possível sincronizar os comandos /. O bot continuará online.")
+            log.exception("Não foi possível limpar os comandos slash. Os comandos ! continuam disponíveis.")
     try:
         await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.watching, name="MYSTRIX OFFICIAL FC"))
     except Exception:
@@ -681,32 +722,45 @@ async def main():
         except Exception:
             log.exception("MYX Web/DB startup failed.")
 
-        # BOOST primeiro (garante /boost* na árvore mesmo se FRS falhar depois)
-        if os.getenv("ENABLE_BOOST_COMMANDS", "1").strip().lower() not in {"0", "false", "no"}:
-            try:
-                import sys
-                from pathlib import Path as _Path
-                integ = str(_Path(__file__).resolve().parent / "plugins" / "codenexus_integration")
-                if integ not in sys.path:
-                    sys.path.insert(0, integ)
-                import boost_cog
-                await boost_cog.setup(bot)
-                log.info("Plugin carregado: BoostCog (prioridade)")
-            except Exception:
-                log.exception("Falha ao carregar BoostCog.")
+        # Integrações antigas são opcionais. Não fingir que carregaram se o código não está no repositório.
+        from pathlib import Path as _Path
+        import sys as _sys
+        _repo_root = _Path(__file__).resolve().parent
+        _integration_dir = _repo_root / "plugins" / "codenexus_integration"
 
-        if os.getenv("ENABLE_EXTRA_PLUGIN_COGS", "1").strip().lower() not in {"0", "false", "no"}:
-            try:
-                import sys
-                from pathlib import Path as _Path
-                integ = str(_Path(__file__).resolve().parent / "plugins" / "codenexus_integration")
-                if integ not in sys.path:
-                    sys.path.insert(0, integ)
-                import extra_cogs
-                await extra_cogs.setup(bot)
-                log.info("Plugins extras carregados: extra_cogs (prioridade)")
-            except Exception:
-                log.exception("Falha ao carregar extra_cogs.")
+        if os.getenv("ENABLE_BOOST_COMMANDS", "0").strip().lower() not in {"0", "false", "no"}:
+            _boost_file = _integration_dir / "boost_cog.py"
+            if not _boost_file.is_file():
+                log.warning("BoostCog não carregado: o módulo não existe neste repositório; integração mantida desativada.")
+            else:
+                if str(_integration_dir) not in _sys.path:
+                    _sys.path.insert(0, str(_integration_dir))
+                try:
+                    import boost_cog
+                    await boost_cog.setup(bot)
+                    log.info("Plugin carregado: BoostCog")
+                except Exception:
+                    log.exception("Falha real ao inicializar BoostCog.")
+
+        if os.getenv("ENABLE_EXTRA_PLUGIN_COGS", "0").strip().lower() not in {"0", "false", "no"}:
+            _extra_candidates = (
+                _repo_root / "extra_cogs.py",
+                _repo_root / "extra_cogs" / "__init__.py",
+                _integration_dir / "extra_cogs.py",
+                _integration_dir / "extra_cogs" / "__init__.py",
+            )
+            _extra_file = next((candidate for candidate in _extra_candidates if candidate.is_file()), None)
+            if _extra_file is None:
+                log.warning("extra_cogs não carregado: o módulo não existe neste repositório; integração mantida desativada.")
+            else:
+                if str(_extra_file.parent) not in _sys.path:
+                    _sys.path.insert(0, str(_extra_file.parent))
+                try:
+                    import extra_cogs
+                    await extra_cogs.setup(bot)
+                    log.info("Plugin carregado: extra_cogs")
+                except Exception:
+                    log.exception("Falha real ao inicializar extra_cogs.")
 
         # Carrega todos os módulos FRS com setup()/Cog + plugins integrados.
         # Defina DISABLE_EXTRA_FRS_COGS=1 para voltar ao modo mínimo (core+identity).
