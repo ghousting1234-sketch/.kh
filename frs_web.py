@@ -88,6 +88,7 @@ def _load_discord_session(request: web.Request) -> dict | None:
 
 @web.middleware
 async def _session_cookie_middleware(request: web.Request, handler):
+    request["myx_trace_id"] = secrets.token_hex(16)
     try:
         response = await handler(request)
     except web.HTTPException as exc:
@@ -105,6 +106,7 @@ async def _session_cookie_middleware(request: web.Request, handler):
         )
 
     # Defense-in-depth headers for the entire FRS site and private APIs.
+    response.headers.setdefault("X-MYX-Trace-ID", request.get("myx_trace_id", ""))
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -631,6 +633,13 @@ async def myx_check_integration(request: web.Request) -> web.Response:
         log.warning("Falha isolada na validação de conector MYX (%s).", type(exc).__name__)
         raise web.HTTPInternalServerError(text="Não foi possível validar o conector.")
     return web.json_response({"result": result}, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_observability_overview(request: web.Request) -> web.Response:
+    await _discord_member(request)
+    import myx_observability
+    data = myx_observability.overview(_guild_id(), window_hours=24)
+    return web.json_response(data, headers={"Cache-Control": "no-store, private"})
 
 
 async def admin_me(request: web.Request) -> web.Response:
@@ -2867,6 +2876,8 @@ def create_app(discord_bot=None) -> web.Application:
     myx_agents.ensure_schema()
     import myx_integrations
     myx_integrations.ensure_schema()
+    import myx_observability
+    myx_observability.ensure_schema()
     app["frs_started_at"] = time.time()
     reports_module = __import__("frs_reports")
     reports_module.ensure_schema()
@@ -2921,6 +2932,7 @@ def create_app(discord_bot=None) -> web.Application:
     app.router.add_delete("/api/myx/agents/runs/{run_id}", myx_delete_agent_run)
     app.router.add_get("/api/myx/integrations", myx_integrations_status)
     app.router.add_post("/api/myx/integrations/check", myx_check_integration)
+    app.router.add_get("/api/myx/observability", myx_observability_overview)
     app.router.add_get("/jogador/{player_id}", player_page)
     app.router.add_get("/time/{club_id}", public_club_page)
     app.router.add_get("/api/clubs/{club_id}/profile", public_club_profile)
