@@ -85,6 +85,14 @@ class MyxContracts(unittest.TestCase):
         self.assertIn("MYX_WELCOME_ENABLED", BOT_SOURCE)
         self.assertIn("intents.members", BOT_SOURCE)
 
+    def test_web_root_matches_repository_layout(self) -> None:
+        self.assertIn('WEB_ROOT = REPO_ROOT / "web"', WEB_SOURCE)
+        self.assertIn("ROOT = WEB_ROOT if WEB_ROOT.is_dir() else REPO_ROOT", WEB_SOURCE)
+        self.assertTrue((ROOT / "index.html").is_file())
+        self.assertTrue((ROOT / "admin.html").is_file())
+        self.assertTrue((ROOT / "frs-ui.css").is_file())
+        self.assertTrue((ROOT / "frs-ui.js").is_file())
+
     def test_myx_command_studio_routes_are_registered(self) -> None:
         self.assertIn('app.router.add_get("/myx", myx_command_center_page)', WEB_SOURCE)
         self.assertIn('app.router.add_get("/api/myx/dashboard", myx_dashboard)', WEB_SOURCE)
