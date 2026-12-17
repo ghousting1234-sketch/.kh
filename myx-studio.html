@@ -132,6 +132,34 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
 .observability-status.running{color:#ffce86;border-color:#755932;background:#302515}
 .trace-code{font:9px ui-monospace,SFMono-Regular,Consolas,monospace;color:#7fbbd2}
 @media(max-width:1100px){.observability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.observability-section-grid{grid-template-columns:1fr}}
+
+.preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.preference-field label{display:block;color:#8ea4bc;font-size:10px;font-weight:900;letter-spacing:.8px;margin-bottom:6px}
+.preference-field select{width:100%;padding:10px;border-radius:9px;background:#071523;border:1px solid #2b4965;color:#dce8f5}
+.module-toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.module-toggle{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #24425d;background:#0a1a2b;border-radius:9px;color:#bfd2e4;font-size:10px}
+.module-toggle input{accent-color:#37d8ef}
+.chat-shell{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.6fr);gap:12px}
+.chat-panel{border:1px solid #254560;background:#081827;border-radius:15px;padding:14px;min-width:0}
+.chat-feed{height:320px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:3px 3px 12px}
+.chat-message{max-width:88%;padding:10px 12px;border-radius:12px;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.chat-message.user{align-self:flex-end;background:#123c55;border:1px solid #286787;color:#e3f5fc}
+.chat-message.assistant{align-self:flex-start;background:#102238;border:1px solid #27425e;color:#d5e5f5}
+.chat-compose{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;border-top:1px solid #203951;padding-top:12px}
+.chat-compose textarea{width:100%;min-height:55px;max-height:120px;resize:vertical;background:#06121e;border:1px solid #27455f;border-radius:10px;color:#e2edf7;padding:10px;font:11px/1.5 inherit}
+.chat-compose button{min-height:39px}
+.chat-side-note{font-size:10px;color:#8ea4bc;line-height:1.6}
+.chat-side-note b{color:#c5d8e8}
+body.theme-silver{--cyan:#c4d8e9;--cyan2:#91abc2}
+body.theme-silver .brand-mark{background:linear-gradient(145deg,#dce8f5,#718ca8);color:#07111e}
+body.theme-silver .hero{background:linear-gradient(112deg,#1a2d42,#18263b 48%,#26334d 100%);border-color:#53677f}
+body.theme-silver .tag{border-color:#53677f;color:#d6e4f2}
+body.density-compact .section{margin-top:16px}
+body.density-compact .metric{padding:11px}
+body.density-compact .panel{padding:13px}
+body.density-compact .hero{padding:18px 22px}
+@media(max-width:900px){.chat-shell{grid-template-columns:1fr}.module-toggles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.preference-grid{grid-template-columns:1fr}.module-toggles{grid-template-columns:1fr 1fr}.chat-feed{height:260px}.chat-message{max-width:95%}.chat-compose{grid-template-columns:1fr}.chat-compose button{width:100%}}
 .integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .integration-card{background:linear-gradient(145deg,#102238,#0d1b2c);border:1px solid #25415c;border-radius:15px;padding:15px}
 .integration-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
@@ -189,18 +217,20 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
 <body>
 <div class="shell">
 <aside class="rail">
-  <a class="brand" href="/myx" aria-label="MYX Command Studio">
-    <div class="brand-mark">M</div><div><div class="brand-name">MYX</div><div class="brand-sub">JARVIS COMMAND STUDIO</div></div>
+  <a class="brand" href="/myx" aria-label="MYX Unified Command">
+    <div class="brand-mark">M</div><div><div class="brand-name">MYX</div><div class="brand-sub">UNIFIED COMMAND · 3.0</div></div>
   </a>
   <div class="rail-label">WORKSPACE</div>
   <nav class="nav">
     <a class="active" href="#overview"><span class="nav-icon">⌂</span> Visão geral</a>
-    <a href="#code-studio"><span class="nav-icon">⌘</span> Code Studio</a>
-    <a href="#task-control"><span class="nav-icon">◧</span> Control Plane</a>
-    <a href="#agent-orchestrator"><span class="nav-icon">✧</span> Agentes</a>
-    <a href="#integrations"><span class="nav-icon">⇄</span> Integrações</a>
-    <a href="#observability"><span class="nav-icon">◌</span> Observabilidade</a>
-    <a href="#roadmap"><span class="nav-icon">◈</span> Evolução Jarvis</a>
+    <a href="#unified-chat"><span class="nav-icon">✦</span> MYX AI</a>
+    <a href="#workspace-preferences"><span class="nav-icon">⚙</span> Personalizar</a>
+    <a href="#code-studio" data-module-nav="code-studio"><span class="nav-icon">⌘</span> Code Studio</a>
+    <a href="#task-control" data-module-nav="task-control"><span class="nav-icon">◧</span> Control Plane</a>
+    <a href="#agent-orchestrator" data-module-nav="agent-orchestrator"><span class="nav-icon">✧</span> Agentes</a>
+    <a href="#integrations" data-module-nav="integrations"><span class="nav-icon">⇄</span> Integrações</a>
+    <a href="#observability" data-module-nav="observability"><span class="nav-icon">◌</span> Observabilidade</a>
+    <a href="#roadmap" data-module-nav="roadmap"><span class="nav-icon">◈</span> Evolução Jarvis</a>
   </nav>
   <div class="rail-label">MYSTRIX</div>
   <nav class="nav">
@@ -211,7 +241,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
 </aside>
 <main class="main">
   <header class="topbar">
-    <div class="crumb">MYX / <b>Command Studio</b></div>
+    <div class="crumb">MYX / <b>Unified Command 3.0</b></div>
     <div class="top-actions">
       <button class="ghost-button" id="refresh">↻ Atualizar</button>
       <button class="ghost-button" id="logout">Sair</button>
@@ -226,10 +256,54 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
     <section class="hero">
       <div class="hero-content">
         <div class="hero-kicker">JARVIS · NEXT GENERATION</div>
-        <h2>Mais contexto. Mais controle.<br>Uma interface à altura do MYX.</h2>
-        <p>O Command Studio reúne o estado real da instância, ferramentas de desenvolvimento e a evolução do Jarvis. Cada recurso mostra seu estado verdadeiro — nada de simular integrações ou execuções.</p>
-        <div class="hero-tags"><span class="tag">MYX CORE</span><span class="tag">PRIVATE BY DESIGN</span><span class="tag">MOBILE READY</span><span class="tag">READ-ONLY ANALYSIS</span></div>
+        <h2>Uma inteligência.<br>Um workspace. Controle total.</h2>
+        <p>O Unified Command reúne MYX AI, Code Studio, tarefas, agentes, conectores e observabilidade em um único espaço. Preferências são pessoais; permissões continuam verificadas no servidor.</p>
+        <div class="hero-tags"><span class="tag">MYX CORE</span><span class="tag">PRIVATE BY DESIGN</span><span class="tag">MOBILE READY</span><span class="tag">APPROVAL FIRST</span><span class="tag">PERSONAL WORKSPACE</span></div>
       </div>
+    </section>
+    <section class="section" id="workspace-preferences">
+      <div class="section-head"><div><h2>Seu workspace, suas regras</h2><p>Personalize o visual e escolha quais módulos ficam visíveis nesta conta.</p></div><span class="tag">PREFERÊNCIAS PESSOAIS</span></div>
+      <div class="panel">
+        <form id="preferences-form">
+          <div class="preference-grid">
+            <div class="preference-field"><label for="workspace-theme">TEMA VISUAL</label><select id="workspace-theme"><option value="navy_cyan">MYX · Navy + Ciano</option><option value="silver">Midnight · Prata</option></select></div>
+            <div class="preference-field"><label for="workspace-density">DENSIDADE</label><select id="workspace-density"><option value="comfortable">Confortável</option><option value="compact">Compacta</option></select></div>
+          </div>
+          <div class="eyebrow" style="margin-top:15px">MÓDULOS VISÍVEIS</div>
+          <div class="module-toggles">
+            <label class="module-toggle"><input type="checkbox" data-module-toggle="code-studio" checked> Code Studio</label>
+            <label class="module-toggle"><input type="checkbox" data-module-toggle="task-control" checked> Control Plane</label>
+            <label class="module-toggle"><input type="checkbox" data-module-toggle="agent-orchestrator" checked> Agentes</label>
+            <label class="module-toggle"><input type="checkbox" data-module-toggle="integrations" checked> Integrações</label>
+            <label class="module-toggle"><input type="checkbox" data-module-toggle="observability" checked> Observabilidade</label>
+            <label class="module-toggle"><input type="checkbox" data-module-toggle="roadmap" checked> Roadmap</label>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="primary-button" type="submit" id="preferences-save">Salvar personalização ↗</button></div>
+        </form>
+        <div class="notice" id="preferences-feedback">As preferências são privadas desta conta neste servidor; não alteram permissões nem dados de outras pessoas.</div>
+      </div>
+    </section>
+    <section class="section" id="unified-chat">
+      <div class="section-head"><div><h2>MYX AI · Conversa unificada</h2><p>Uma interface de chat dentro do Command Center, ligada ao MYX CORE.</p></div><span class="tag">JARVIS 3.0</span></div>
+      <div class="chat-shell">
+        <div class="chat-panel">
+          <div class="chat-feed" id="unified-chat-feed"><div class="chat-message assistant">MYX AI online nesta interface quando o MYX CORE estiver configurado. Esta conversa permanece apenas na memória da aba aberta.</div></div>
+          <form class="chat-compose" id="unified-chat-form">
+            <textarea id="unified-chat-input" maxlength="3000" required placeholder="Pergunte ao MYX sobre programação, arquitetura, seus projetos ou organização…"></textarea>
+            <button class="primary-button" id="unified-chat-send" type="submit">Enviar ↗</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>Contexto da sessão</h3><span>PRIVADO</span></div>
+          <div class="chat-side-note">
+            <b>Contexto temporário</b><br>O navegador mantém até 12 mensagens enquanto esta aba está aberta. Ao atualizar ou fechar, a conversa desaparece.<br><br>
+            <b>Sem execução de ações</b><br>O chat não acessa GitHub, Railway, Discord ou arquivos. Para tarefas controladas, use o Control Plane e os agentes.<br><br>
+            <b>Sem persistência</b><br>O servidor não grava o prompt nem a resposta no banco de dados. O evento técnico guarda apenas status, duração e trace ID.
+          </div>
+          <button type="button" class="ghost-button" id="unified-chat-clear" style="margin-top:15px">Limpar conversa da aba</button>
+        </div>
+      </div>
+      <div class="notice" id="unified-chat-feedback">A conversa exige MYX_CORE_URL e MYX_CORE_API_KEY no ambiente seguro do servidor.</div>
     </section>
     <section class="section">
       <div class="section-head"><div><h2>Saúde do ambiente</h2><p>Indicadores recebidos da instância atual do MYSTRIX.</p></div></div>
@@ -259,7 +333,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
         <div class="core-note" id="capability-note">O painel está validando quais recursos estão realmente disponíveis.</div>
       </div>
     </section>
-    <section class="section" id="code-studio">
+    <section class="section" id="code-studio" data-module="code-studio">
       <div class="section-head"><div><h2>Code Studio</h2><p>Análise estática para depuração inicial e leitura de estrutura de código.</p></div><span class="tag">JARVIS 2.5</span></div>
       <div class="studio">
         <div class="studio-toolbar">
@@ -286,7 +360,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
         </div>
       </div>
     </section>
-    <section class="section" id="task-control">
+    <section class="section" id="task-control" data-module="task-control">
       <div class="section-head"><div><h2>Control Plane</h2><p>Transforme ideias em planos revisáveis. Nenhuma tarefa executa comandos ou altera recursos nesta versão.</p></div><span class="tag">JARVIS 2.6</span></div>
       <div class="task-board">
         <div class="studio">
@@ -308,7 +382,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
         </div>
       </div>
     </section>
-    <section class="section" id="agent-orchestrator">
+    <section class="section" id="agent-orchestrator" data-module="agent-orchestrator">
       <div class="section-head"><div><h2>Agent Orchestrator</h2><p>Agentes especializados com contexto isolado, sem acesso a ferramentas de execução.</p></div><span class="tag">JARVIS 2.7</span></div>
       <div class="studio">
         <div class="panel-title"><h3>Equipe de agentes MYX</h3><span>6 PERFIS ESPECIALIZADOS</span></div>
@@ -332,7 +406,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
         </div>
       </div>
     </section>
-    <section class="section" id="integrations">
+    <section class="section" id="integrations" data-module="integrations">
       <div class="section-head"><div><h2>Integrações seguras</h2><p>Conectores com permissões mínimas. Credenciais ficam exclusivamente nas variáveis secretas do servidor.</p></div><span class="tag">JARVIS 2.8</span></div>
       <div class="integration-grid">
         <article class="integration-card">
@@ -353,7 +427,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
         <div class="notice">O painel nunca recebe nem mostra tokens. Não cole credenciais aqui. Configure MYX_GITHUB_TOKEN, MYX_RAILWAY_API_TOKEN e MYX_RAILWAY_API_URL somente como variáveis secretas no ambiente do servidor. Acesso validado não concede permissões de escrita.</div>
       </div>
     </section>
-    <section class="section" id="observability">
+    <section class="section" id="observability" data-module="observability">
       <div class="section-head"><div><h2>Observabilidade e resiliência</h2><p>Visão de 24 horas sobre tarefas, agentes, conectores e chamadas ao painel.</p></div><span class="tag">JARVIS 2.9</span></div>
       <div class="panel">
         <div class="panel-title"><h3>Saúde operacional</h3><button type="button" class="ghost-button" id="observability-refresh">↻ Atualizar métricas</button></div>
@@ -372,7 +446,7 @@ select{background:#091725;border:1px solid #2b4965;color:#dce8f5;border-radius:9
         <div class="notice">A observabilidade registra status, duração, código de rota e IDs de correlação. Não armazena prompts, saídas de agentes, código enviado ou valores de credenciais nos eventos.</div>
       </div>
     </section>
-    <section class="section" id="roadmap">
+    <section class="section" id="roadmap" data-module="roadmap">
       <div class="section-head"><div><h2>Evolução Jarvis · 2.5 → 3.0</h2><p>Sequência de arquitetura. Etapas futuras não são apresentadas como já entregues.</p></div></div>
       <div class="roadmap">
         <article class="stage current"><div class="stage-no">JARVIS 2.5</div><h3>Code Studio</h3><p>Análise estática, diagnóstico inicial e workspace visual personalizado.</p><span class="stage-status">EM REVISÃO</span></article>
@@ -723,6 +797,100 @@ const loadObservability=async function(){
     addLine(el("obs-services"),error.message);
   }
 };
+
+const moduleNames={
+  "code-studio":"Code Studio",
+  "task-control":"Control Plane",
+  "agent-orchestrator":"Agentes",
+  "integrations":"Integrações",
+  "observability":"Observabilidade",
+  "roadmap":"Roadmap"
+};
+const applyWorkspacePreferences=function(prefs){
+  const theme=prefs.theme==="silver"?"silver":"navy_cyan";
+  const density=prefs.density==="compact"?"compact":"comfortable";
+  document.body.classList.toggle("theme-silver",theme==="silver");
+  document.body.classList.toggle("density-compact",density==="compact");
+  el("workspace-theme").value=theme;
+  el("workspace-density").value=density;
+  const visible=new Set(Array.isArray(prefs.visible_modules)?prefs.visible_modules:Object.keys(moduleNames));
+  document.querySelectorAll("[data-module]").forEach(function(section){
+    section.hidden=!visible.has(section.dataset.module);
+  });
+  document.querySelectorAll("[data-module-nav]").forEach(function(link){
+    link.hidden=!visible.has(link.dataset.moduleNav);
+  });
+  document.querySelectorAll("[data-module-toggle]").forEach(function(toggle){
+    toggle.checked=visible.has(toggle.dataset.moduleToggle);
+  });
+};
+const loadWorkspacePreferences=async function(){
+  try{
+    const prefs=await api("/api/myx/workspace/preferences");
+    applyWorkspacePreferences(prefs);
+    setText("preferences-feedback","Personalização carregada para esta conta e servidor.");
+  }catch(error){setText("preferences-feedback",error.message);}
+};
+el("preferences-form").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const button=el("preferences-save");button.disabled=true;button.textContent="Salvando…";
+  try{
+    const modules=Array.from(document.querySelectorAll("[data-module-toggle]:checked"))
+      .map(function(toggle){return toggle.dataset.moduleToggle;});
+    const prefs=await taskRequest("/api/myx/workspace/preferences","PUT",{
+      theme:el("workspace-theme").value,
+      density:el("workspace-density").value,
+      visible_modules:modules
+    });
+    applyWorkspacePreferences(prefs);
+    setText("preferences-feedback","Preferências salvas. O layout foi atualizado.");
+  }catch(error){setText("preferences-feedback",error.message);}
+  finally{button.disabled=false;button.textContent="Salvar personalização ↗";}
+});
+
+let unifiedChatMessages=[];
+const renderUnifiedChat=function(){
+  const feed=el("unified-chat-feed");feed.replaceChildren();
+  if(!unifiedChatMessages.length){
+    const welcome=document.createElement("div");welcome.className="chat-message assistant";
+    welcome.textContent="MYX AI preparado. Esta conversa existe somente na memória desta aba.";
+    feed.appendChild(welcome);
+  }
+  unifiedChatMessages.forEach(function(message){
+    const bubble=document.createElement("div");
+    bubble.className="chat-message "+(message.role==="user"?"user":"assistant");
+    bubble.textContent=message.content;
+    feed.appendChild(bubble);
+  });
+  feed.scrollTop=feed.scrollHeight;
+};
+el("unified-chat-form").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const input=el("unified-chat-input");
+  const question=input.value.trim();
+  if(!question)return;
+  if(question.length>3000){setText("unified-chat-feedback","O limite por mensagem é 3.000 caracteres.");return;}
+  const button=el("unified-chat-send");button.disabled=true;button.textContent="Pensando…";
+  const next=[...unifiedChatMessages,{role:"user",content:question}].slice(-12);
+  if(next.length&&next[0].role==="assistant")next.shift();
+  setText("unified-chat-feedback","Consultando MYX CORE. O contexto permanece somente nesta aba.");
+  try{
+    const response=await taskRequest("/api/myx/workspace/chat","POST",{messages:next});
+    const result=response.message||{};
+    if(!result.answer)throw new Error("O MYX não retornou uma resposta.");
+    unifiedChatMessages=[...next,{role:"assistant",content:result.answer}].slice(-12);
+    if(unifiedChatMessages.length&&unifiedChatMessages[0].role==="assistant")unifiedChatMessages.shift();
+    input.value="";
+    renderUnifiedChat();
+    setText("unified-chat-feedback","Respondido por "+(result.provider||"MYX CORE")+" · "+(result.duration_ms||0)+" ms · não salvo no servidor.");
+  }catch(error){setText("unified-chat-feedback",error.message);}
+  finally{button.disabled=false;button.textContent="Enviar ↗";}
+});
+el("unified-chat-clear").addEventListener("click",function(){
+  unifiedChatMessages=[];
+  renderUnifiedChat();
+  setText("unified-chat-feedback","Conversa temporária limpa desta aba.");
+});
 el("observability-refresh").addEventListener("click",loadObservability);
 el("integration-refresh").addEventListener("click",loadIntegrations);
 el("agent-history-refresh").addEventListener("click",refreshAgentHistory);
@@ -738,6 +906,8 @@ loadAgents();
 refreshAgentHistory();
 loadIntegrations();
 loadObservability();
+loadWorkspacePreferences();
+renderUnifiedChat();
 })();
 </script>
 </body>

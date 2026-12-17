@@ -213,6 +213,30 @@ class MyxContracts(unittest.TestCase):
         self.assertIn('"trace_id": trace', source)
         self.assertIn("observability.record_event", source)
 
+    def test_unified_workspace_routes_are_registered(self) -> None:
+        self.assertIn('app.router.add_get("/api/myx/workspace/preferences", myx_workspace_preferences)', WEB_SOURCE)
+        self.assertIn('app.router.add_put("/api/myx/workspace/preferences", myx_save_workspace_preferences)', WEB_SOURCE)
+        self.assertIn('app.router.add_post("/api/myx/workspace/chat", myx_workspace_chat)', WEB_SOURCE)
+        self.assertIn("myx_workspace.ensure_schema()", WEB_SOURCE)
+
+    def test_unified_workspace_chat_is_session_only_and_has_no_tools(self) -> None:
+        source = (ROOT / "myx_workspace.py").read_text(encoding="utf-8")
+        self.assertIn('"persisted": False', source)
+        self.assertIn('"tools_enabled": False', source)
+        self.assertIn("CHAT_RATE_LIMIT", source)
+        self.assertNotIn("CREATE TABLE IF NOT EXISTS myx_workspace_chat", source)
+        self.assertNotIn("localStorage", STUDIO_SOURCE)
+        self.assertNotIn("sessionStorage", STUDIO_SOURCE)
+
+    def test_unified_workspace_preferences_and_chat_are_in_studio(self) -> None:
+        self.assertIn('id="workspace-preferences"', STUDIO_SOURCE)
+        self.assertIn('id="unified-chat"', STUDIO_SOURCE)
+        self.assertIn('data-module="code-studio"', STUDIO_SOURCE)
+        self.assertIn('data-module-nav="code-studio"', STUDIO_SOURCE)
+        self.assertIn('id="unified-chat-clear"', STUDIO_SOURCE)
+        self.assertIn("loadWorkspacePreferences()", STUDIO_SOURCE)
+        self.assertIn("renderUnifiedChat()", STUDIO_SOURCE)
+
     def test_jarvis_roadmap_covers_26_through_30(self) -> None:
         for version in ("JARVIS 2.6", "JARVIS 2.7", "JARVIS 2.8", "JARVIS 2.9", "JARVIS 3.0"):
             self.assertIn(version, STUDIO_SOURCE)
