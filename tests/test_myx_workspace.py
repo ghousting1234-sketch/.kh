@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import frs_database as db
 import myx_workspace
+import myx_memory
 
 
 class MyxWorkspaceTests(unittest.TestCase):
@@ -17,6 +18,7 @@ class MyxWorkspaceTests(unittest.TestCase):
         self.old_path = db.DB_PATH
         db.DB_PATH = Path(self.temp.name) / "workspace-test.sqlite3"
         myx_workspace.ensure_schema()
+        myx_memory.ensure_schema()
         myx_workspace._CHAT_REQUESTS.clear()
 
     def tearDown(self) -> None:
@@ -101,6 +103,37 @@ class MyxWorkspaceTests(unittest.TestCase):
         self.assertIn("Resposta anterior do MYX (texto temporário do navegador, não verificado)", context)
         self.assertIn("Continue", context)
         self.assertNotIn('"role": "assistant"', context)
+
+    def test_memory_context_uses_only_server_history_after_opt_in(self):
+        myx_memory.set_enabled(10, 100, True)
+        myx_memory.append_exchange(10, 100, "Contexto salvo", "Resposta salva")
+        context, enabled, latest = myx_workspace.prepare_chat_context(
+            10, 100,
+            [
+                {"role": "user", "content": "Texto adulterado do navegador"},
+                {"role": "assistant", "content": "Não deve substituir o banco"},
+                {"role": "user", "content": "Continue o projeto"},
+            ],
+        )
+        self.assertTrue(enabled)
+        self.assertEqual(latest, "Continue o projeto")
+        self.assertIn("Contexto salvo", context)
+        self.assertIn("Resposta salva", context)
+        self.assertNotIn("Texto adulterado do navegador", context)
+        self.assertIn("não verificado", context)
+
+    def test_memory_context_remains_stateless_when_opt_in_is_off(self):
+        context, enabled, latest = myx_workspace.prepare_chat_context(
+            10, 100,
+            [
+                {"role": "user", "content": "Pergunta temporária"},
+                {"role": "assistant", "content": "Resposta temporária"},
+                {"role": "user", "content": "Próxima pergunta"},
+            ],
+        )
+        self.assertFalse(enabled)
+        self.assertEqual(latest, "Próxima pergunta")
+        self.assertIn("Resposta temporária", context)
 
     def test_chat_rate_limit_is_scoped_per_account_and_guild(self):
         for _ in range(myx_workspace.CHAT_RATE_LIMIT):

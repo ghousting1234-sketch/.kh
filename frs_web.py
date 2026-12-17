@@ -697,11 +697,57 @@ async def myx_save_workspace_preferences(request: web.Request) -> web.Response:
     return web.json_response(prefs, headers={"Cache-Control": "no-store, private"})
 
 
+async def myx_workspace_memory(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    import myx_memory
+    guild_id = _guild_id()
+    owner_id = _myx_actor_id(user)
+    history = myx_memory.load_history(guild_id, owner_id, limit=16)
+    facts = myx_memory.list_facts(
+        guild_id, owner_id, limit=20, include_disabled=True
+    )
+    return web.json_response({
+        "enabled": myx_memory.is_enabled(guild_id, owner_id),
+        "history": history,
+        "facts": facts,
+        "message_count": len(history),
+        "fact_count": len(facts),
+    }, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_workspace_memory_update(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    try:
+        data = await request.json()
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="Envie um objeto JSON válido.")
+    if not isinstance(data, dict) or not isinstance(data.get("enabled"), bool):
+        raise web.HTTPBadRequest(text="Informe enabled como true ou false.")
+    import myx_memory
+    myx_memory.set_enabled(_guild_id(), _myx_actor_id(user), data["enabled"])
+    return web.json_response(
+        {"enabled": data["enabled"]},
+        headers={"Cache-Control": "no-store, private"},
+    )
+
+
+async def myx_workspace_memory_delete(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    import myx_memory
+    removed = myx_memory.forget_everything(_guild_id(), _myx_actor_id(user))
+    return web.json_response(
+        {"enabled": False, "deleted": removed},
+        headers={"Cache-Control": "no-store, private"},
+    )
+
+
 async def myx_workspace_chat(request: web.Request) -> web.Response:
     user, _ = await _discord_member(request)
     _check_same_origin(request)
-    if request.content_length is not None and request.content_length > 8 * 1024:
-        raise web.HTTPRequestEntityTooLarge(max_size=8 * 1024, actual_size=request.content_length)
+    if request.content_length is not None and request.content_length > 64 * 1024:
+        raise web.HTTPRequestEntityTooLarge(max_size=64 * 1024, actual_size=request.content_length)
     try:
         data = await request.json()
     except (ValueError, TypeError):
@@ -2962,6 +3008,8 @@ def create_app(discord_bot=None) -> web.Application:
     myx_observability.ensure_schema()
     import myx_workspace
     myx_workspace.ensure_schema()
+    import myx_memory
+    myx_memory.ensure_schema()
     app["frs_started_at"] = time.time()
     reports_module = __import__("frs_reports")
     reports_module.ensure_schema()
@@ -3019,6 +3067,9 @@ def create_app(discord_bot=None) -> web.Application:
     app.router.add_get("/api/myx/observability", myx_observability_overview)
     app.router.add_get("/api/myx/workspace/preferences", myx_workspace_preferences)
     app.router.add_put("/api/myx/workspace/preferences", myx_save_workspace_preferences)
+    app.router.add_get("/api/myx/workspace/memory", myx_workspace_memory)
+    app.router.add_put("/api/myx/workspace/memory", myx_workspace_memory_update)
+    app.router.add_delete("/api/myx/workspace/memory", myx_workspace_memory_delete)
     app.router.add_post("/api/myx/workspace/chat", myx_workspace_chat)
     app.router.add_get("/jogador/{player_id}", player_page)
     app.router.add_get("/time/{club_id}", public_club_page)

@@ -184,6 +184,51 @@ def append_exchange(
     return int(count)
 
 
+def append_exchange_if_enabled(
+    guild_id: int,
+    user_id: int,
+    user_content: str,
+    assistant_content: str,
+    limit: int = DEFAULT_HISTORY_LIMIT,
+) -> bool:
+    """Atomically check opt-in and persist a completed exchange."""
+    bounded_limit = max(2, min(40, int(limit)))
+    user_text = redact_secrets(user_content)
+    assistant_text = redact_secrets(assistant_content)
+    with db.transaction() as conn:
+        preference = conn.execute(
+            "SELECT memory_enabled FROM myx_ai_preferences WHERE guild_id=? AND user_id=?",
+            (int(guild_id), int(user_id)),
+        ).fetchone()
+        if not preference or not bool(preference["memory_enabled"]):
+            return False
+        conn.executemany(
+            """
+            INSERT INTO myx_ai_messages(guild_id,user_id,role,content)
+            VALUES(?,?,?,?)
+            """,
+            [
+                (int(guild_id), int(user_id), "user", user_text),
+                (int(guild_id), int(user_id), "assistant", assistant_text),
+            ],
+        )
+        conn.execute(
+            """
+            DELETE FROM myx_ai_messages
+            WHERE guild_id=? AND user_id=? AND id NOT IN (
+                SELECT id FROM myx_ai_messages
+                WHERE guild_id=? AND user_id=?
+                ORDER BY id DESC LIMIT ?
+            )
+            """,
+            (
+                int(guild_id), int(user_id),
+                int(guild_id), int(user_id), bounded_limit,
+            ),
+        )
+    return True
+
+
 def save_fact(guild_id: int, user_id: int, content: str) -> int:
     """Save one user-authored memory explicitly; never auto-extract personal facts."""
     if not is_enabled(guild_id, user_id):
@@ -217,8 +262,14 @@ def save_fact(guild_id: int, user_id: int, content: str) -> int:
         return int(cursor.lastrowid)
 
 
-def list_facts(guild_id: int, user_id: int, limit: int = MAX_FACTS_PER_USER) -> list[dict[str, Any]]:
-    if not is_enabled(guild_id, user_id):
+def list_facts(
+    guild_id: int,
+    user_id: int,
+    limit: int = MAX_FACTS_PER_USER,
+    *,
+    include_disabled: bool = False,
+) -> list[dict[str, Any]]:
+    if not include_disabled and not is_enabled(guild_id, user_id):
         return []
     bounded_limit = max(1, min(MAX_FACTS_PER_USER, int(limit)))
     with db.connect() as conn:
@@ -315,4 +366,28 @@ def clear_memory(guild_id: int, user_id: int) -> dict[str, int]:
             "DELETE FROM myx_ai_facts WHERE guild_id=? AND user_id=?",
             (int(guild_id), int(user_id)),
         ).rowcount
+    return {"messages": int(messages), "facts": int(facts)}
+
+
+def forget_everything(guild_id: int, user_id: int) -> dict[str, int]:
+    """Atomically erase saved messages/facts and disable memory for this owner."""
+    with db.transaction() as conn:
+        messages = conn.execute(
+            "DELETE FROM myx_ai_messages WHERE guild_id=? AND user_id=?",
+            (int(guild_id), int(user_id)),
+        ).rowcount
+        facts = conn.execute(
+            "DELETE FROM myx_ai_facts WHERE guild_id=? AND user_id=?",
+            (int(guild_id), int(user_id)),
+        ).rowcount
+        conn.execute(
+            """
+            INSERT INTO myx_ai_preferences(guild_id,user_id,memory_enabled,updated_at)
+            VALUES(?,?,0,CURRENT_TIMESTAMP)
+            ON CONFLICT(guild_id,user_id) DO UPDATE SET
+                memory_enabled=0,
+                updated_at=CURRENT_TIMESTAMP
+            """,
+            (int(guild_id), int(user_id)),
+        )
     return {"messages": int(messages), "facts": int(facts)}

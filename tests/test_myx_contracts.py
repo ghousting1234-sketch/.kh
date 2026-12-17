@@ -219,14 +219,26 @@ class MyxContracts(unittest.TestCase):
         self.assertIn('app.router.add_post("/api/myx/workspace/chat", myx_workspace_chat)', WEB_SOURCE)
         self.assertIn("myx_workspace.ensure_schema()", WEB_SOURCE)
 
-    def test_unified_workspace_chat_is_session_only_and_has_no_tools(self) -> None:
+    def test_unified_workspace_chat_is_opt_in_persistent_and_has_no_tools(self) -> None:
         source = (ROOT / "myx_workspace.py").read_text(encoding="utf-8")
-        self.assertIn('"persisted": False', source)
+        self.assertIn('"persisted": persisted', source)
+        self.assertIn('"memory_enabled": memory_enabled', source)
+        self.assertIn("myx_memory.append_exchange", source)
+        self.assertIn("myx_memory.is_enabled", source)
         self.assertIn('"tools_enabled": False', source)
         self.assertIn("CHAT_RATE_LIMIT", source)
         self.assertNotIn("CREATE TABLE IF NOT EXISTS myx_workspace_chat", source)
         self.assertNotIn("localStorage", STUDIO_SOURCE)
         self.assertNotIn("sessionStorage", STUDIO_SOURCE)
+
+    def test_workspace_memory_endpoints_are_owner_scoped_and_registered(self) -> None:
+        self.assertIn('app.router.add_get("/api/myx/workspace/memory", myx_workspace_memory)', WEB_SOURCE)
+        self.assertIn('app.router.add_put("/api/myx/workspace/memory", myx_workspace_memory_update)', WEB_SOURCE)
+        self.assertIn('app.router.add_delete("/api/myx/workspace/memory", myx_workspace_memory_delete)', WEB_SOURCE)
+        self.assertIn("myx_memory.forget_everything", WEB_SOURCE)
+        self.assertIn("include_disabled=True", WEB_SOURCE)
+        self.assertIn("id=\"myx-memory-enabled\"", STUDIO_SOURCE)
+        self.assertIn("id=\"myx-memory-delete\"", STUDIO_SOURCE)
 
     def test_unified_workspace_preferences_and_chat_are_in_studio(self) -> None:
         self.assertIn('id="workspace-preferences"', STUDIO_SOURCE)

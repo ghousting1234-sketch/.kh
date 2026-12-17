@@ -241,7 +241,7 @@ body.density-compact .hero{padding:18px 22px}
 </aside>
 <main class="main">
   <header class="topbar">
-    <div class="crumb">MYX / <b>Unified Command 3.0</b></div>
+    <div class="crumb">MYX / <b>Unified Command 3.1</b></div>
     <div class="top-actions">
       <button class="ghost-button" id="refresh">↻ Atualizar</button>
       <button class="ghost-button" id="logout">Sair</button>
@@ -284,7 +284,7 @@ body.density-compact .hero{padding:18px 22px}
       </div>
     </section>
     <section class="section" id="unified-chat">
-      <div class="section-head"><div><h2>MYX AI · Conversa unificada</h2><p>Uma interface de chat dentro do Command Center, ligada ao MYX CORE.</p></div><span class="tag">JARVIS 3.0</span></div>
+      <div class="section-head"><div><h2>MYX AI · Conversa unificada</h2><p>Uma interface de chat dentro do Command Center, ligada ao MYX CORE.</p></div><span class="tag">JARVIS 3.1</span></div>
       <div class="chat-shell">
         <div class="chat-panel">
           <div class="chat-feed" id="unified-chat-feed"><div class="chat-message assistant">MYX AI online nesta interface quando o MYX CORE estiver configurado. Esta conversa permanece apenas na memória da aba aberta.</div></div>
@@ -296,11 +296,21 @@ body.density-compact .hero{padding:18px 22px}
         <div class="panel">
           <div class="panel-title"><h3>Contexto da sessão</h3><span>PRIVADO</span></div>
           <div class="chat-side-note">
-            <b>Contexto temporário</b><br>O navegador mantém até 12 mensagens enquanto esta aba está aberta. Ao atualizar ou fechar, a conversa desaparece.<br><br>
+            <b>Contexto da conversa</b><br>Sem memória ativada, o histórico fica somente nesta aba. Com o opt-in ligado, o MYX pode recuperar as últimas trocas salvas nesta conta.<br><br>
             <b>Sem execução de ações</b><br>O chat não acessa GitHub, Railway, Discord ou arquivos. Para tarefas controladas, use o Control Plane e os agentes.<br><br>
-            <b>Sem persistência</b><br>O servidor não grava o prompt nem a resposta no banco de dados. O evento técnico guarda apenas status, duração e trace ID.
+            <b>Privacidade sob controle</b><br>A memória começa desligada. Desativar impede novos salvamentos; use “Apagar dados salvos” para excluir o histórico e as lembranças existentes.
           </div>
           <button type="button" class="ghost-button" id="unified-chat-clear" style="margin-top:15px">Limpar conversa da aba</button>
+          <div style="height:1px;background:var(--line);margin:18px 0"></div>
+          <div class="panel-title"><h3>Memória persistente</h3><span>3.1 · OPCIONAL</span></div>
+          <label class="module-toggle" style="margin:10px 0"><input type="checkbox" id="myx-memory-enabled"> Ativar memória nesta conta</label>
+          <div class="notice" id="myx-memory-status">Desativada por padrão. Nada será salvo até você ativar.</div>
+          <div class="chat-side-note" id="myx-memory-summary">As mensagens e lembranças ficam isoladas por usuário e servidor. Desativar impede novos salvamentos; apagar remove o conteúdo já guardado.</div>
+          <div class="shortcut-list" id="myx-memory-facts"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button type="button" class="ghost-button" id="myx-memory-refresh">↻ Ver memória</button>
+            <button type="button" class="ghost-button" id="myx-memory-delete">Apagar dados salvos</button>
+          </div>
         </div>
       </div>
       <div class="notice" id="unified-chat-feedback">A conversa exige MYX_CORE_URL e MYX_CORE_API_KEY no ambiente seguro do servidor.</div>
@@ -849,6 +859,8 @@ el("preferences-form").addEventListener("submit",async function(event){
 });
 
 let unifiedChatMessages=[];
+let myxMemoryEnabled=false;
+let myxMemoryLoaded=false;
 const renderUnifiedChat=function(){
   const feed=el("unified-chat-feed");feed.replaceChildren();
   if(!unifiedChatMessages.length){
@@ -864,6 +876,65 @@ const renderUnifiedChat=function(){
   });
   feed.scrollTop=feed.scrollHeight;
 };
+const loadMyxMemory=async function(restoreSession){
+  try{
+    const data=await api("/api/myx/workspace/memory");
+    myxMemoryEnabled=!!data.enabled;
+    el("myx-memory-enabled").checked=myxMemoryEnabled;
+    const history=Array.isArray(data.history)?data.history:[];
+    const facts=Array.isArray(data.facts)?data.facts:[];
+    setText("myx-memory-status",myxMemoryEnabled
+      ?"Ativada: novas conversas concluídas podem ser salvas e usadas como contexto."
+      :"Desativada: novas mensagens não são salvas nem recuperadas. Dados antigos permanecem até serem apagados.");
+    setText("myx-memory-summary",(data.message_count||history.length)+" mensagens · "+(data.fact_count||facts.length)+" lembranças salvas.");
+    const factsNode=el("myx-memory-facts");factsNode.replaceChildren();
+    facts.slice(0,5).forEach(function(fact){
+      const row=document.createElement("div");row.className="shortcut";
+      const icon=document.createElement("span");icon.className="shortcut-icon";icon.textContent="⌁";
+      const body=document.createElement("span");
+      const title=document.createElement("strong");title.textContent=fact.category||"Lembrança";
+      const detail=document.createElement("small");detail.textContent=fact.content||"";
+      body.appendChild(title);body.appendChild(detail);row.appendChild(icon);row.appendChild(body);factsNode.appendChild(row);
+    });
+    if(!factsNode.childElementCount)addLine(factsNode,"Nenhuma lembrança salva.");
+    if(!myxMemoryLoaded||restoreSession===true){
+      unifiedChatMessages=myxMemoryEnabled?history.slice(-12):[];
+      myxMemoryLoaded=true;
+      renderUnifiedChat();
+    }
+  }catch(error){
+    setText("myx-memory-status",error.message);
+  }
+};
+el("myx-memory-enabled").addEventListener("change",async function(){
+  const toggle=el("myx-memory-enabled");toggle.disabled=true;
+  try{
+    const data=await api("/api/myx/workspace/memory",{
+      method:"PUT",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({enabled:toggle.checked})
+    });
+    myxMemoryEnabled=!!data.enabled;
+    setText("myx-memory-status",myxMemoryEnabled
+      ?"Memória ativada. As próximas respostas concluídas poderão ser salvas."
+      :"Memória desativada. O histórico já salvo permanece guardado até você apagá-lo.");
+    await loadMyxMemory(myxMemoryEnabled);
+  }catch(error){
+    toggle.checked=myxMemoryEnabled;setText("myx-memory-status",error.message);
+  }finally{toggle.disabled=false;}
+});
+el("myx-memory-refresh").addEventListener("click",function(){loadMyxMemory(false);});
+el("myx-memory-delete").addEventListener("click",async function(){
+  if(!window.confirm("Apagar permanentemente as mensagens e lembranças salvas desta conta neste servidor e desativar a memória?"))return;
+  const button=el("myx-memory-delete");button.disabled=true;
+  try{
+    await api("/api/myx/workspace/memory",{method:"DELETE"});
+    myxMemoryEnabled=false;myxMemoryLoaded=true;unifiedChatMessages=[];
+    el("myx-memory-enabled").checked=false;renderUnifiedChat();
+    setText("myx-memory-status","Memória apagada e desativada. Nenhum dado salvo permanece nesta conta neste servidor.");
+    await loadMyxMemory(false);
+  }catch(error){setText("myx-memory-status",error.message);}
+  finally{button.disabled=false;}
+});
 el("unified-chat-form").addEventListener("submit",async function(event){
   event.preventDefault();
   const input=el("unified-chat-input");
@@ -882,14 +953,18 @@ el("unified-chat-form").addEventListener("submit",async function(event){
     if(unifiedChatMessages.length&&unifiedChatMessages[0].role==="assistant")unifiedChatMessages.shift();
     input.value="";
     renderUnifiedChat();
-    setText("unified-chat-feedback","Respondido por "+(result.provider||"MYX CORE")+" · "+(result.duration_ms||0)+" ms · não salvo no servidor.");
+    const storageState=result.persisted?"memória persistente salva":(result.storage_warning||"somente nesta sessão");
+    setText("unified-chat-feedback","Respondido por "+(result.provider||"MYX CORE")+" · "+(result.duration_ms||0)+" ms · "+storageState+".");
+    if(result.persisted)loadMyxMemory(false);
   }catch(error){setText("unified-chat-feedback",error.message);}
   finally{button.disabled=false;button.textContent="Enviar ↗";}
 });
 el("unified-chat-clear").addEventListener("click",function(){
   unifiedChatMessages=[];
   renderUnifiedChat();
-  setText("unified-chat-feedback","Conversa temporária limpa desta aba.");
+  setText("unified-chat-feedback",myxMemoryEnabled
+    ?"Conversa limpa desta aba. A memória persistente continua guardada."
+    :"Conversa temporária limpa desta aba.");
 });
 el("observability-refresh").addEventListener("click",loadObservability);
 el("integration-refresh").addEventListener("click",loadIntegrations);
@@ -908,6 +983,7 @@ loadIntegrations();
 loadObservability();
 loadWorkspacePreferences();
 renderUnifiedChat();
+loadMyxMemory(true);
 })();
 </script>
 </body>
