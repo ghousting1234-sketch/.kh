@@ -523,6 +523,93 @@ class FRSShield(commands.Cog):
             details, discord.Color.orange()
         )
 
+    async def send_welcome(self, member: discord.Member) -> None:
+        guild = member.guild
+        channel = None
+        raw_channel_id = os.getenv("MYX_WELCOME_CHANNEL_ID", "").strip()
+
+        if raw_channel_id.isdigit():
+            candidate = guild.get_channel(int(raw_channel_id))
+            if isinstance(candidate, discord.TextChannel):
+                channel = candidate
+            else:
+                try:
+                    fetched = await self.bot.fetch_channel(int(raw_channel_id))
+                    if isinstance(fetched, discord.TextChannel) and fetched.guild.id == guild.id:
+                        channel = fetched
+                except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                    log.warning("MYX Welcome: não foi possível acessar MYX_WELCOME_CHANNEL_ID no servidor %s.", guild.id)
+
+        if channel is None:
+            welcome_names = {"boas vindas", "welcome", "bem vindos"}
+            for candidate in guild.text_channels:
+                key = normalize(candidate.name).replace("_", " ").replace("-", " ")
+                if key in welcome_names:
+                    channel = candidate
+                    break
+
+        if not isinstance(channel, discord.TextChannel):
+            log.warning("MYX Welcome: canal não encontrado no servidor %s. Configure MYX_WELCOME_CHANNEL_ID ou crie #boas-vindas.", guild.id)
+            return
+
+        rules_channel = None
+        rules_names = {"regras", "regras do servidor", "rules"}
+        for candidate in guild.text_channels:
+            key = normalize(candidate.name).replace("_", " ").replace("-", " ")
+            if key in rules_names:
+                rules_channel = candidate
+                break
+
+        site_url = os.getenv("MYX_SITE_URL", os.getenv("FRS_SITE_URL", "")).strip()
+        banner_url = os.getenv("MYX_WELCOME_BANNER_URL", "").strip()
+        if not banner_url and guild.banner:
+            banner_url = guild.banner.url
+
+        logo_url = os.getenv("MYX_WELCOME_ICON_URL", "").strip()
+        if not logo_url:
+            logo_url = guild.icon.url if guild.icon else (
+                self.bot.user.display_avatar.url if self.bot.user else ""
+            )
+
+        description = (
+            "Você acaba de chegar ao **MYSTRIX OFFICIAL FC** — uma comunidade de futebol "
+            "virtual que vive o competitivo, valoriza o trabalho em equipe e constrói sua "
+            "própria história no **Ragdoll Soccer**.\n\n"
+            "Chegue junto, conheça a estrutura do clube e faça parte dessa jornada."
+        )
+        embed = discord.Embed(
+            title="Bem-vindo(a) ao MYSTRIX, Fearless!",
+            description=description,
+            color=discord.Color.from_rgb(20, 184, 232),
+        )
+        embed.set_author(name="MYSTRIX OFFICIAL FC", icon_url=logo_url or None)
+        if logo_url:
+            embed.set_thumbnail(url=logo_url)
+
+        rules_text = (
+            f"Passe em {rules_channel.mention} para conhecer as regras e entender como nossa comunidade funciona."
+            if rules_channel else
+            "Passe no canal de regras do servidor para conhecer as regras e entender como nossa comunidade funciona."
+        )
+        embed.add_field(name="📜 PRIMEIRO PASSO", value=rules_text, inline=False)
+
+        if site_url.startswith("https://"):
+            club_text = f"[Acesse o site oficial do MYSTRIX]({site_url})"
+        else:
+            club_text = "Acesse o site oficial do MYSTRIX pelo link fixado nos canais do servidor."
+        embed.add_field(name="🌐 CONHEÇA O CLUBE", value=club_text, inline=False)
+
+        if banner_url.startswith(("https://", "http://")):
+            embed.set_image(url=banner_url)
+        embed.set_footer(text="MYSTRIX OFFICIAL FC • Ragdoll Soccer")
+
+        await channel.send(
+            content=f"🎉 {member.mention}, seja bem-vindo(a)!",
+            embed=embed,
+            allowed_mentions=discord.AllowedMentions(users=[member]),
+        )
+        log.info("MYX Welcome: saudação enviada para membro %s no canal %s do servidor %s.", member.id, channel.id, guild.id)
+
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member) -> None:
         await self.send_log(
@@ -532,6 +619,10 @@ class FRSShield(commands.Cog):
             f"Conta criada: <t:{int(member.created_at.timestamp())}:F>",
             discord.Color.green()
         )
+        try:
+            await self.send_welcome(member)
+        except (discord.Forbidden, discord.HTTPException):
+            log.exception("MYX Welcome: Discord recusou o envio no servidor %s.", member.guild.id)
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:
