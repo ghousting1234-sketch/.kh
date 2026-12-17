@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - fix/myx-community-20261217
+      - 'jarvis-*'
   pull_request:
     branches:
       - main
