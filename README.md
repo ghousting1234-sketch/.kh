@@ -38,9 +38,9 @@ As chaves ficam exclusivamente no ambiente do servidor. Nunca envie tokens ou ch
 
 ## Comandos
 
-- `/frs_status`: verifica o estado do bot.
-- `/ghosty pergunta:`: consulta o assistente técnico.
-- `/frs-clube-adicionar`, `/frs-clube-aprovar`, `/frs-clubes`.
+- `!frs_status`: verifica o estado do bot.
+- `!ghosty pergunta:`: consulta o assistente técnico.
+- `!frs-clube-adicionar`, `/frs-clube-aprovar`, `/frs-clubes`.
 - `/frs-jogador-adicionar`.
 - `/frs-clube-imagem`: definir ou atualizar a imagem/escudo do clube.
 - `/frs-jogador-foto`: definir ou atualizar a foto de um jogador.
@@ -98,7 +98,7 @@ Propostas de empréstimo guardam o prazo desde a criação e só ativam o víncu
 
 ## Intents e permissões
 
-O bot utiliza os intents padrão e recebe os cargos do membro no contexto do comando slash. Não precisa ativar Message Content Intent nem Server Members Intent. Conceda somente permissões necessárias para visualizar e responder nos canais autorizados.
+O bot usa comandos com prefixo `!`, portanto o **Message Content Intent** deve estar ativado no Discord Developer Portal. Para receber entradas/saídas de membros e enviar boas-vindas, ative também **Server Members Intent**. Depois disso, defina `MYX_WELCOME_ENABLED=1` na hospedagem. Enquanto a variável estiver em `0` (padrão), o bot permanece online e o evento de boas-vindas fica desativado.\n\nO canal é definido por `MYX_WELCOME_CHANNEL_ID`; se não for informado, o bot procura automaticamente `#boas-vindas` ou `#welcome`. `MYX_WELCOME_BANNER_URL`, `MYX_WELCOME_ICON_URL` e `MYX_SITE_URL` são opcionais. O bot precisa de Ver canal, Enviar mensagens, Incorporar links e, para comandos prefixados, Ler histórico de mensagens.
 
 ## Segurança e escopo
 
