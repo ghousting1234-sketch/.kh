@@ -574,9 +574,14 @@ class FRSCommands(commands.Cog):
 
         try:
             runtime_context = build_myx_runtime_context(guild_id, memory_enabled)
+            memory_context = (
+                memory_module.build_fact_context(guild_id, user_id, pergunta)
+                if memory_enabled and memory_module is not None else ""
+            )
             messages = [
                 {"role": "system", "content": MYX_SYSTEM_PROMPT},
                 {"role": "system", "content": runtime_context},
+                *([{"role": "system", "content": memory_context}] if memory_context else []),
                 *prior_messages,
                 {"role": "user", "content": pergunta},
             ]
@@ -597,9 +602,17 @@ class FRSCommands(commands.Cog):
                 ephemeral=True
             )
 
-    @app_commands.command(name="myx-memoria", description="Gerenciar sua memória pessoal do MYX AI.")
-    @app_commands.describe(acao="Use ativar, desativar, status ou limpar.")
-    async def myx_memory(self, interaction: discord.Interaction, acao: str):
+    @app_commands.command(name="myx-memoria", description="Gerenciar seu histórico e lembranças pessoais do MYX AI.")
+    @app_commands.describe(
+        acao="ativar, desativar, status, lembrar, lembrancas, esquecer ou limpar",
+        conteudo="Texto da lembrança ou ID para esquecer (dependendo da ação).",
+    )
+    async def myx_memory(
+        self,
+        interaction: discord.Interaction,
+        acao: str,
+        conteudo: str | None = None,
+    ):
         if not interaction.guild or not isinstance(interaction.user, discord.Member):
             await interaction.response.send_message("Use este comando dentro de um servidor.", ephemeral=True)
             return
@@ -617,13 +630,15 @@ class FRSCommands(commands.Cog):
             "on": "ativar", "ligar": "ativar", "ativar": "ativar",
             "off": "desativar", "pausar": "desativar", "desativar": "desativar",
             "status": "status", "ver": "status",
-            "limpar": "limpar", "apagar": "limpar", "esquecer": "limpar",
+            "limpar": "limpar", "apagar": "limpar",
+            "lembrar": "lembrar", "salvar": "lembrar",
+            "lembrancas": "lembrancas", "lembranças": "lembrancas", "listar": "lembrancas",
+            "esquecer": "esquecer", "remover": "esquecer",
         }
         action = aliases.get(action)
         if action is None:
             await interaction.response.send_message(
-                "Uso: !myx-memoria ativar, !myx-memoria desativar, "
-                "!myx-memoria status ou !myx-memoria limpar.",
+                "Uso: !myx-memoria ativar|desativar|status|lembrar <texto>|lembrancas|esquecer <id>|limpar.",
                 ephemeral=True
             )
             return
@@ -636,39 +651,84 @@ class FRSCommands(commands.Cog):
             if action == "ativar":
                 memory_module.set_enabled(guild_id, user_id, True)
                 await interaction.response.send_message(
-                    f"🧠 Memória ativada. O MYX poderá usar até {MYX_MEMORY_MESSAGES} mensagens recentes suas "
-                    "neste servidor, inclusive depois de reiniciar. Use !myx-memoria limpar para apagar "
-                    "o histórico salvo ou !myx-memoria desativar para pausar novos registros.",
+                    f"🧠 Memória ativada. O MYX poderá usar até {MYX_MEMORY_MESSAGES} mensagens recentes e suas lembranças salvas explicitamente neste servidor. "
+                    "Use !myx-memoria lembrar <texto> para guardar uma informação não sensível, lembrancas para consultar ou limpar para apagar tudo.",
                     ephemeral=True
                 )
             elif action == "desativar":
                 memory_module.set_enabled(guild_id, user_id, False)
                 await interaction.response.send_message(
-                    "Memória pausada. Nenhuma conversa nova será salva; o histórico existente continua guardado "
-                    "até você usar !myx-memoria limpar.",
+                    "Memória pausada. Nenhuma conversa nova será salva e as lembranças não serão usadas. "
+                    "O conteúdo existente permanece guardado até !myx-memoria limpar.",
+                    ephemeral=True
+                )
+            elif action == "lembrar":
+                if not conteudo or not conteudo.strip():
+                    await interaction.response.send_message(
+                        "Informe o que devo guardar. Exemplo: !myx-memoria lembrar meu projeto atual é o MYSTRIX.",
+                        ephemeral=True
+                    )
+                    return
+                fact_id = memory_module.save_fact(guild_id, user_id, conteudo)
+                await interaction.response.send_message(
+                    f"🧠 Lembrança salva com ID **{fact_id}**. Ela só será usada quando for relevante às suas perguntas.",
+                    ephemeral=True
+                )
+            elif action == "lembrancas":
+                facts = memory_module.list_facts(guild_id, user_id)
+                if not facts:
+                    await interaction.response.send_message(
+                        "Não há lembranças salvas. Ative a memória e use !myx-memoria lembrar <texto>.",
+                        ephemeral=True
+                    )
+                    return
+                lines = [
+                    f"**{int(fact['id'])} · {fact['category']}** — {fact['content']}"
+                    for fact in facts
+                ]
+                await interaction.response.send_message(
+                    "🧠 **Suas lembranças salvas**\n" + "\n".join(lines),
+                    ephemeral=True,
+                    allowed_mentions=discord.AllowedMentions.none(),
+                )
+            elif action == "esquecer":
+                if not conteudo or not conteudo.strip().isdigit():
+                    await interaction.response.send_message(
+                        "Informe o ID numérico. Use !myx-memoria lembrancas para listar.",
+                        ephemeral=True
+                    )
+                    return
+                removed = memory_module.delete_fact(guild_id, user_id, int(conteudo.strip()))
+                await interaction.response.send_message(
+                    "Lembrança removida." if removed else "Não encontrei essa lembrança na sua memória.",
                     ephemeral=True
                 )
             elif action == "limpar":
-                removed = memory_module.clear_history(guild_id, user_id)
+                removed = memory_module.clear_memory(guild_id, user_id)
                 for history_key in list(myx_histories):
                     if history_key[0] == guild_id and history_key[2] == user_id:
                         myx_histories.pop(history_key, None)
                 await interaction.response.send_message(
-                    f"Histórico pessoal apagado: {removed} mensagem(ns) removida(s).",
+                    f"Memória pessoal apagada: {removed['messages']} mensagens e {removed['facts']} lembranças removidas.",
                     ephemeral=True
                 )
             else:
                 enabled = memory_module.is_enabled(guild_id, user_id)
                 count = len(memory_module.load_history(guild_id, user_id, limit=40))
+                facts_count = len(memory_module.list_facts(guild_id, user_id))
                 state = "🟢 ativada" if enabled else "⚪ desativada"
                 await interaction.response.send_message(
-                    f"Memória pessoal: {state}. Histórico salvo: {count} mensagem(ns).",
+                    f"Memória pessoal: {state}. Histórico salvo: {count} mensagem(ns). Lembranças: {facts_count}.",
                     ephemeral=True
                 )
+        except PermissionError as exc:
+            await interaction.response.send_message(str(exc), ephemeral=True)
+        except ValueError as exc:
+            await interaction.response.send_message(str(exc), ephemeral=True)
         except Exception as exc:
-            log.error("Falha ao gerenciar memória MYX: %s", type(exc).__name__)
+            log.warning("Não foi possível gerenciar a memória MYX: %s", type(exc).__name__)
             await interaction.response.send_message(
-                "Não consegui acessar a memória agora. O histórico não foi alterado.",
+                "Não consegui atualizar a memória agora. Tente novamente mais tarde.",
                 ephemeral=True
             )
 
