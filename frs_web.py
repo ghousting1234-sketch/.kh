@@ -712,7 +712,7 @@ async def myx_workspace_chat(request: web.Request) -> web.Response:
         import myx_workspace
         result = await myx_workspace.run_stateless_chat(
             _guild_id(), _myx_actor_id(user),
-            data.get("message", ""), request.get("myx_trace_id", ""),
+            data.get("messages", data.get("message", "")), request.get("myx_trace_id", ""),
         )
     except myx_workspace.WorkspaceError as exc:
         raise web.HTTPBadRequest(text=str(exc))
