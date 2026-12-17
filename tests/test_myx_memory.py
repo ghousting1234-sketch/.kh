@@ -37,6 +37,21 @@ class MyxMemoryStoreTests(unittest.TestCase):
             ],
         )
 
+    def test_append_exchange_if_enabled_only_writes_after_opt_in(self) -> None:
+        self.assertFalse(
+            myx_memory.append_exchange_if_enabled(100, 200, "A", "B")
+        )
+        myx_memory.set_enabled(100, 200, True)
+        self.assertTrue(
+            myx_memory.append_exchange_if_enabled(100, 200, "A", "B")
+        )
+        self.assertEqual(len(myx_memory.load_history(100, 200)), 2)
+        myx_memory.set_enabled(100, 200, False)
+        self.assertFalse(
+            myx_memory.append_exchange_if_enabled(100, 200, "C", "D")
+        )
+        self.assertEqual(len(myx_memory.load_history(100, 200)), 2)
+
     def test_history_is_isolated_by_server_and_user(self) -> None:
         myx_memory.append_exchange(100, 200, "Servidor A", "Resposta A")
         myx_memory.append_exchange(101, 200, "Servidor B", "Resposta B")
