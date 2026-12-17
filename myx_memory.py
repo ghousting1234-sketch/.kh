@@ -21,7 +21,7 @@ _SENSITIVE_FACT_PATTERNS = (
     re.compile(r"(?i)\b(?:cpf|rg|passaporte|senha|password|token|api[_ -]?key|chave privada|código de recuperação)\b"),
     re.compile(r"(?i)\b(?:cartão de crédito|cartão bancário|cvv|conta bancária|pix|dados bancários)\b"),
     re.compile(r"(?i)\b(?:meu endereço|moro na rua|meu telefone|meu celular|minha data de nascimento|meu diagnóstico|minha medicação)\b"),
-    re.compile(r"(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b"),
+    re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
     re.compile(r"(?i)\b(?:rua|avenida|travessa)\s+[A-ZÀ-Ú0-9][\wÀ-ú .'-]{3,}\s*,?\s*(?:n[º°.]?\s*)?\d{1,5}\b"),
 )
 _TOKEN_RE = re.compile(r"[a-z0-9À-ÿ]{3,}", re.IGNORECASE)
