@@ -301,12 +301,14 @@ async def run_stateless_chat(
     if memory_enabled:
         try:
             import myx_memory
-            # Respect an opt-out that happens while the model request is running.
-            if myx_memory.is_enabled(guild_id, owner_id):
-                myx_memory.append_exchange(
-                    guild_id, owner_id, latest_question, answer
+            # The check and insert share one transaction, closing the opt-out race.
+            persisted = myx_memory.append_exchange_if_enabled(
+                guild_id, owner_id, latest_question, answer
+            )
+            if not persisted:
+                storage_warning = (
+                    "A memória foi desativada antes do salvamento; nada foi gravado."
                 )
-                persisted = True
         except Exception:
             storage_warning = (
                 "A resposta foi gerada, mas não foi possível salvá-la na memória."
