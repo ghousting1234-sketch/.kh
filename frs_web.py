@@ -668,6 +668,62 @@ async def myx_observability_overview(request: web.Request) -> web.Response:
     return web.json_response(data, headers={"Cache-Control": "no-store, private"})
 
 
+async def myx_workspace_preferences(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    import myx_workspace
+    prefs = myx_workspace.get_preferences(_guild_id(), _myx_actor_id(user))
+    return web.json_response(prefs, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_save_workspace_preferences(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    try:
+        data = await request.json()
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="Envie um objeto JSON válido.")
+    if not isinstance(data, dict):
+        raise web.HTTPBadRequest(text="O corpo precisa ser um objeto JSON.")
+    try:
+        import myx_workspace
+        prefs = myx_workspace.save_preferences(
+            _guild_id(), _myx_actor_id(user),
+            theme=data.get("theme", ""),
+            density=data.get("density", ""),
+            visible_modules=data.get("visible_modules"),
+        )
+    except myx_workspace.WorkspaceError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    return web.json_response(prefs, headers={"Cache-Control": "no-store, private"})
+
+
+async def myx_workspace_chat(request: web.Request) -> web.Response:
+    user, _ = await _discord_member(request)
+    _check_same_origin(request)
+    if request.content_length is not None and request.content_length > 8 * 1024:
+        raise web.HTTPRequestEntityTooLarge(max_size=8 * 1024, actual_size=request.content_length)
+    try:
+        data = await request.json()
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="Envie um objeto JSON válido.")
+    if not isinstance(data, dict):
+        raise web.HTTPBadRequest(text="O corpo precisa ser um objeto JSON.")
+    try:
+        import myx_workspace
+        result = await myx_workspace.run_stateless_chat(
+            _guild_id(), _myx_actor_id(user),
+            data.get("message", ""), request.get("myx_trace_id", ""),
+        )
+    except myx_workspace.WorkspaceError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    except myx_workspace.WorkspaceUnavailable as exc:
+        raise web.HTTPServiceUnavailable(text=str(exc))
+    except Exception as exc:
+        log.warning("Falha no chat Unified MYX (%s).", type(exc).__name__)
+        raise web.HTTPInternalServerError(text="Não foi possível concluir a mensagem.")
+    return web.json_response({"message": result}, headers={"Cache-Control": "no-store, private"})
+
+
 async def admin_me(request: web.Request) -> web.Response:
     user, roles = await _discord_member(request)
     avatar = user.get("avatar")
@@ -2904,6 +2960,8 @@ def create_app(discord_bot=None) -> web.Application:
     myx_integrations.ensure_schema()
     import myx_observability
     myx_observability.ensure_schema()
+    import myx_workspace
+    myx_workspace.ensure_schema()
     app["frs_started_at"] = time.time()
     reports_module = __import__("frs_reports")
     reports_module.ensure_schema()
@@ -2959,6 +3017,9 @@ def create_app(discord_bot=None) -> web.Application:
     app.router.add_get("/api/myx/integrations", myx_integrations_status)
     app.router.add_post("/api/myx/integrations/check", myx_check_integration)
     app.router.add_get("/api/myx/observability", myx_observability_overview)
+    app.router.add_get("/api/myx/workspace/preferences", myx_workspace_preferences)
+    app.router.add_put("/api/myx/workspace/preferences", myx_save_workspace_preferences)
+    app.router.add_post("/api/myx/workspace/chat", myx_workspace_chat)
     app.router.add_get("/jogador/{player_id}", player_page)
     app.router.add_get("/time/{club_id}", public_club_page)
     app.router.add_get("/api/clubs/{club_id}/profile", public_club_profile)
