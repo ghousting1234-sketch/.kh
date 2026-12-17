@@ -101,6 +101,20 @@ intents.guilds = True
 intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 
+@bot.tree.error
+async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError):
+    """Evita 'O aplicativo não respondeu' quando o comando explode."""
+    log.exception("Slash error em /%s: %s", getattr(interaction.command, "name", "?"), error)
+    msg = f"Erro no comando: `{type(error).__name__}: {error}`"
+    try:
+        if interaction.response.is_done():
+            await interaction.followup.send(msg, ephemeral=True)
+        else:
+            await interaction.response.send_message(msg, ephemeral=True)
+    except Exception:
+        log.exception("falha ao avisar erro de slash")
+
+
 def member_is_authorized(member: discord.Member) -> bool:
     member_roles = {normalized(role.name) for role in member.roles}
     return bool(member_roles.intersection(GHOSTY_ROLE_NAMES))
@@ -618,23 +632,6 @@ async def migrate_legacy_myx_panels():
     log.info("Migração MYSTRIX finalizada: %s mensagens atualizadas; %s mensagens do bot verificadas; %s canais sem acesso ao histórico.", updated, scanned, inaccessible)
 
 @bot.event
-async def on_interaction(interaction: discord.Interaction):
-    name = getattr(getattr(interaction, "command", None), "name", None)
-    log.info("Interação recebida: tipo=%s comando=%s usuário=%s servidor=%s", interaction.type.name, name, interaction.user, interaction.guild_id)
-
-@bot.tree.error
-async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError):
-    log.error("Erro no comando /%s: %r", getattr(interaction.command, "name", "?"), error, exc_info=error)
-    msg = "Não consegui executar este comando agora. Tente novamente em instantes."
-    try:
-        if interaction.response.is_done():
-            await interaction.followup.send(msg, ephemeral=True)
-        else:
-            await interaction.response.send_message(msg, ephemeral=True)
-    except discord.HTTPException:
-        pass
-
-@bot.event
 async def on_ready():
     global commands_synced
     log.info("MYSTRIX OFFICIAL FC conectado como %s | servidores: %s",
@@ -647,14 +644,20 @@ async def on_ready():
     if not commands_synced:
         try:
             guild_id = os.getenv("FRS_GUILD_ID", "").strip()
-            # Sincroniza slash commands (não apaga a árvore — todos os cogs ficam ativos).
+            names = sorted({c.name for c in bot.tree.get_commands()})
+            log.info("Slash na árvore antes do sync (%s): %s", len(names), ", ".join(names[:40]) + ("..." if len(names) > 40 else ""))
+            boost_names = [n for n in names if n.startswith("boost")]
+            log.info("Comandos boost na árvore: %s", boost_names or "NENHUM — BoostCog não carregou")
             if guild_id.isdigit():
                 target_guild = discord.Object(id=int(guild_id))
                 synced = await bot.tree.sync(guild=target_guild)
-                log.info("Comandos slash sincronizados no servidor %s: %s", guild_id, len(synced))
-            else:
-                synced = await bot.tree.sync()
-                log.info("Comandos slash globais sincronizados: %s", len(synced))
+                log.info("Sync guild %s: %s comandos", guild_id, len(synced))
+            # também global (pode demorar a propagar)
+            try:
+                synced_g = await bot.tree.sync()
+                log.info("Sync global: %s comandos", len(synced_g))
+            except Exception:
+                log.exception("Sync global falhou (guild sync pode bastar)")
             commands_synced = True
         except Exception:
             log.exception("Não foi possível sincronizar os comandos /. O bot continuará online.")
@@ -677,6 +680,33 @@ async def main():
             web_runner = await start_web_server(bot)
         except Exception:
             log.exception("MYX Web/DB startup failed.")
+
+        # BOOST primeiro (garante /boost* na árvore mesmo se FRS falhar depois)
+        if os.getenv("ENABLE_BOOST_COMMANDS", "1").strip().lower() not in {"0", "false", "no"}:
+            try:
+                import sys
+                from pathlib import Path as _Path
+                integ = str(_Path(__file__).resolve().parent / "plugins" / "codenexus_integration")
+                if integ not in sys.path:
+                    sys.path.insert(0, integ)
+                import boost_cog
+                await boost_cog.setup(bot)
+                log.info("Plugin carregado: BoostCog (prioridade)")
+            except Exception:
+                log.exception("Falha ao carregar BoostCog.")
+
+        if os.getenv("ENABLE_EXTRA_PLUGIN_COGS", "1").strip().lower() not in {"0", "false", "no"}:
+            try:
+                import sys
+                from pathlib import Path as _Path
+                integ = str(_Path(__file__).resolve().parent / "plugins" / "codenexus_integration")
+                if integ not in sys.path:
+                    sys.path.insert(0, integ)
+                import extra_cogs
+                await extra_cogs.setup(bot)
+                log.info("Plugins extras carregados: extra_cogs (prioridade)")
+            except Exception:
+                log.exception("Falha ao carregar extra_cogs.")
 
         # Carrega todos os módulos FRS com setup()/Cog + plugins integrados.
         # Defina DISABLE_EXTRA_FRS_COGS=1 para voltar ao modo mínimo (core+identity).
@@ -726,33 +756,6 @@ async def main():
             log.exception("Falha ao carregar FRSCommands.")
 
         # Plugin boost (discord-boost-bot / ny-boost) — comandos /boost, /boost-stock, etc.
-        if os.getenv("ENABLE_BOOST_COMMANDS", "1").strip().lower() not in {"0", "false", "no"}:
-            try:
-                import sys
-                from pathlib import Path as _Path
-                integ = str(_Path(__file__).resolve().parent / "plugins" / "codenexus_integration")
-                if integ not in sys.path:
-                    sys.path.insert(0, integ)
-                import boost_cog
-                await boost_cog.setup(bot)
-                log.info("Plugin carregado: BoostCog")
-            except Exception:
-                log.exception("Falha ao carregar BoostCog.")
-
-        # Ellen, Cloudleaks, Fyaa, Condo, Leak-sender, Amy, selfbot-info
-        if os.getenv("ENABLE_EXTRA_PLUGIN_COGS", "1").strip().lower() not in {"0", "false", "no"}:
-            try:
-                import sys
-                from pathlib import Path as _Path
-                integ = str(_Path(__file__).resolve().parent / "plugins" / "codenexus_integration")
-                if integ not in sys.path:
-                    sys.path.insert(0, integ)
-                import extra_cogs
-                await extra_cogs.setup(bot)
-                log.info("Plugins extras carregados: extra_cogs")
-            except Exception:
-                log.exception("Falha ao carregar extra_cogs.")
-
         try:
             await register_prefix_commands()
         except Exception:
