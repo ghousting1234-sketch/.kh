@@ -2,9 +2,17 @@ name: JARVIS GENESIS Android APK
 on:
   push:
     branches: [main]
+    paths:
+      - '.jarvis-payload/**'
+      - '.jarvis-overlay/**'
+      - '.github/workflows/android-apk.yml'
+      - 'README.md'
   workflow_dispatch:
   pull_request:
     branches: [main]
+    paths:
+      - '.jarvis-payload/**'
+      - '.jarvis-overlay/**'
 
 permissions:
   contents: read
@@ -48,11 +56,11 @@ jobs:
           python -m compileall -q app tests
           python -m unittest discover -s tests -v
       - name: Build debug APK
-        run: gradle --no-daemon -p source/JARVIS-GENESIS assembleDebug -PjarvisCoreUrl="${{ vars.JARVIS_CORE_URL || 'https://core-not-deployed.invalid' }}"
+        run: gradle --no-daemon -p source/JARVIS-GENESIS assembleDebug -PjarvisCoreUrl="https://web-production-995f3f24.up.railway.app"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-2.4-debug-apk
+          name: jarvis-genesis-2.4-connected-apk
           path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
