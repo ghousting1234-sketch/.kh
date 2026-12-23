@@ -1,0 +1,19 @@
+--- a/app/src/main/java/com/jarvis/genesis/OverlayService.kt
++++ b/app/src/main/java/com/jarvis/genesis/OverlayService.kt
+@@ -26,6 +26,7 @@
+ import android.view.inputmethod.InputMethodManager
+ import android.content.Context
+ import android.widget.EditText
++import android.widget.FrameLayout
+ import android.widget.LinearLayout
+ import android.widget.ScrollView
+ import android.widget.TextView
+@@ -119,7 +120,7 @@
+             orientation = LinearLayout.VERTICAL
+             setPadding(dp(10), dp(7), dp(10), dp(7))
+         }
+-        scroll.addView(transcript, ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
++        scroll.addView(transcript, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+ 
+         val bottom = LinearLayout(this).apply {
