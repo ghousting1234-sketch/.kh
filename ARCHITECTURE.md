@@ -1,46 +1,44 @@
-# JARVIS GENESIS — Architecture (Phase 3 source)
+# JARVIS GENESIS — Architecture (Phase 4 Neural Core)
 
-Snapshot: 22 December 2026 (BRT). Base repository: ghousting1234-sketch/.kh. Development branch: jarvis-genesis/phase-3-private-api. Android package: com.jarvis.genesis, version 2.4.0.
+Snapshot: Phase 4 development branch. Base repository: ghousting1234-sketch/.kh. Development branch: jarvis-genesis/phase-4-neural-core. Android package: com.jarvis.genesis, version 2.4.0.
 
 ## Source packaging
 
-The root repository stores the original source archive as XZ data split across .jarvis-payload/part-00.b64 through part-15.b64. The root Dockerfile and GitHub Actions workflow reconstruct this source and apply two patches in order:
-1. .jarvis-overlay/updates.patch.xz — existing source overlay.
-2. .jarvis-overlay/phase3.patch.xz.b64 — private API hardening changes.
+The root repository stores the original source archive as XZ data split across .jarvis-payload/part-00.b64 through part-15.b64. Root Dockerfile and GitHub Actions reconstruct the archive and apply, in order:
+1. .jarvis-overlay/updates.patch.xz — initial source overlay.
+2. .jarvis-overlay/phase3.patch.xz.b64 — private API hardening.
+3. .jarvis-overlay/phase4.patch.xz.b64 — modular Neural Core.
 
-The Base64/XZ packaging is not encryption or source protection. The repository is public.
+Base64/XZ packaging is not encryption or source protection. The repository is public.
 
 ## Android app
 
 The app remains the native Kotlin 2.4.0 implementation:
-- MainActivity: Hub with Núcleo, Ajustes and Conversa panels; reactor visual; user-initiated speech input and text-to-speech.
+- MainActivity: Hub with Núcleo, Ajustes and Conversa; reactor visual; user-initiated voice input and text-to-speech.
 - OverlayService: user-started foreground overlay bubble using WindowManager and TYPE_APPLICATION_OVERLAY.
 - CoreApiClient: existing /health, /v1/pair and /v1/chat calls.
 - ChatLogStore and SecretStore: AES-GCM local storage backed by Android Keystore.
 
-The app was not changed in Phase 3. It still uses legacy /v1/pair, which remains supported. Android key management and remote history deletion UI are not connected yet. Physical Moto G20 overlay/chat validation is still pending.
+The Android source was not changed in Phase 4. The app still uses legacy /v1/pair, which remains supported. Android key management and remote history deletion UI are not connected. Physical Moto G20 overlay/chat validation is still pending.
 
 ## Private Core API
 
-The backend remains a FastAPI service in server/app/main.py, with a local Ollama adapter, SQLite storage and AES-GCM message/memory encryption.
+The backend is FastAPI with SQLite storage and AES-GCM message/memory encryption. Phase 3 added revocable device keys, persistent rate limits, metadata audit events, and separate server-side memory/history deletion.
 
-Phase 3 adds:
-- A canonical POST /v1/auth/pair route while preserving POST /v1/pair for Android 2.4 compatibility.
-- A device_keys table that stores HMAC token digests, not raw API keys.
-- Per-device key listing, creation, rotation and revocation.
-- A migration that transfers existing devices.token_hash values into device_keys on database initialization, preserving existing enrollments.
-- SQLite-backed rate_limits for pairing attempts and authenticated per-device requests.
-- Metadata-only audit_events for key/memory lifecycle operations.
-- Pairing code is no longer printed in app logs; it is kept in pairing.code with restrictive file permissions.
-- Individual memory deletion and separate DELETE /v1/memory vs DELETE /v1/history semantics.
+Phase 4 separates model interaction into app/neural:
+- config.py validates inference/context settings.
+- providers.py defines the provider protocol, normalized replies and typed provider errors; OllamaProvider implements the protocol.
+- context.py bounds history and memory context and prevents persisted roles other than user/assistant from entering the model context. Retrieved memory is JSON-quoted and labeled as untrusted data.
+- core.py coordinates retrieval, provider inference and successful-turn persistence.
+- main.py wires the module into FastAPI and exposes authenticated GET /v1/neural/status.
 
-Current default limits are five active keys per device and 120 authenticated requests per minute. Pairing allows six attempts per ten-minute window per source address. Limits are configurable with environment variables.
+POST /v1/chat remains backward compatible. GET /health now delegates to the same provider health check. Model connection/HTTP errors return 503; malformed/empty provider replies return 502. Failed model calls do not persist a completed chat turn.
 
-The rate limiter is persisted in SQLite and suited to the current single-service deployment. A distributed store and cross-worker atomic pairing are still needed before horizontal scaling.
+## Current model and resources
 
-## Current model
+Only Ollama is implemented as an inference adapter. Production Docker keeps qwen2.5:0.5b, a small pretrained open model, on the existing service. It is not a model trained from scratch. The existing Railway service is limited to approximately 1 vCPU and 1 GB RAM, so response quality and speed remain constrained.
 
-The production Dockerfile configures Ollama with qwen2.5:0.5b. This is an open model adapter, not a model trained from scratch. Railway currently allocates around 1 vCPU and 1 GB RAM, which constrains inference quality and speed.
+Production Neural Core defaults: 4096 context tokens, 16 history messages, 16000 history characters and 4000 memory characters. Each can be tuned with JARVIS_* environment settings.
 
 ## Deployment scope
 
@@ -49,9 +47,9 @@ The production Dockerfile configures Ollama with qwen2.5:0.5b. This is an open m
 - Healthcheck: /health.
 - Existing persistent volume myx-frs-data mounted at /mnt/frs-data.
 - JARVIS data path: /mnt/frs-data/jarvis.
-- Separate Discord.bot project and service remain outside this branch.
-- This Phase 3 branch was tested in GitHub Actions but has not been merged to main or deployed to Railway.
+- Separate Discord.bot project/service remain outside this branch.
+- Phase 4 is a development branch tested by CI; it has not been merged into main or deployed to Railway.
 
 ## Still target-state, not implemented
 
-Real GitHub/Railway OAuth connectors, Roblox desktop bridge, semantic memory, sessions/export, task planning, controlled tool execution, Forge, Guardian, Android remote key management, release signing and physical-device acceptance remain future work.
+A second real model provider, vector/semantic memory, conversation sessions/export, task planning, tool execution, Forge, Guardian, GitHub/Railway OAuth, Roblox desktop bridge, Android remote key management, signed release APK and physical-device acceptance remain future work.
