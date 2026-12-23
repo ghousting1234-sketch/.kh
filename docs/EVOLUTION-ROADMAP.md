@@ -1,49 +1,45 @@
 # JARVIS GENESIS — Plano de 12 evoluções e 19 fases
 
-**Regra de status:** somente código com testes e build aprovados é concluído. PR aberta ou validação local não equivale a produção.
+**Contagem do programa:** 12 evoluções (versões 2.3 a 3.4), distribuídas em 19 fases técnicas (8 a 26). Cada fase só passa a concluída com código, testes e build comprovados.
 
-## Evoluções já construídas nesta sequência
-
-| Evolução | Fase | Entrega | Evidência |
+## 12 evoluções
+| Evolução | Fases | Tema | Estado atual |
 |---|---:|---|---|
-| 2.8 | 8 | Saúde real do modelo + reator Canvas animado | 36 testes + CI + APK |
-| 2.9 | 9 | Streaming de respostas SSE | 41 testes + CI + APK |
-| 3.0 | 10 | Cancelamento de geração | CI + APK |
-| 3.1 | 11 | Telemetria neural agregada e privada | 42 testes + CI + APK |
-| 3.2 | 12 | Fila de inferência com limite | 43 testes + CI + APK |
-| 3.3 | 13 | Heartbeats de progresso durante streaming | 44 testes locais; CI pendente |
+| 2.3 | 1–2 | Hub Android, histórico local protegido e pareamento | Base existente |
+| 2.4 | 3–4 | API privada e núcleo neural modular | Implementada na branch de desenvolvimento |
+| 2.5 | 5–6 | Reasoning, Mini Chat e File Forge | Implementada na branch de desenvolvimento |
+| 2.6 | 7 | Classificação adaptativa rápida/aprofundada | Implementada na branch de desenvolvimento |
+| 2.7 | 8 | Saúde real do modelo e reator Canvas animado | CI aprovado; APK gerado |
+| 2.8 | 9 | Streaming progressivo via SSE | CI aprovado; APK gerado |
+| 2.9 | 10 | Cancelamento controlado da geração | CI aprovado; APK gerado |
+| 3.0 | 11 | Telemetria privada de inferência | CI aprovado; APK gerado |
+| 3.1 | 12 | Fila de inferência limitada | CI aprovado; APK gerado |
+| 3.2 | 13 | Heartbeats durante espera por tokens | CI aprovado; APK gerado |
+| 3.3 | 14 | Recuperação de cold-start e status de download | Implementação local; CI pendente |
+| 3.4 | 15–19 | Sessões, memória, workspace, ferramentas autorizadas e release | Planejada |
 
-## As 12 evoluções / 19 fases de implementação
+## 19 fases técnicas
+| Fase | Entrega | Estado |
+|---:|---|---|
+| 8 | Saúde real API/Ollama/modelo + reator animado | CI aprovado |
+| 9 | Streaming de tokens SSE | CI aprovado |
+| 10 | Cancelamento do stream e proteção do histórico | CI aprovado |
+| 11 | Telemetria agregada e privada | CI aprovado |
+| 12 | Fila limitada e rejeição rápida de sobrecarga | CI aprovado |
+| 13 | Heartbeats de progresso em streams silenciosos | CI aprovado |
+| 14 | Estado cold-start, timeout de inicialização e retry limitado | Implementação local; CI pendente |
+| 15 | Sessões de conversa independentes | Planejada |
+| 16 | Arquivo, busca, exportação e exclusão de sessões | Planejada |
+| 17 | Memória semântica opcional com controles de exclusão | Planejada |
+| 18 | Workspace isolado por projeto | Planejada |
+| 19 | Registro de ferramentas com escopos mínimos | Planejada |
 
-Os próximos itens são plano, não funcionalidades prometidas como prontas. Os itens 1–6 correspondem às fases 8–13 já executadas ou em validação; os itens 7–19 são as próximas entregas:
+As próximas fases complementares — autorização, execução verificada, tarefas, conectores, workbench e release — serão implementadas dentro do marco 3.4, sem serem apresentadas como já prontas.
 
-| # | Evolução | Fase | Objetivo | Estado |
-|---:|---|---:|---|---|
-| 1 | Neural Health | 8 | Diagnóstico real de API/Ollama/modelo e reator animado | CI aprovado |
-| 2 | Streaming | 9 | Tokens progressivos por SSE | CI aprovado |
-| 3 | Streaming Controls | 10 | Cancelar geração sem gravar resposta parcial | CI aprovado |
-| 4 | Neural Telemetry | 11 | Latência, fila e falhas sem conteúdo privado | CI aprovado |
-| 5 | Bounded Queue | 12 | Limitar concorrência e rejeitar sobrecarga cedo | CI aprovado |
-| 6 | Runtime Feedback | 13 | Heartbeat de progresso durante espera por tokens | CI pendente |
-| 7 | Cold Start Recovery | 14 | Distinguir download, inicialização e inferência; recuperação com backoff | Planejada |
-| 8 | Session Core | 15 | Sessões independentes e troca de conversa confiável | Planejada |
-| 9 | Session Archive | 16 | Busca/exportação/remoção de históricos por sessão | Planejada |
-| 10 | Semantic Memory | 17 | Memória semântica opcional com exclusão verificável | Planejada |
-| 11 | Project Workspace | 18 | Workspace de projeto com inspeção seletiva e isolamento | Planejada |
-| 12 | Tool Registry | 19 | Registro de ferramentas com escopos mínimos | Planejada |
-| 13 | Permission Gate | 20 | Confirmação de ações externas e política de permissões | Planejada |
-| 14 | Verified Execution | 21 | Execução transacional e confirmação do resultado real | Planejada |
-| 15 | Task History | 22 | Histórico e retomada segura de tarefas | Planejada |
-| 16 | Connectors | 23 | OAuth/conectores GitHub e Railway opcionais | Planejada |
-| 17 | Developer Workbench | 24 | Gerar, testar e empacotar projetos em ambiente isolado | Planejada |
-| 18 | Reliability & Privacy | 25 | Testes de bateria/rede, auditoria e hardening | Planejada |
-| 19 | Release & Recovery | 26 | APK release assinado, recuperação e aceite Moto G20 | Planejada |
-
-## Limites técnicos e proteção
-
-- Streaming e heartbeats melhoram feedback/transportes, não velocidade ou inteligência do modelo.
-- Uma fila limitada protege o serviço rejeitando excesso de solicitações; não aumenta CPU/RAM.
-- Ferramentas futuras devem ter escopos mínimos, confirmação do usuário e verificação da resposta real.
-- CI verde não substitui teste físico no Moto G20 nem teste de inferência em Railway.
-- Não alterar `main`, Railway produção, volume `myx-frs-data` em `/mnt/frs-data` ou projeto `Discord.bot` sem autorização explícita.
-- O reator nesta fase é desenhado em Canvas; imagem externa existente do JARVIS ainda não foi adicionada, pois não há arquivo de imagem original validado no branch.
+## Limites e segurança
+- Streaming e heartbeats melhoram visibilidade e transporte; não aumentam velocidade ou inteligência do modelo.
+- Uma fila limitada protege o serviço rejeitando carga excedente; não cria CPU/RAM.
+- Ferramentas externas futuras exigem escopos mínimos, confirmação explícita e verificação do resultado real.
+- CI verde não substitui teste físico no Moto G20 nem verificação de inferência em Railway.
+- Não alterar `main`, Railway produção, volume `myx-frs-data` em `/mnt/frs-data` ou o projeto `Discord.bot` sem autorização explícita.
+- O reator da fase 8 é desenhado em Canvas. Não há uma imagem externa original do JARVIS incorporada como arquivo até existir um arquivo-fonte validado.
