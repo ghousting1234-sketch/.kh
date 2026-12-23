@@ -1,5 +1,14 @@
 # Changelog
 
+## Phase 9 — Streaming Neural Responses
+
+- Ollama generation streams NDJSON chunks from `/api/chat`.
+- Added an authenticated FastAPI `POST /v1/chat/stream` endpoint using Server-Sent Events.
+- Android chat shows each text chunk as it arrives.
+- Preserves adaptive fast/deep selection, timeout budgets, queue bounds and planning compatibility.
+- Interrupted streams are not stored as completed exchanges.
+- Adds provider, endpoint authentication, SSE event and interrupted-stream regression tests.
+
 ## Phase 8 — Neural health diagnostics + animated reactor
 
 - Replaced the Core screen's static reactor display with a native animated Canvas renderer and active-generation state.
@@ -33,8 +42,7 @@ Implemented in the Phase 4 backend patch:
 
 - A separately trained language model or a second provider adapter.
 - Semantic/vector memory and conversation session/export features.
-- Task planner, controlled tool executor, Forge and Guardian.
+- General tool executor with scoped permissions and confirmation.
 - Real GitHub/Railway OAuth connectors and Roblox Studio desktop bridge.
-- Android remote key-management/history deletion UI.
 - Overlay recovery and physical Moto G20 acceptance.
 - Signed release APK.
