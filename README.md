@@ -1,31 +1,23 @@
-# JARVIS GENESIS 3.0 — Neural Health, Streaming & Cancellation
+# JARVIS GENESIS 3.2 — Neural Runtime Reliability
 
-Projeto Android nativo com API privada JARVIS Core. O nome e a identidade do produto permanecem **JARVIS GENESIS**.
+JARVIS GENESIS é um app Android nativo com API privada JARVIS Core. O nome oficial permanece **JARVIS GENESIS**.
 
-## Phase 10 development branch
+## Entregas nas fases de runtime
 
-- Branch: `jarvis-genesis/phase-10-stream-cancellation`.
-- Android app version: `3.0.0`.
-- Includes the Phase 8 truthful model health and animated Canvas reactor.
-- Includes Phase 9 incremental SSE chat.
-- Adds user-controlled cancellation of a live streaming generation.
-- Stops the active HTTP connection and interrupts the worker thread.
-- Does not persist interrupted partial output as a completed assistant turn.
-- The structured `planejar:` workflow is non-streaming and therefore has no fake cancel button.
-- All changes remain isolated from `main` and Railway production pending review.
+- **2.8 / Phase 8:** diagnóstico real de disponibilidade de API/Ollama/modelo e reator holográfico animado desenhado em Canvas nativo.
+- **2.9 / Phase 9:** streaming de tokens via SSE; texto surge progressivamente no chat.
+- **3.0 / Phase 10:** botão Parar cancela o fluxo de rede e não salva respostas interrompidas como concluídas.
+- **3.1 / Phase 11:** telemetria privada, agregada e limitada, sem armazenar prompts, respostas, IDs ou credenciais.
+- **3.2 / Phase 12:** fila de inferência com limite configurável; sobrecarga é rejeitada imediatamente em vez de acumular esperas sem limite.
 
-## Cancellation semantics
+## Garantias e limites
 
-During an ordinary streaming reply, the send button changes to `Parar`. Pressing it disconnects the active connection and interrupts the request worker. The API streaming iterator unwinds and releases the inference lock. The user may still see already rendered partial text in the current screen, but it is not written to persistent history as a finished response. Leaving/destroying the Activity also cancels a live stream.
+A API expõe status real do daemon e do modelo. A telemetria fica na memória do processo, em janela de 64 eventos, e somente o endpoint autenticado a expõe. O limite padrão da fila é uma geração ativa e até duas solicitações aguardando; o limite pendente pode ser configurado entre 0 e 16 via `JARVIS_MAX_PENDING_REQUESTS`.
 
-## Validation
+Streaming melhora a responsividade percebida, não acelera o cálculo do modelo. Limitar a fila protege memória/latência rejeitando excesso de carga, não aumenta capacidade de CPU/RAM. A qualidade continua limitada pelo modelo configurado e pelos recursos disponíveis.
 
-The backend regression suite remained at 41 passing tests from Phase 9. Phase 10 adds Android connection/thread cancellation and is awaiting GitHub Actions Kotlin/Gradle compilation and APK generation. Physical Moto G20 acceptance and Railway production inference testing remain pending.
+## Infraestrutura protegida
 
-## Infrastructure safety
+As fases atuais continuam isoladas em branches e PRs de desenvolvimento. Não modificar `main`, Railway produção, o volume `myx-frs-data` em `/mnt/frs-data` nem o projeto separado `Discord.bot` sem instrução expressa.
 
-- Preserve `myx-frs-data` mounted at `/mnt/frs-data`.
-- Do not modify the separate `Discord.bot` service.
-- Keep `main` and Railway production unchanged until development PRs are reviewed and deliberately merged/deployed.
-
-See `docs/PHASE-10-CONTROLLED-CANCELLATION.md` for details.
+APKs das fases 2.8, 2.9 e 3.0 são builds debug; não são assinados para distribuição release. Teste físico no Moto G20 ainda é obrigatório.
