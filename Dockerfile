@@ -4,12 +4,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-pip ca-certificates bash patch xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
 COPY .jarvis-payload/ /tmp/jarvis-payload/
 COPY .jarvis-overlay/updates.patch.xz /tmp/updates.patch.xz
 COPY .jarvis-overlay/phase3.patch.xz.b64 /tmp/phase3.patch.xz.b64
 COPY .jarvis-overlay/phase4.patch.xz.b64 /tmp/phase4.patch.xz.b64
 
-RUN set -euxo pipefail; \
+RUN set -eux; \
     mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests; \
     cat /tmp/jarvis-payload/part-*.b64 | base64 -d > /tmp/jarvis-source.tar.xz; \
     tar -xJf /tmp/jarvis-source.tar.xz -C /opt/jarvis/source; \
