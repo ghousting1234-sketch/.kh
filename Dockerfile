@@ -1,0 +1,26 @@
+FROM ollama/ollama:latest
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-pip ca-certificates bash patch xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY .jarvis-payload/ /tmp/jarvis-payload/
+COPY .jarvis-overlay/updates.patch.xz /tmp/updates.patch.xz
+
+RUN mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests \
+    && cat /tmp/jarvis-payload/part-*.b64 | base64 -d > /tmp/jarvis-source.tar.xz \
+    && tar -xJf /tmp/jarvis-source.tar.xz -C /opt/jarvis/source \
+    && xz -dc /tmp/updates.patch.xz | patch -p4 -d /opt/jarvis/source/JARVIS-GENESIS --batch \
+    && rm -rf /tmp/jarvis-payload /tmp/updates.patch.xz /tmp/jarvis-source.tar.xz
+
+WORKDIR /opt/jarvis/source/JARVIS-GENESIS/server
+RUN pip3 install --break-system-packages --no-cache-dir -r requirements.txt \
+    && chmod +x start.sh && mkdir -p /data
+
+ENV JARVIS_DATA_DIR=/data \
+    OLLAMA_URL=http://127.0.0.1:11434 \
+    OLLAMA_MODEL=qwen2.5:3b
+
+VOLUME ["/data", "/root/.ollama"]
+EXPOSE 8000
+CMD ["./start.sh"]
