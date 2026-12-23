@@ -20,6 +20,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -40,9 +44,9 @@ jobs:
       - name: Test private Core
         working-directory: source/JARVIS-GENESIS/server
         run: |
-          python3 -m pip install --disable-pip-version-check -r requirements.txt
-          python3 -m compileall -q app tests
-          python3 -m unittest discover -s tests -v
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python -m compileall -q app tests
+          python -m unittest discover -s tests -v
       - name: Build debug APK
         run: gradle --no-daemon -p source/JARVIS-GENESIS assembleDebug -PjarvisCoreUrl="${{ vars.JARVIS_CORE_URL || 'https://core-not-deployed.invalid' }}"
       - name: Upload APK artifact
