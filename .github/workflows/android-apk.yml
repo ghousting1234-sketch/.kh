@@ -53,7 +53,8 @@ jobs:
           xz -dc .jarvis-overlay/updates.patch.xz | patch -p4 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase3.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase4.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test private Neural Core
+          cat .jarvis-overlay/phase5.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test Phase 5 Reasoning and Archives
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
