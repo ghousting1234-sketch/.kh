@@ -1,28 +1,29 @@
-# JARVIS GENESIS 2.8 — Neural Health & Animated Reactor
+# JARVIS GENESIS 2.9 — Streaming Neural Responses
 
 JARVIS GENESIS is a native Android client with a private FastAPI Core. Source is reconstructed from `.jarvis-payload/` and ordered changes from `.jarvis-overlay/`.
 
-## Phase 8 development branch
+## Phase 9 development branch
 
-- Branch: `jarvis-genesis/phase-8-neural-health-reactor`.
-- Android app version: `2.8.0`.
-- Continues Phase 7 adaptive fast/deep inference, Phase 6 File Forge and Phase 5 Mini Chat.
-- Replaces the static Core-screen reactor with a native animated Canvas renderer.
-- Corrects the false-positive AI status: pairing is not the same thing as model readiness.
-- Changes remain isolated from `main` and Railway production until reviewed and deliberately deployed.
+- Branch: `jarvis-genesis/phase-9-streaming-responses`.
+- Android app version: `2.9.0`.
+- Continues Phase 8 neural-health diagnostics and animated Canvas reactor.
+- Streams model output from Ollama through an authenticated FastAPI Server-Sent Events endpoint to the Android chat UI.
+- Keeps adaptive fast/deep profiles, generation budgets, bounded queueing and validated planning compatibility.
+- Partial responses are never persisted as completed chat turns.
+- Changes remain isolated from `main` and Railway production pending review.
 
-## Engine readiness
+## Streaming behavior
 
-The Android app checks `/health` and displays the API, Ollama daemon and configured model states separately. The backend reports `ollama_unreachable`, `model_not_installed` or `ready` instead of collapsing them into one misleading online/offline label. Health requests have a short timeout; chat generation has its own longer timeout.
+The app starts displaying text as soon as Ollama emits chunks, rather than waiting for a single complete JSON response. The endpoint emits metadata, token and terminal/error events. Planning requests retain their existing structured response path.
 
-The configured Ollama model remains bounded by its actual weights and deployment resources. Longer timeouts or token budgets do not independently improve model knowledge, quality or speed. The current production inference timeout requires runtime telemetry to diagnose; this phase does not claim it has been eliminated.
+Streaming improves perceived responsiveness and reduces the time the UI appears idle during generation. It does not make the model calculate faster, increase the knowledge in its weights, eliminate cold starts or guarantee recovery from a stalled provider. The selected workload's total deadline remains enforced.
 
 ## Validation status
 
-The Phase 8 patch was replayed against the Phase 7 source snapshot. Python compile checks, 36 unit tests and shell syntax validation passed locally. Android APK compilation is delegated to the GitHub Actions workflow. Physical Moto G20 validation and Railway deployment remain pending.
+The Phase 9 source overlay replays cleanly against the Phase 8 snapshot. Python compile checks and 41 backend unit tests pass locally. GitHub Actions must still verify the Android Kotlin/Gradle build and publish the Phase 9 APK. Physical Moto G20 testing and Railway deployment remain pending.
 
 ## Infrastructure safety
 
 - Preserve the `myx-frs-data` volume mounted at `/mnt/frs-data`.
 - Do not modify the unrelated `Discord.bot` service.
-- Keep `main` and production unchanged until Phase 8 is reviewed and deliberately merged/deployed.
+- Keep `main` and Railway production unchanged until the development phases are reviewed and deliberately merged/deployed.
