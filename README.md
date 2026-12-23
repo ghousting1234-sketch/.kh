@@ -1,46 +1,44 @@
-# JARVIS GENESIS 2.6 — File Forge
+# JARVIS GENESIS 2.7 — Adaptive Intelligence Engine
 
 JARVIS GENESIS is a native Android client with a private FastAPI Core. The original Android source is reconstructed from .jarvis-payload/ and ordered changes from .jarvis-overlay/.
 
-## Phase 6 development status
+## Phase 7 development status
 
-- Branch: jarvis-genesis/phase-6-file-forge.
-- Android app version: 2.6.0.
-- Phase 5 base retained: bounded planner, floating Mini Chat, encrypted local chat logs and ZIP log export.
-- This branch adds the local File Forge workspace; it does not deploy or change Railway production.
+- Branch: jarvis-genesis/phase-7-adaptive-engine.
+- Android app version: 2.7.0.
+- Phase 5 Mini Chat and Phase 6 File Forge remain in the app.
+- Adds adaptive fast/deep inference profiles, bounded queueing, a longer Android read timeout and reduced memory-search work.
+- This is a development branch; Railway production and main are not changed.
 
-## File Forge
+## Adaptive Intelligence Engine
 
-The Arquivos tab imports only files explicitly chosen with Android's Storage Access Framework.
+The Core classifies each message locally, without spending a second model call.
 
-- Up to 20 files, 2 MiB per file and 20 MiB total.
-- Copies stay in the app-private filesDir/file-forge directory and are encrypted at rest with Android Keystore AES-GCM.
-- The UI lists imported files and supports individual removal with confirmation.
-- ZIP export opens Android's Create Document picker; the person selects the destination.
-- The ZIP contains selected files and manifest.json with each name, size and SHA-256 digest.
-- Names are normalized to flat entries, collisions are disambiguated and manifest.json is reserved.
-- No broad storage permission, background folder scan, automatic extraction or file upload to the Core is introduced.
-- Uninstalling the app also removes its private File Forge files.
+- Fast: direct questions use a compact context, up to 128 output tokens and a 30-second inference deadline.
+- Deep: coding, debugging, analysis, planning and longer prompts use broader context, up to 768 output tokens and a 300-second inference deadline.
+- Ollama keeps the configured model warm for 10 minutes after use.
+- The inference slot is serialized for the current 1 GB deployment. Requests that cannot enter the bounded queue receive HTTP 429 with Retry-After instead of waiting indefinitely.
+- HTTP 504 identifies generation timeout; 503 identifies provider unavailability; 502 identifies malformed model output.
+- Android waits up to 390 seconds, longer than the server's deep-mode deadline.
+- Memory retrieval examines up to 300 recent memory records and 200 recent user messages instead of scanning up to 15,000 records per prompt.
 
-## Existing private Core
+The deployed model remains pretrained qwen2.5:0.5b. A larger token/time budget can allow more careful and complete responses, but it does not make a small model universally superior or guarantee correctness. Model capability remains constrained by available RAM and the selected weights.
 
-Protected requests use Authorization: Bearer <device_token> and X-Device-ID: <device_id>. The private Core continues to use the Phase 3/4/5 API: device pairing, revocable keys, encrypted memory/history, Ollama-backed chat and bounded reasoning planner. The /v1/archives endpoint remains text-only for explicitly supplied UTF-8 files; File Forge does not expand server filesystem access.
+## File Forge and Mini Chat
 
-## Mini Chat
+File Forge imports only files explicitly chosen with Android's Storage Access Framework, encrypts private copies using Android Keystore AES-GCM, lists/removes individual files and exports ZIPs to a destination chosen by the user. Mini Chat retains its floating bubble and encrypted local chat log.
 
-The floating Mini Chat shares the Hub's encrypted local chat log. Its ZIP action exports up to 500 recent messages to Downloads/JARVIS/. File Forge is a separate local workspace for documents selected through Android's picker.
+## Private Core
+
+Protected requests use Authorization: Bearer <device_token> and X-Device-ID: <device_id>. The API continues to provide device pairing, revocable keys, encrypted memory/history, Ollama-backed chat, the bounded reasoning planner and text-only ZIP archive generation. File Forge does not add arbitrary server filesystem access.
 
 ## Model and integration limits
 
-Only the Ollama adapter is implemented; the configured model is pretrained and no weights were trained in this phase. GitHub/Railway OAuth and the Roblox Studio desktop bridge remain separate future work.
-
-## Verification boundaries
-
-Local source reconstruction and the existing 26-test Python suite passed after applying the Phase 6 patch. GitHub Actions is the acceptance gate for Android compilation and debug APK creation. Physical Android 11 / Moto G20 import, multi-select, removal and ZIP export still require device testing. A green CI run will not imply successful Railway production deployment.
+Only Ollama is implemented as an active model adapter. No weights were trained. GitHub/Railway OAuth and the Roblox Studio desktop bridge remain separate future work. A GitHub Actions success proves source tests and compilation in CI, not acceptance on the physical Moto G20 or a Railway production deployment.
 
 ## Infrastructure safety
 
 - Preserve the myx-frs-data volume mounted at /mnt/frs-data.
-- The unrelated Discord.bot service is outside this project and is not modified.
-- Keep main and production unchanged until the Phase 6 branch is reviewed deliberately.
+- Do not modify the unrelated Discord.bot service.
+- Keep main and production unchanged until Phase 7 is reviewed and merged deliberately.
 - Base64/XZ is source packaging, not encryption.
