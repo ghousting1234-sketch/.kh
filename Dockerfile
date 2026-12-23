@@ -4,15 +4,45 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-pip ca-certificates bash patch xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
 COPY .jarvis-payload/ /tmp/jarvis-payload/
 COPY .jarvis-overlay/updates.patch.xz /tmp/updates.patch.xz
+COPY .jarvis-overlay/phase3.patch.xz.b64 /tmp/phase3.patch.xz.b64
+COPY .jarvis-overlay/phase4.patch.xz.b64 /tmp/phase4.patch.xz.b64
+COPY .jarvis-overlay/phase5.patch.xz.b64.part-* /tmp/phase5/
+COPY .jarvis-overlay/phase5-hotfix.patch /tmp/phase5-hotfix.patch
+COPY .jarvis-overlay/phase6.patch.xz.b64.part-* /tmp/phase6/
+COPY .jarvis-overlay/phase7.patch.xz.b64.part-* /tmp/phase7/
+COPY .jarvis-overlay/phase8.patch.xz.b64.part-* /tmp/phase8/
+COPY .jarvis-overlay/phase9.patch.xz.b64.part-* /tmp/phase9/
+COPY .jarvis-overlay/phase10.patch.xz.b64.part-* /tmp/phase10/
+COPY .jarvis-overlay/phase11.patch.xz.b64.part-* /tmp/phase11/
+COPY .jarvis-overlay/phase12.patch.xz.b64.part-* /tmp/phase12/
+COPY .jarvis-overlay/phase13.patch.xz.b64.part-* /tmp/phase13/
+COPY .jarvis-overlay/phase14.patch.xz.b64.part-* /tmp/phase14/
+COPY .jarvis-overlay/phase15.patch.xz.b64.part-* /tmp/phase15/
 
 RUN set -eux; \
     mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests; \
     cat /tmp/jarvis-payload/part-*.b64 | base64 -d > /tmp/jarvis-source.tar.xz; \
     tar -xJf /tmp/jarvis-source.tar.xz -C /opt/jarvis/source; \
     xz -dc /tmp/updates.patch.xz | patch -p4 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    rm -rf /tmp/jarvis-payload /tmp/updates.patch.xz /tmp/jarvis-source.tar.xz
+    base64 -d /tmp/phase3.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase4.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase5/phase5.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch < /tmp/phase5-hotfix.patch; \
+    cat /tmp/phase6/phase6.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase7/phase7.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase8/phase8.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase9/phase9.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase10/phase10.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase11/phase11.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase12/phase12.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase13/phase13.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase14/phase14.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase15/phase15.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase7 /tmp/phase8 /tmp/phase9 /tmp/phase10 /tmp/phase11 /tmp/phase12 /tmp/phase13 /tmp/phase14 /tmp/phase15 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/jarvis-source.tar.xz
 
 WORKDIR /opt/jarvis/source/JARVIS-GENESIS/server
 
@@ -24,11 +54,21 @@ ENV JARVIS_DATA_DIR=/mnt/frs-data/jarvis \
     OLLAMA_URL=http://127.0.0.1:11434 \
     OLLAMA_MODEL=qwen2.5:0.5b \
     OLLAMA_NUM_PARALLEL=1 \
-    OLLAMA_MAX_LOADED_MODELS=1
+    OLLAMA_MAX_LOADED_MODELS=1 \
+    JARVIS_MODEL_CONTEXT_WINDOW=4096 \
+    JARVIS_MAX_CONTEXT_MESSAGES=16 \
+    JARVIS_MAX_CONTEXT_CHARS=16000 \
+    JARVIS_MAX_MEMORY_CONTEXT_CHARS=4000 \
+    JARVIS_MODEL_TIMEOUT_SECONDS=300 \
+    JARVIS_FAST_TIMEOUT_SECONDS=30 \
+    JARVIS_DEEP_TIMEOUT_SECONDS=300 \
+    JARVIS_FAST_QUEUE_TIMEOUT_SECONDS=12 \
+    JARVIS_DEEP_QUEUE_TIMEOUT_SECONDS=30 \
+    JARVIS_FAST_MAX_TOKENS=128 \
+    JARVIS_DEEP_MAX_TOKENS=768 \
+    JARVIS_FAST_CONTEXT_WINDOW=2048
 
 EXPOSE 8000
 
-# Override ollama/ollama's default ENTRYPOINT so our supervisor can launch
-# both the local inference engine and the private FastAPI server.
 ENTRYPOINT ["/bin/bash"]
 CMD ["/opt/jarvis/source/JARVIS-GENESIS/server/start.sh"]
