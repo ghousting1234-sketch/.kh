@@ -1,7 +1,7 @@
 name: JARVIS GENESIS Android APK
 on:
   push:
-    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code']
+    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -70,27 +70,28 @@ jobs:
           cat .jarvis-overlay/phase15.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           cat .jarvis-overlay/phase16.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           cat .jarvis-overlay/phase17.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test Phase 17 device pairing management, Control Center and neural regressions
+          cat .jarvis-overlay/phase18.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test Phase 18 visual integration, Phase 17 pairing, Control Center and neural regressions
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
           python -m compileall -q app tests
           python -m unittest discover -s tests -v
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase17-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase18-ci .
       - name: Build debug APK
         run: gradle --no-daemon -p source/JARVIS-GENESIS assembleDebug -PjarvisCoreUrl="https://web-production-995f3f24.up.railway.app"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase17-debug-apk
+          name: jarvis-genesis-phase18-debug-apk
           path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase17-source-inspection
+          name: jarvis-genesis-phase18-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3
