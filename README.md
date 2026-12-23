@@ -1,44 +1,28 @@
-# JARVIS GENESIS 2.7 — Adaptive Intelligence Engine
+# JARVIS GENESIS 2.8 — Neural Health & Animated Reactor
 
-JARVIS GENESIS is a native Android client with a private FastAPI Core. The original Android source is reconstructed from .jarvis-payload/ and ordered changes from .jarvis-overlay/.
+JARVIS GENESIS is a native Android client with a private FastAPI Core. Source is reconstructed from `.jarvis-payload/` and ordered changes from `.jarvis-overlay/`.
 
-## Phase 7 development status
+## Phase 8 development branch
 
-- Branch: jarvis-genesis/phase-7-adaptive-engine.
-- Android app version: 2.7.0.
-- Phase 5 Mini Chat and Phase 6 File Forge remain in the app.
-- Adds adaptive fast/deep inference profiles, bounded queueing, a longer Android read timeout and reduced memory-search work.
-- This is a development branch; Railway production and main are not changed.
+- Branch: `jarvis-genesis/phase-8-neural-health-reactor`.
+- Android app version: `2.8.0`.
+- Continues Phase 7 adaptive fast/deep inference, Phase 6 File Forge and Phase 5 Mini Chat.
+- Replaces the static Core-screen reactor with a native animated Canvas renderer.
+- Corrects the false-positive AI status: pairing is not the same thing as model readiness.
+- Changes remain isolated from `main` and Railway production until reviewed and deliberately deployed.
 
-## Adaptive Intelligence Engine
+## Engine readiness
 
-The Core classifies each message locally, without spending a second model call.
+The Android app checks `/health` and displays the API, Ollama daemon and configured model states separately. The backend reports `ollama_unreachable`, `model_not_installed` or `ready` instead of collapsing them into one misleading online/offline label. Health requests have a short timeout; chat generation has its own longer timeout.
 
-- Fast: direct questions use a compact context, up to 128 output tokens and a 30-second inference deadline.
-- Deep: coding, debugging, analysis, planning and longer prompts use broader context, up to 768 output tokens and a 300-second inference deadline.
-- Ollama keeps the configured model warm for 10 minutes after use.
-- The inference slot is serialized for the current 1 GB deployment. Requests that cannot enter the bounded queue receive HTTP 429 with Retry-After instead of waiting indefinitely.
-- HTTP 504 identifies generation timeout; 503 identifies provider unavailability; 502 identifies malformed model output.
-- Android waits up to 390 seconds, longer than the server's deep-mode deadline.
-- Memory retrieval examines up to 300 recent memory records and 200 recent user messages instead of scanning up to 15,000 records per prompt.
+The configured Ollama model remains bounded by its actual weights and deployment resources. Longer timeouts or token budgets do not independently improve model knowledge, quality or speed. The current production inference timeout requires runtime telemetry to diagnose; this phase does not claim it has been eliminated.
 
-The deployed model remains pretrained qwen2.5:0.5b. A larger token/time budget can allow more careful and complete responses, but it does not make a small model universally superior or guarantee correctness. Model capability remains constrained by available RAM and the selected weights.
+## Validation status
 
-## File Forge and Mini Chat
-
-File Forge imports only files explicitly chosen with Android's Storage Access Framework, encrypts private copies using Android Keystore AES-GCM, lists/removes individual files and exports ZIPs to a destination chosen by the user. Mini Chat retains its floating bubble and encrypted local chat log.
-
-## Private Core
-
-Protected requests use Authorization: Bearer <device_token> and X-Device-ID: <device_id>. The API continues to provide device pairing, revocable keys, encrypted memory/history, Ollama-backed chat, the bounded reasoning planner and text-only ZIP archive generation. File Forge does not add arbitrary server filesystem access.
-
-## Model and integration limits
-
-Only Ollama is implemented as an active model adapter. No weights were trained. GitHub/Railway OAuth and the Roblox Studio desktop bridge remain separate future work. A GitHub Actions success proves source tests and compilation in CI, not acceptance on the physical Moto G20 or a Railway production deployment.
+The Phase 8 patch was replayed against the Phase 7 source snapshot. Python compile checks, 36 unit tests and shell syntax validation passed locally. Android APK compilation is delegated to the GitHub Actions workflow. Physical Moto G20 validation and Railway deployment remain pending.
 
 ## Infrastructure safety
 
-- Preserve the myx-frs-data volume mounted at /mnt/frs-data.
-- Do not modify the unrelated Discord.bot service.
-- Keep main and production unchanged until Phase 7 is reviewed and merged deliberately.
-- Base64/XZ is source packaging, not encryption.
+- Preserve the `myx-frs-data` volume mounted at `/mnt/frs-data`.
+- Do not modify the unrelated `Discord.bot` service.
+- Keep `main` and production unchanged until Phase 8 is reviewed and deliberately merged/deployed.

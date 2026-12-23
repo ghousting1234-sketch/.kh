@@ -1,5 +1,13 @@
 # Changelog
 
+## Phase 8 — Neural health diagnostics + animated reactor
+
+- Replaced the Core screen's static reactor display with a native animated Canvas renderer and active-generation state.
+- Added accurate API/Ollama/model readiness indicators; device pairing no longer implies inference availability.
+- Added separate `provider_reachable` and `model_installed` status in `/health` and `/v1/neural/status`.
+- Added bounded retries for first-boot model downloads.
+- Added regression tests for missing-model and provider-unreachable states.
+
 ## Phase 4 — Modular Neural Core
 
 Implemented in the Phase 4 backend patch:
