@@ -22,6 +22,7 @@ COPY .jarvis-overlay/phase12.patch.xz.b64.part-* /tmp/phase12/
 COPY .jarvis-overlay/phase13.patch.xz.b64.part-* /tmp/phase13/
 COPY .jarvis-overlay/phase14.patch.xz.b64.part-* /tmp/phase14/
 COPY .jarvis-overlay/phase15.patch.xz.b64.part-* /tmp/phase15/
+COPY .jarvis-overlay/phase16.patch.xz.b64.part-* /tmp/phase16/
 
 RUN set -eux; \
     mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests; \
@@ -42,7 +43,8 @@ RUN set -eux; \
     cat /tmp/phase13/phase13.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     cat /tmp/phase14/phase14.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     cat /tmp/phase15/phase15.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase7 /tmp/phase8 /tmp/phase9 /tmp/phase10 /tmp/phase11 /tmp/phase12 /tmp/phase13 /tmp/phase14 /tmp/phase15 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/jarvis-source.tar.xz
+    cat /tmp/phase16/phase16.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase7 /tmp/phase8 /tmp/phase9 /tmp/phase10 /tmp/phase11 /tmp/phase12 /tmp/phase13 /tmp/phase14 /tmp/phase15 /tmp/phase16 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/jarvis-source.tar.xz
 
 WORKDIR /opt/jarvis/source/JARVIS-GENESIS/server
 
