@@ -1,35 +1,32 @@
 # Changelog
 
-## Phase 3 — Private API hardening (development branch)
+## Phase 4 — Modular Neural Core
 
-Implemented in the backend patch:
-- Canonical POST /v1/auth/pair route while preserving POST /v1/pair compatibility for APK 2.4.
-- Per-device API key records with create/list/rotate/revoke operations.
-- Revocation checks on every authenticated request.
-- One-time migration of existing device tokens into the revocable key table.
-- Persistent SQLite rate limiting for pairing and per-device API requests.
-- Pairing code is no longer printed in logs.
-- Metadata-only audit records for key and memory lifecycle operations.
-- Individual memory deletion and separate all-memory / chat-history deletion routes.
-- Seven backend tests covering the new lifecycle and deletion behavior.
+Implemented in the Phase 4 backend patch:
+- Split inference provider, context assembly and request orchestration into dedicated modules.
+- Added the ModelProvider protocol and normalized ModelReply.
+- Added the OllamaProvider adapter with explicit health, timeout, HTTP error and response validation.
+- Added validated environment configuration for model temperature, context window, history/memory bounds and timeouts.
+- Added bounded context assembly; persisted system/developer roles are excluded.
+- Encoded retrieved memory snippets as quoted data and explicitly marked them untrusted, not instructions.
+- Added authenticated GET /v1/neural/status.
+- Preserved POST /v1/chat and legacy Android pairing compatibility.
+- Only persist completed chat turns after valid inference.
+- Added provider, context, orchestration and settings tests while preserving all Phase 3 tests.
 
-## Existing Android 2.4 capabilities
+## Phase 3 — Private API hardening
 
-- Native Kotlin Hub with Núcleo, Ajustes and Conversa.
-- Reactor image and navy/cyan theme.
-- User-initiated speech recognition and text-to-speech.
-- User-started floating bubble foreground service.
-- Local conversation storage encrypted with Android Keystore.
-- JARVIS-owned FastAPI Core, Ollama adapter and encrypted server-side memory.
-- GitHub Actions debug APK pipeline.
+- Device API key listing, creation, rotation and revocation.
+- Persistent SQLite rate limiting.
+- Metadata-only audit events and no pairing-code logging.
+- Individual memory deletion and separate memory/history clearing.
 
 ## Still not implemented
 
-- Android UI for API key management and remote deletion.
-- Owner-controlled pairing-code retrieval flow.
-- Distributed rate limiting/atomic pairing for multiple server replicas.
-- Semantic memory/embeddings and conversation sessions/export.
-- GitHub/Railway OAuth connectors and Roblox Studio desktop bridge.
+- A separately trained language model or a second provider adapter.
+- Semantic/vector memory and conversation session/export features.
 - Task planner, controlled tool executor, Forge and Guardian.
-- Overlay restoration/stop action and real Moto G20 acceptance test.
+- Real GitHub/Railway OAuth connectors and Roblox Studio desktop bridge.
+- Android remote key-management/history deletion UI.
+- Overlay recovery and physical Moto G20 acceptance.
 - Signed release APK.
