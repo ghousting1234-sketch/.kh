@@ -54,6 +54,7 @@ jobs:
           base64 -d .jarvis-overlay/phase3.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase4.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           cat .jarvis-overlay/phase5.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase5-hotfix.patch
       - name: Test Phase 5 Reasoning and Archives
         working-directory: source/JARVIS-GENESIS/server
         run: |
