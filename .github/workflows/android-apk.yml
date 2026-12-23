@@ -1,7 +1,7 @@
 name: JARVIS GENESIS Android APK
 on:
   push:
-    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge']
+    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -10,7 +10,7 @@ on:
       - 'Dockerfile'
   workflow_dispatch:
   pull_request:
-    branches: [main, 'jarvis-genesis/phase-5-reasoning-mini-chat']
+    branches: [main, 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -59,7 +59,9 @@ jobs:
           cat .jarvis-overlay/phase5.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase5-hotfix.patch
           cat .jarvis-overlay/phase6.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test Phase 6 source reconstruction and Core regression suite
+          cat .jarvis-overlay/phase7.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          cat .jarvis-overlay/phase8.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test Phase 8 neural readiness and Core regressions
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -70,14 +72,14 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase6-debug-apk
+          name: jarvis-genesis-phase8-debug-apk
           path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase6-source-inspection
+          name: jarvis-genesis-phase8-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3

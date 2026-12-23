@@ -13,6 +13,7 @@ COPY .jarvis-overlay/phase4.patch.xz.b64 /tmp/phase4.patch.xz.b64
 COPY .jarvis-overlay/phase5.patch.xz.b64.part-* /tmp/phase5/
 COPY .jarvis-overlay/phase5-hotfix.patch /tmp/phase5-hotfix.patch
 COPY .jarvis-overlay/phase6.patch.xz.b64.part-* /tmp/phase6/
+COPY .jarvis-overlay/phase7.patch.xz.b64.part-* /tmp/phase7/
 
 RUN set -eux; \
     mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests; \
@@ -24,7 +25,8 @@ RUN set -eux; \
     cat /tmp/phase5/phase5.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch < /tmp/phase5-hotfix.patch; \
     cat /tmp/phase6/phase6.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/jarvis-source.tar.xz
+    cat /tmp/phase7/phase7.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase7 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/jarvis-source.tar.xz
 
 WORKDIR /opt/jarvis/source/JARVIS-GENESIS/server
 
@@ -40,7 +42,15 @@ ENV JARVIS_DATA_DIR=/mnt/frs-data/jarvis \
     JARVIS_MODEL_CONTEXT_WINDOW=4096 \
     JARVIS_MAX_CONTEXT_MESSAGES=16 \
     JARVIS_MAX_CONTEXT_CHARS=16000 \
-    JARVIS_MAX_MEMORY_CONTEXT_CHARS=4000
+    JARVIS_MAX_MEMORY_CONTEXT_CHARS=4000 \
+    JARVIS_MODEL_TIMEOUT_SECONDS=300 \
+    JARVIS_FAST_TIMEOUT_SECONDS=30 \
+    JARVIS_DEEP_TIMEOUT_SECONDS=300 \
+    JARVIS_FAST_QUEUE_TIMEOUT_SECONDS=12 \
+    JARVIS_DEEP_QUEUE_TIMEOUT_SECONDS=30 \
+    JARVIS_FAST_MAX_TOKENS=128 \
+    JARVIS_DEEP_MAX_TOKENS=768 \
+    JARVIS_FAST_CONTEXT_WINDOW=2048
 
 EXPOSE 8000
 
