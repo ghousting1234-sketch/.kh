@@ -1,55 +1,54 @@
-# JARVIS GENESIS — Architecture (Phase 4 Neural Core)
+# JARVIS GENESIS — Architecture (Phase 5)
 
-Snapshot: Phase 4 development branch. Base repository: ghousting1234-sketch/.kh. Development branch: jarvis-genesis/phase-4-neural-core. Android package: com.jarvis.genesis, version 2.4.0.
+Snapshot: `jarvis-genesis/phase-5-reasoning-mini-chat`. Android package: `com.jarvis.genesis`, app version 2.5.0. This remains a development branch; it has not been merged to `main` or deployed to Railway.
 
-## Source packaging
+## Source reconstruction
 
-The root repository stores the original source archive as XZ data split across .jarvis-payload/part-00.b64 through part-15.b64. Root Dockerfile and GitHub Actions reconstruct the archive and apply, in order:
-1. .jarvis-overlay/updates.patch.xz — initial source overlay.
-2. .jarvis-overlay/phase3.patch.xz.b64 — private API hardening.
-3. .jarvis-overlay/phase4.patch.xz.b64 — modular Neural Core.
+The repository stores the original Android/FastAPI source archive in `.jarvis-payload/`. The build applies these layers in order:
 
-Base64/XZ packaging is not encryption or source protection. The repository is public.
+1. `.jarvis-overlay/updates.patch.xz` — initial source overlay.
+2. `.jarvis-overlay/phase3.patch.xz.b64` — private API and key lifecycle.
+3. `.jarvis-overlay/phase4.patch.xz.b64` — modular Neural Core.
+4. The sorted `.jarvis-overlay/phase5.patch.xz.b64.part-*` files — reasoning, archive API and Android Mini Chat.
 
-## Android app
+Base64/XZ is packaging, not encryption. The repository is public; do not store private tokens or pairing codes in it.
 
-The app remains the native Kotlin 2.4.0 implementation:
-- MainActivity: Hub with Núcleo, Ajustes and Conversa; reactor visual; user-initiated voice input and text-to-speech.
-- OverlayService: user-started foreground overlay bubble using WindowManager and TYPE_APPLICATION_OVERLAY.
-- CoreApiClient: existing /health, /v1/pair and /v1/chat calls.
-- ChatLogStore and SecretStore: AES-GCM local storage backed by Android Keystore.
+## Android client
 
-The Android source was not changed in Phase 4. The app still uses legacy /v1/pair, which remains supported. Android key management and remote history deletion UI are not connected. Physical Moto G20 overlay/chat validation is still pending.
+- `MainActivity` continues to host the full Hub.
+- Existing `OverlayService` now opens the compact chatbot panel when the Hub's minimize control is tapped, then moves the Hub to the background.
+- The panel reads/writes the same `ChatLogStore`, backed by Android Keystore encryption.
+- Its `−` action collapses to a draggable `J` bubble. Tapping the bubble reopens the panel, not `MainActivity`.
+- The panel sends ordinary messages through `CoreApiClient`; messages beginning with `planejar:` use `POST /v1/reasoning/plan`.
+- The panel's `ZIP` action exports up to 500 recent local messages into `Downloads/JARVIS/` with `chat-log.txt` and `manifest.json`. The exported archive is readable text and should be treated as private.
+- Version is 2.5.0. The code was compiled by GitHub Actions only after the current Phase 5 workflow completes; actual physical overlay behavior still needs device acceptance.
 
-## Private Core API
+## Private Core
 
-The backend is FastAPI with SQLite storage and AES-GCM message/memory encryption. Phase 3 added revocable device keys, persistent rate limits, metadata audit events, and separate server-side memory/history deletion.
+FastAPI continues to use the device bearer token and `X-Device-ID` for protected routes. Phase 3 key management and Phase 4 Neural Core remain in place.
 
-Phase 4 separates model interaction into app/neural:
-- config.py validates inference/context settings.
-- providers.py defines the provider protocol, normalized replies and typed provider errors; OllamaProvider implements the protocol.
-- context.py bounds history and memory context and prevents persisted roles other than user/assistant from entering the model context. Retrieved memory is JSON-quoted and labeled as untrusted data.
-- core.py coordinates retrieval, provider inference and successful-turn persistence.
-- main.py wires the module into FastAPI and exposes authenticated GET /v1/neural/status.
+### Reasoning Engine
 
-POST /v1/chat remains backward compatible. GET /health now delegates to the same provider health check. Model connection/HTTP errors return 503; malformed/empty provider replies return 502. Failed model calls do not persist a completed chat turn.
+`app/neural/reasoning.py` defines Pydantic `TaskPlan` and `PlanStep` models and a `ReasoningEngine` that uses the configured `ModelProvider` and bounded `ContextBuilder`. The model response must validate against the schema. Consequential steps (publish/deploy/delete/send/share/purchase/payment/transfer/revocation, etc.) are marked as requiring confirmation.
 
-## Current model and resources
+The planner is advisory only: it does not run commands, call external tools, change files or perform deployment. No autonomous executor is introduced by this phase.
 
-Only Ollama is implemented as an inference adapter. Production Docker keeps qwen2.5:0.5b, a small pretrained open model, on the existing service. It is not a model trained from scratch. The existing Railway service is limited to approximately 1 vCPU and 1 GB RAM, so response quality and speed remain constrained.
+### Archive endpoint
 
-Production Neural Core defaults: 4096 context tokens, 16 history messages, 16000 history characters and 4000 memory characters. Each can be tuned with JARVIS_* environment settings.
+`POST /v1/archives` accepts 1–20 UTF-8 text files explicitly included in the request, checks relative safe unique paths, limits individual and total payload size, and creates the ZIP in memory. It does not scan directories, read arbitrary files, run shell commands or write arbitrary paths on the server. The route records metadata (count, size and digest), not file content, in the audit event.
 
-## Deployment scope
+### Runtime and model
 
-- Railway project: soothing-cooperation.
-- Production service: web.
-- Healthcheck: /health.
-- Existing persistent volume myx-frs-data mounted at /mnt/frs-data.
-- JARVIS data path: /mnt/frs-data/jarvis.
-- Separate Discord.bot project/service remain outside this branch.
-- Phase 4 is a development branch tested by CI; it has not been merged into main or deployed to Railway.
+Only Ollama is implemented as an inference adapter. The existing Docker configuration selects pretrained `qwen2.5:0.5b`; no model was trained from scratch. On the existing resource limit, output quality and speed are constrained. The API must be deployed with Phase 5 before the new reasoning and archive routes are available remotely.
 
-## Still target-state, not implemented
+## Infrastructure boundaries
 
-A second real model provider, vector/semantic memory, conversation sessions/export, task planning, tool execution, Forge, Guardian, GitHub/Railway OAuth, Roblox desktop bridge, Android remote key management, signed release APK and physical-device acceptance remain future work.
+- Target Railway project: `soothing-cooperation`, service `web`.
+- Existing persistent volume `myx-frs-data` mounted at `/mnt/frs-data`; JARVIS data remains under `/mnt/frs-data/jarvis`.
+- The unrelated `Discord.bot` project/service is not part of this code path and is not modified.
+- No changes are made to `main`, production or the Railway service by building this development branch.
+- Docker image build, Railway deployment, remote pairing and physical Moto G20 testing are not inferred from an Android CI pass.
+
+## Still future work
+
+Vector memory, better model/provider options, scoped tool executor with explicit permission, OAuth integrations, file-picker import of arbitrary phone files, voice upgrades, signed release APK and device acceptance remain future milestones.
