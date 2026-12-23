@@ -1,7 +1,7 @@
 name: JARVIS GENESIS Android APK
 on:
   push:
-    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core']
+    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -64,7 +64,14 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase4-debug-apk
+          name: jarvis-genesis-phase5-debug-apk
           path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Upload reconstructed source for phase verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-genesis-phase5-source-inspection
+          path: source/JARVIS-GENESIS/
+          if-no-files-found: error
+          retention-days: 3
