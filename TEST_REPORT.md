@@ -1,54 +1,38 @@
-# JARVIS GENESIS — Test report (Phase 4 Neural Core)
+# JARVIS GENESIS — Test report (Phase 5)
 
-Development branch: jarvis-genesis/phase-4-neural-core.
+## Automated CI evidence
 
-## Local validation
+- Run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51244087768
+- Commit: `22f0aa204461be5b646aef3cf98476cdc1b17304`.
+- Overall result: **success**.
+- Source reconstruction and all ordered patch layers: pass.
+- Python compileall: pass.
+- Python unittest discovery: **26 passed, 0 failed**.
+- Android Gradle build: `:app:assembleDebug` — `BUILD SUCCESSFUL in 29s`.
+- Uploaded debug APK artifact ID: `17625217061`.
 
-- Python compileall: PASS.
-- unittest discovery: 18 tests passed, 0 failed.
-- Clean source reconstruction from Phase 3 baseline + Phase 4 patch: PASS.
+## Phase 5 coverage
 
-## Official GitHub Actions validation
+- Reasoning Engine parses JSON and validates the `TaskPlan` schema.
+- Invalid or non-JSON model responses are rejected.
+- Consequential actions are forced to require confirmation.
+- `POST /v1/reasoning/plan` requires device authentication.
+- ZIP route creates the archive from provided in-memory text content.
+- ZIP route rejects path traversal, duplicate names and oversized payloads.
+- ZIP generation does not write arbitrary files to the server filesystem.
 
-Latest successful run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51232125185  
-Commit: 64415a055e6590f170058a7931e9b0e6d0b5904b  
-Job: build — completed successfully.
+## Earlier issue and correction
 
-Evidence from the job log:
-- Original source reconstruction and all three patch layers: PASS.
-- Python compileall and unittest discovery: PASS.
-- Ran 18 tests in 0.294s; OK.
-- Gradle task :app:assembleDebug: BUILD SUCCESSFUL in 21s.
-- Artifact uploaded: jarvis-genesis-phase4-debug-apk.
-- Artifact ID: 17619798825.
-- Artifact size: 839,547 bytes.
+An earlier CI attempt found an invalid Kotlin `ScrollView.LayoutParams` reference in the new Mini Chat panel. It was replaced with `FrameLayout.LayoutParams`; the latest run applied the hotfix, compiled the Android app and completed successfully. The failed earlier run remains in GitHub Actions history; the successful final run above is the acceptance evidence for source compilation.
 
-## New Phase 4 coverage
+## Manual acceptance still required
 
-1. Ollama request payload and normalized response parsing.
-2. Invalid/empty provider response rejection.
-3. HTTP failure mapping to ModelUnavailableError.
-4. Exact model tag health check.
-5. History role filtering and bounded character budget.
-6. Memory data JSON framing and budget.
-7. NeuralCore retrieval/provider/persistence coordination.
-8. No completed-turn persistence when inference fails.
-9. Neural settings environment parsing.
-10. Invalid temperature/context settings rejection.
-11. Authenticated /v1/neural/status response.
+- Install on the target phone and grant overlay permission.
+- Confirm the minimize button opens the floating Mini Chat without bringing MainActivity back to the foreground.
+- Confirm `−` collapses to the draggable bubble and tapping the bubble reopens the panel.
+- Confirm the panel shares the Hub's encrypted local history.
+- Create a ZIP from the phone and inspect `Downloads/JARVIS/`.
+- Pair with a Phase 5 Core and verify real chat and `planejar:` requests.
+- Build the Docker image and separately validate the Phase 5 Core before production deployment.
 
-Existing Phase 3 tests continue to cover pairing, key lifecycle, invalid token rejection, connector status declarations, rate limits, encrypted memory and separate deletion semantics.
-
-## Not tested
-
-- Production Railway deployment or a real Ollama generation request against Railway.
-- Physical Moto G20 install, pairing, chat, voice or floating overlay.
-- Android remote key-management UI.
-- Semantic/vector memory, planner, tool execution, Forge or Guardian.
-- GitHub/Railway OAuth and Roblox desktop bridge.
-- Signed release APK.
-- Docker image build itself; the CI workflow validates reconstructed source, backend tests and Android APK build.
-
-## Result
-
-Source reconstruction: PASS. Backend suite: PASS (18/18). Android debug APK build: PASS. Production deployment: NOT DONE. Moto G20 acceptance: NOT TESTED.
+No physical-device or Railway production test is claimed by this report.
