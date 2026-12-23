@@ -30,8 +30,8 @@ O Dockerfile da raiz instala o backend, inicia Ollama e a API FastAPI. O serviç
 
 A conta está no plano trial/free; a configuração atual não ativa upgrade pago. O limite máximo de memória permitido para esse serviço é 1 GB. O modelo 0.5B é menor e mais leve, mas suas respostas podem ser menos capazes que modelos grandes.
 
-## APK
-O workflow **JARVIS GENESIS Android APK** roda os testes do Core e compila `app-debug.apk`. A variável GitHub Actions `JARVIS_CORE_URL` deve apontar para o domínio HTTPS deste serviço para gerar um APK já conectado.
+## APK conectado
+O workflow compila o APK com o endereço HTTPS real `https://web-production-995f3f24.up.railway.app`. Depois que o Core ficar online, instale o artefato mais recente chamado `jarvis-genesis-2.4-connected-apk`.
 
 ## Privacidade
 Conversas e memórias do servidor usam AES-GCM com chave persistida. O app guarda o token de dispositivo no Android Keystore. A voz é capturada apenas quando iniciada pelo usuário. O JARVIS não afirma ter executado comandos em conectores sem uma operação real autorizada e confirmada.
