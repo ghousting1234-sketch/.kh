@@ -1,31 +1,38 @@
-# JARVIS GENESIS — Build report (Phase 4)
+# JARVIS GENESIS — Build report (Phase 5)
 
-## Cloud workflow
+## Cloud build
 
-Workflow: .github/workflows/android-apk.yml  
-Branch: jarvis-genesis/phase-4-neural-core  
-Latest successful run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51232125185  
-Tested commit: 64415a055e6590f170058a7931e9b0e6d0b5904b.
+- Development branch: `jarvis-genesis/phase-5-reasoning-mini-chat`.
+- Commit: `22f0aa204461be5b646aef3cf98476cdc1b17304`.
+- GitHub Actions run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51244087768
+- Result: **SUCCESS**.
+- Android task: `:app:assembleDebug`.
+- Gradle: 8.7; Java 17; Android API 34.
+- Build time reported by Gradle: 29 seconds.
 
-The pipeline reconstructs the original source archive and applies the initial source overlay, Phase 3 private API patch and Phase 4 Neural Core patch in order. It then runs Python compilation, the backend tests, compiles the Android debug APK and publishes the artifact.
+## Artifacts
 
-## Verified output
+- Artifact: `jarvis-genesis-phase5-debug-apk`.
+- Artifact ID: `17625217061`.
+- Artifact archive size (GitHub): 849,537 bytes.
+- APK size after extraction: 857,040 bytes.
+- APK SHA-256: `68c980fd3e44c9e4857db08c77751866ca57933c0ff2b4b4655f4dfccbd3bd9a`.
+- Artifact link: open the successful run above, choose Artifacts, then download `jarvis-genesis-phase5-debug-apk`.
 
-- Source reconstruction and three patch layers: PASS.
-- Python compileall: PASS.
-- Backend unittest suite: 18 passed, 0 failed.
-- Gradle :app:assembleDebug: BUILD SUCCESSFUL in 21s.
-- Artifact: jarvis-genesis-phase4-debug-apk.
-- Artifact ID: 17619798825.
-- Artifact size: 839,547 bytes.
+## What the workflow verified
 
-Open the successful run above, select Artifacts and download jarvis-genesis-phase4-debug-apk.
+1. Reconstructed the original source and applied the initial overlay, Phase 3, Phase 4, Phase 5 and the Phase 5 Kotlin hotfix.
+2. Python compileall passed.
+3. Backend unittest suite passed: 26 tests, 0 failures.
+4. Android Kotlin compilation and `:app:assembleDebug` passed.
+5. APK artifact and source-inspection artifact uploaded.
 
-## Limits
+## Not verified
 
-- The APK is a debug build, not a signed production release.
-- Android Kotlin source is unchanged in Phase 4; APK compilation validates packaged source/build integration, not physical device behavior.
-- No Moto G20 install or production inference test was performed.
-- The Phase 4 branch has not been merged to main or deployed to Railway.
-- The GitHub Actions job does not build the Docker image. The root Dockerfile has a follow-up Bash/pipefail hardening commit after the successful CI run; container-image compilation remains unverified.
-- The model remains qwen2.5:0.5b via Ollama. This phase provides modular inference plumbing, not newly trained model weights.
+- APK installation or runtime overlay operation on the physical Moto G20 / Android 11.
+- Actual remote chat/planner call against a deployed Phase 5 Core.
+- Railway deployment or production migration.
+- Docker image build. The Dockerfile was updated to apply Phase 5 and its hotfix, but the workflow above does not build the Docker image.
+- Signed release APK. The artifact is a debug APK.
+
+A green CI run proves the checked source compiled in the runner; it is not proof of device or production acceptance.
