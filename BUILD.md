@@ -1,32 +1,22 @@
-# JARVIS GENESIS — Build report (Phase 3)
+# JARVIS GENESIS — Build report (Phase 4)
 
 ## Cloud workflow
 
 Workflow: .github/workflows/android-apk.yml  
-Development branch: jarvis-genesis/phase-3-private-api  
-Run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51229575605  
-Commit: 086d69485cd3aac58a7a94ca1835f53426dee048  
-Job: build — successful.
+Branch: jarvis-genesis/phase-4-neural-core.
 
-The workflow reconstructs the source archive, applies the original source overlay followed by the Phase 3 patch, installs backend requirements, runs Python compilation and unit tests, compiles the Android debug APK and uploads the artifact.
+The pipeline reconstructs the original source archive and applies three layers in order: initial source overlay, Phase 3 private API patch and Phase 4 Neural Core patch. It installs the backend requirements, runs Python compilation and all unit tests, compiles the Android debug APK and uploads the artifact.
 
-## Verified output
+## Local verification
 
-- Reassembly and patch application: success.
-- Python compileall: success.
-- Backend tests: 7 passed, 0 failed.
-- Android task: :app:assembleDebug succeeded.
-- Gradle output: BUILD SUCCESSFUL in 23s.
-- Artifact: jarvis-genesis-phase3-debug-apk.
-- Artifact ID: 17619706146.
-- Artifact size: 839,548 bytes.
+- Phase 3 + Phase 4 patch application to a clean extracted source tree: PASS.
+- Python compileall: PASS.
+- Backend unittest discovery: 18 passed, 0 failed.
 
-Open the Actions run above, select Artifacts and download jarvis-genesis-phase3-debug-apk.
+## Limits
 
-## Boundaries
-
-- Artifact is a debug APK, not a signed production release.
-- Android Kotlin code was unchanged in this phase; the APK was rebuilt to validate the branch workflow.
-- No installation or live pairing test on the Moto G20 was performed.
-- The Core patch is present only on the development branch; this build does not update Railway production.
-- A successful build does not prove Ollama inference or all app features function on a physical device.
+- The APK is a debug build, not a signed production release.
+- Android Kotlin source is unchanged in Phase 4; APK compilation validates the packaged source/build pipeline, not physical device behavior.
+- No Moto G20 install or production inference test was performed.
+- The branch has not been merged to main or deployed to Railway.
+- The model remains qwen2.5:0.5b via Ollama; this phase creates modular inference plumbing, not newly trained model weights.
