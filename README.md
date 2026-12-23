@@ -1,34 +1,37 @@
-# JARVIS GENESIS 2.4
+# JARVIS GENESIS 2.4 — Core privado
 
-Este repositório está dedicado ao JARVIS GENESIS. O código Android e o backend privado ficam no pacote base versionado em `.jarvis-payload/`, com correções de fonte aplicadas por `.jarvis-overlay/updates.patch.xz`.
+Este repositório é a implementação Android + o servidor privado do JARVIS GENESIS. O pacote-fonte usado no build fica em `.jarvis-payload/`; a camada de alterações fica em `.jarvis-overlay/`.
 
-## O que a versão 2.4 entrega
-- Interface Android inspirada diretamente na tela JARVIS enviada: Núcleo/Ajustes, reator holográfico, sinal do microfone e Conversa.
-- Reconhecimento de voz iniciado pelo usuário; resposta falada por TTS.
-- Bolha flutuante iniciada pelo botão de minimizar e protegida por permissão de sobreposição.
-- Histórico local criptografado por Android Keystore.
-- Backend privado JARVIS Core com autenticação de dispositivo e memória cifrada.
-- Inferência em modelo local no servidor via Ollama; não há tela para configurar fornecedor de IA externo.
+## Estado real desta implantação
+- O serviço Railway existente `web` será reutilizado como JARVIS CORE.
+- O serviço separado `Discord.bot` não faz parte deste projeto e não foi alterado.
+- O volume anterior `myx-frs-data` permanece montado em `/mnt/frs-data`; as novas chaves, conversas e memórias do JARVIS ficam em `/mnt/frs-data/jarvis`. Não apagar esse volume.
+- O modelo local inicial é `qwen2.5:0.5b` via Ollama, por limite de memória de 1 GB nesta conta. É um modelo aberto pré-treinado, não um modelo treinado do zero por nós.
+- API, autenticação de dispositivos, geração de tokens e memória criptografada são componentes próprios do JARVIS.
+- GitHub e Railway ainda exigem OAuth explícito. Files usa permissões Android; integração Roblox Studio requer uma ponte num computador com Studio.
 
-## Nossa chave
-O servidor gera uma chave-mestra aleatória no primeiro boot e cria um token privado para cada aparelho quando o usuário insere o código de pareamento único exibido nos logs. A chave-mestra nunca vai no APK. Não é uma chave de OpenAI, Anthropic ou outro fornecedor. É a autenticação do nosso próprio Core.
+## Segurança e pareamento
+No primeiro boot, o Core cria a chave-mestra em `JARVIS_DATA_DIR/master.key` e um código de pareamento único. O código aparece nos logs como `JARVIS_FIRST_PAIRING_CODE`. Depois que um aparelho é vinculado, o código é girado. O APK recebe apenas o token daquele aparelho; a chave-mestra nunca é embutida no APK.
 
-## Limites que ficam explícitos
-O modelo inicial é `qwen2.5:3b`, um modelo aberto pequeno, não treinado do zero por nós. A API, a autenticação, a memória cifrada e o roteamento são nossos; isso não torna o modelo automaticamente superior aos grandes modelos comerciais. GitHub/Railway exigem OAuth futuro; arquivos dependem de permissão Android; Roblox Studio requer ponte num computador com Studio. Esses conectores não estão operacionais nesta versão.
+Não compartilhe o código de pareamento nem os tokens. Se perder o código, consulte os logs recentes do serviço Railway para obter o próximo código.
 
-## APK na nuvem
-O workflow **JARVIS GENESIS Android APK** em Actions roda testes do backend e compila `app-debug.apk`. Baixe o artefato `jarvis-genesis-2.4-debug-apk` da execução concluída.
+## Rotas
+- `GET /health`
+- `POST /v1/pair`
+- `POST /v1/chat`
+- `GET /v1/memory/search?q=...`
+- `POST /v1/memory/remember`
+- `DELETE /v1/memory`
+- `GET /v1/connectors`
+- `GET /v1/status`
 
-Antes do APK se comunicar com o backend, publique o Core e configure em GitHub → Settings → Secrets and variables → Actions → Variables a variável `JARVIS_CORE_URL` com o domínio HTTPS do serviço. Depois execute novamente o workflow. Sem essa variável, o APK é compilado em modo de espera e informa que o Core ainda não foi implantado.
+## Deploy Railway
+O Dockerfile da raiz instala o backend, inicia Ollama e a API FastAPI. O serviço usa a porta `8000`, healthcheck em `/health`, e armazena os dados do JARVIS em `/mnt/frs-data/jarvis`. O modelo fica no armazenamento efêmero do contêiner para não consumir o volume antigo de 500 MB; um novo deploy pode precisar baixar o modelo novamente.
 
-## Publicar o Core no Railway
-1. Conecte este repositório como um serviço Docker, usando o Dockerfile da raiz.
-2. Defina a porta do serviço como `8000`.
-3. Anexe volumes persistentes em `/data` e `/root/.ollama`.
-4. Gere um domínio HTTPS e verifique `/health`.
-5. Leia nos logs o código `JARVIS_FIRST_PAIRING_CODE` e informe-o na aba Ajustes do app. O código é de uso único; depois o servidor emite o próximo código.
+A conta está no plano trial/free; a configuração atual não ativa upgrade pago. O limite máximo de memória permitido para esse serviço é 1 GB. O modelo 0.5B é menor e mais leve, mas suas respostas podem ser menos capazes que modelos grandes.
 
-O primeiro boot baixa `qwen2.5:3b` e pode levar algum tempo. O endpoint `/health` inclui `model_ready`; o Core só está pronto para conversar quando for verdadeiro. Não publique o código de pareamento nem o conteúdo dos logs.
+## APK
+O workflow **JARVIS GENESIS Android APK** roda os testes do Core e compila `app-debug.apk`. A variável GitHub Actions `JARVIS_CORE_URL` deve apontar para o domínio HTTPS deste serviço para gerar um APK já conectado.
 
 ## Privacidade
-As conversas e memórias do Core usam AES-GCM com chave persistida em `/data`. O app envia mensagens somente ao domínio HTTPS definido no build. A gravação de voz só começa após ação e permissão do usuário.
+Conversas e memórias do servidor usam AES-GCM com chave persistida. O app guarda o token de dispositivo no Android Keystore. A voz é capturada apenas quando iniciada pelo usuário. O JARVIS não afirma ter executado comandos em conectores sem uma operação real autorizada e confirmada.
