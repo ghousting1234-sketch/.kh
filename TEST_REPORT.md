@@ -1,37 +1,41 @@
-# JARVIS GENESIS — Test report for source snapshot 2.4
+# JARVIS GENESIS — Test report (Phase 3 private API)
 
-Snapshot: 22 December 2026 (BRT).
+Development branch: jarvis-genesis/phase-3-private-api  
+Workflow run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51229575605  
+Commit tested: 086d69485cd3aac58a7a94ca1835f53426dee048  
+Job: build — all steps completed successfully.
 
-## Automated CI
+## Backend checks
 
-Workflow run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51211890045  
-Commit: 46fbc96484dd54411efeef1e51050a43d6db7eb8  
-Job: build — completed successfully.
+Python compileall: PASS.  
+Unittest discovery: 7 tests passed, 0 failed.
 
-Backend test cases passed:
-1. test_connector_registry_is_honest_about_authorization
-2. test_invalid_device_token_is_rejected
-3. test_pairing_code_is_single_use_and_issues_private_device_token
-4. test_private_memory_is_encrypted_and_searchable_by_device
+Test coverage:
+1. Auth key lifecycle: create, list, revoke and rotate.
+2. Connector registry still reports GitHub/Railway as authorization_required.
+3. Invalid token rejected.
+4. Individual memory deletion and separate memory/history clearing.
+5. One-time pairing behavior and backward compatibility route.
+6. SQLite-backed pairing rate limit.
+7. AES-GCM memory storage and keyword search.
 
-Android task :app:assembleDebug succeeded. Artifact: jarvis-genesis-2.4-connected-apk. The downloaded APK contains MainActivity, OverlayService, CoreApiClient, ChatLogStore and SecretStore. The manifest declares the overlay and foreground-service components and permissions.
+## Android build validation
 
-## Additional local verification
-
-The reconstructed server source passed Python compileall and the same four unittest cases in the audit environment.
+- Source archive reconstruction: PASS.
+- Existing patch and Phase 3 patch application: PASS.
+- Gradle :app:assembleDebug: PASS.
+- Output: jarvis-genesis-phase3-debug-apk (839,548 bytes).
+- Gradle log: BUILD SUCCESSFUL in 23s.
 
 ## Not tested
 
-- Installation and launch on a physical Moto G20 / Android 11.
-- Pairing against the live Railway service.
-- A model-generated production chat response.
-- Overlay permission flow, drag, tap-to-reopen and process recovery on the phone.
-- Voice recognition and text-to-speech on the phone.
-- GitHub/Railway OAuth or Roblox desktop bridge.
-- Signed release APK.
-
-Railway environment status reported web online during the audit. A live HTTP request to /health and a model inference request were not independently performed.
+- Physical Moto G20 installation, app launch, pairing or chat.
+- A real Ollama generation request against Railway.
+- Android UI for key management and remote history deletion.
+- Distributed multi-replica rate limiting or cross-worker pairing races.
+- GitHub/Railway OAuth, Roblox desktop bridge, Forge or Guardian.
+- Signed release build.
 
 ## Result
 
-Source reconstruction: PASS. Backend test suite: PASS (4/4). Debug APK compilation: PASS. End-to-end acceptance on Moto G20: NOT TESTED. Connector/agent/Forge features: NOT IMPLEMENTED in this source snapshot.
+Phase 3 backend code and migration: CI PASS. Seven backend tests: PASS. Debug APK rebuild: PASS. Production deployment: NOT DONE. Physical device acceptance: NOT TESTED.
