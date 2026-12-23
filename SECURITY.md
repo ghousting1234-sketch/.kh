@@ -1,52 +1,41 @@
-# JARVIS GENESIS — Security review
+# JARVIS GENESIS — Security review (Phase 3 backend)
 
-This documents protections and risks present in the current 2.4 source.
+## Protections present in the current backend
 
-## Protections present
+- Cryptographically random device keys; raw values are returned only during pairing or key creation/rotation.
+- HMAC-SHA256 token digests in SQLite; the raw token is not stored by the server.
+- Multiple keys per device with listing, rotation and revocation.
+- Legacy token migration into the revocable device_keys table on database initialization.
+- AES-GCM encryption for server-side message and memory bodies.
+- Persistent SQLite rate limits for pairing and authenticated device requests.
+- Metadata-only audit events for key and memory lifecycle operations.
+- Pairing code is stored in a private file with mode 0600 and is no longer written to application logs.
+- Android-side local data still uses Android Keystore and AES-GCM in the current app source.
 
-- Device tokens are generated with Python secrets; the raw token is returned at enrollment.
-- Server stores an HMAC-SHA256 token digest using a random 32-byte master key.
-- The master key is created with restrictive file permissions and stored under JARVIS_DATA_DIR.
-- Server messages and memories use AES-GCM.
-- Android message bodies and device credentials use AES-GCM keys in Android Keystore.
-- Microphone capture is user initiated.
-- OverlayService is declared exported=false.
-- Android cleartext traffic is disabled.
-- Local shortcuts are allowlisted; no arbitrary shell executor exists.
+## Current backend limits and follow-up work
 
-## Findings to fix
+- Pairing file retrieval requires access to the persistent volume at /mnt/frs-data/jarvis/pairing.code. An owner-controlled web enrollment flow is not yet implemented.
+- The SQLite rate limiter is suitable for the current single-service/single-replica deployment. Multi-replica deployments should move rate limits and device state to a shared transactional store.
+- A pairing operation is single-use in the current app process. Multi-worker atomic enrollment and distributed replay protection still need a shared transaction/lock.
+- Device key management is API-only in this phase; Android settings does not yet display, rotate or revoke keys.
+- Local Android history deletion is still separate from server-side DELETE /v1/history and DELETE /v1/memory.
+- Memory retrieval is keyword-overlap based. Retrieved messages/memories still need stronger trust isolation and a prompt-injection evaluation suite.
+- GitHub and Railway OAuth integrations are not implemented. The connector registry honestly reports authorization_required.
+- The APK pipeline currently builds debug APKs. No signed release pipeline exists yet.
 
-### Pairing secrets are logged
-The server logs JARVIS_FIRST_PAIRING_CODE at first boot and JARVIS_NEXT_PAIRING_CODE after each successful pairing. Anyone with access to service logs may be able to enroll a device during the validity window. Replace this with an owner-controlled, short-lived enrollment flow and redact secrets from routine logs.
+## Operational safety
 
-### No key rotation or revocation
-Pairing issues a device token, but there are no routes to list, rotate or revoke existing device credentials. A lost device cannot currently be remotely revoked through the API.
+- Do not commit pairing codes, device keys, master.key, OAuth credentials or Railway secrets.
+- The public repository's Base64/XZ packaging is not encryption.
+- Do not run a destructive database migration or clear the existing volume. The current schema upgrade only adds tables and migrates existing device token hashes into the new device_keys table.
+- The Discord.bot Railway project and myx-frs-data volume remain outside this branch's change scope.
 
-### Pairing rate limit is process-local
-The six-attempt/ten-minute limiter is an in-memory dictionary. It resets at restart and is not shared between replicas. Chat and memory routes have no general rate limiter.
+## Next hardening gates
 
-### Local and server deletion differ
-Android clear-history only deletes local messages. Server-side messages and memories remain until DELETE /v1/memory is called. The app does not call this endpoint or clearly explain the difference.
-
-### Retrieved content is not strongly isolated
-Retrieved messages/memories are inserted into model context. The prompt labels them as data, but there is no separate trust boundary or prompt-injection evaluation suite.
-
-### Database and key share a volume
-AES-GCM protects database contents at rest, but the key and database are in the same persistent data directory. Backups and volume access must be protected.
-
-### Release hardening
-The published APK is a debug build and is marked debuggable. No protected release-signing pipeline exists.
-
-## Operational notes
-
-The repository is public. Base64/XZ packaging is not encryption and must never be used to conceal secrets. Do not commit pairing codes, tokens, private keys, OAuth credentials or Railway secrets. The Discord.bot service and myx-frs-data volume remain outside this change scope.
-
-## Security gates
-
-1. Remove pairing secrets from normal logs and CI output.
-2. Add durable rate limiting and replay/concurrency tests.
-3. Add per-device key rotation and revocation.
-4. Add session-aware history/memory deletion and clear local/server semantics.
-5. Add prompt-injection and retrieval-boundary tests.
-6. Produce a signed release APK.
-7. Validate pairing, chat, overlay and permissions on the physical target device.
+1. Add an owner-controlled enrollment screen/endpoint and explicit device management UI.
+2. Add cross-process/replica transactional pairing protection.
+3. Add a shared rate-limit store before scaling horizontally.
+4. Connect Android local and remote history/memory deletion with clear user confirmation.
+5. Add adversarial prompt-injection tests and retrieval boundaries.
+6. Configure and test a signed Android release build.
+7. Validate all network and overlay flows on the physical Moto G20.
