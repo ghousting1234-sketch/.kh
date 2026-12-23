@@ -1,26 +1,32 @@
-# JARVIS GENESIS — Build process
+# JARVIS GENESIS — Build report (Phase 3)
 
-## Current cloud workflow
+## Cloud workflow
 
-The active workflow is .github/workflows/android-apk.yml at the repository root. It checks out the code, sets up Java 17 and Python 3.12, installs Android platform 34/build-tools 34.0.0, reconstructs the XZ/Base64 source archive, applies the patch, installs server requirements, runs Python compileall and unittest discovery, runs assembleDebug, and uploads app-debug.apk.
+Workflow: .github/workflows/android-apk.yml  
+Development branch: jarvis-genesis/phase-3-private-api  
+Run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51229575605  
+Commit: 086d69485cd3aac58a7a94ca1835f53426dee048  
+Job: build — successful.
 
-## Last verified build
+The workflow reconstructs the source archive, applies the original source overlay followed by the Phase 3 patch, installs backend requirements, runs Python compilation and unit tests, compiles the Android debug APK and uploads the artifact.
 
-- Workflow run: https://github.com/ghousting1234-sketch/.kh/actions/runs/51211890045
-- Commit: 46fbc96484dd54411efeef1e51050a43d6db7eb8
-- Result: success.
-- Backend tests: 4 passed.
+## Verified output
+
+- Reassembly and patch application: success.
+- Python compileall: success.
+- Backend tests: 7 passed, 0 failed.
 - Android task: :app:assembleDebug succeeded.
-- Artifact: jarvis-genesis-2.4-connected-apk.
+- Gradle output: BUILD SUCCESSFUL in 23s.
+- Artifact: jarvis-genesis-phase3-debug-apk.
+- Artifact ID: 17619706146.
+- Artifact size: 839,548 bytes.
 
-## Limitations
+Open the Actions run above, select Artifacts and download jarvis-genesis-phase3-debug-apk.
 
-- This is a debug APK, not a signed release APK.
-- The reconstructed source has no Gradle Wrapper (gradlew and gradle/wrapper). Build reproducibility depends on the hosted runner's Gradle installation.
-- Four Python tests run; there are no Android unit, UI or instrumentation tests.
-- Build success does not prove installation, pairing, model inference or overlay behavior on a physical device.
-- The Core URL is compiled into BuildConfig. It is a public endpoint, not an API secret.
+## Boundaries
 
-## Required release pipeline
-
-Pin Gradle with a checked-in wrapper; run backend and Android tests; use protected signing secrets; build assembleRelease; verify APK signature and package; publish only after all checks pass.
+- Artifact is a debug APK, not a signed production release.
+- Android Kotlin code was unchanged in this phase; the APK was rebuilt to validate the branch workflow.
+- No installation or live pairing test on the Moto G20 was performed.
+- The Core patch is present only on the development branch; this build does not update Railway production.
+- A successful build does not prove Ollama inference or all app features function on a physical device.
