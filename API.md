@@ -1,4 +1,4 @@
-# JARVIS GENESIS — API reference (Phase 3 backend)
+# JARVIS GENESIS — API reference (Phase 4 Neural Core)
 
 Base URL compiled into the existing Android build: https://web-production-995f3f24.up.railway.app
 
@@ -6,17 +6,18 @@ Protected routes require Authorization: Bearer <device_token> and X-Device-ID: <
 
 ## Authentication and keys
 
-- POST /v1/auth/pair — new canonical pairing route. Request JSON: pairing_code and device_id. Returns device_token, key_id and device_id. The legacy POST /v1/pair route remains available for the current Android 2.4 client.
+- POST /v1/auth/pair — canonical pairing route. Request JSON: pairing_code and device_id. Returns device_token, key_id and device_id. Legacy POST /v1/pair remains available for Android 2.4 compatibility.
 - GET /v1/auth/keys — lists key IDs, labels, token prefixes, timestamps and revocation status. Raw keys are never returned.
-- POST /v1/auth/keys — creates a second device key. Request JSON: label. Returns api_key once. Maximum five active keys per device.
-- POST /v1/auth/keys/rotate — revokes all active keys for the device and returns one replacement key. Save the returned key before closing the response.
+- POST /v1/auth/keys — creates an additional device key. Request JSON: label. Returns api_key once. Maximum five active keys per device.
+- POST /v1/auth/keys/rotate — revokes all active keys and returns one replacement key.
 - DELETE /v1/auth/keys/{key_id} — revokes a selected key. The final active key cannot be deleted; use rotation instead.
 
-## Chat and status
+## Chat and Neural Core
 
-- GET /health — checks Core reachability and whether the configured model tag is present in Ollama. It does not run a generation request.
-- POST /v1/chat — protected. Request JSON: device_id and message. Calls Ollama /api/chat without streaming.
-- GET /v1/status — protected. Returns device identifier, model name and stored message/memory counts.
+- GET /health — uses the Neural Core's provider health adapter and checks whether the exact configured model tag is present in Ollama. It does not run a generation benchmark.
+- POST /v1/chat — protected. Request JSON: device_id and message. Delegates to NeuralCore, which builds bounded context, calls the configured ModelProvider and stores only a successful response. Provider unavailable/HTTP errors return 503; invalid/empty model responses return 502.
+- GET /v1/neural/status — protected. Returns Neural Core version, provider, model, readiness and capabilities. It does not expose secrets.
+- GET /v1/status — protected. Returns device identifier, configured model name and stored message/memory counts.
 
 ## Memory and history
 
@@ -34,12 +35,13 @@ Memory deletion and history deletion are deliberately separate. These routes do 
 
 ## Limits and audit
 
-- Pairing attempts: 6 per 10-minute window per source address; counter persisted in SQLite and survives normal process restarts.
+- Pairing attempts: 6 per 10-minute window per source address; counter persisted in SQLite.
 - Authenticated device API: 120 requests per minute by default; configurable with JARVIS_MAX_DEVICE_REQUESTS_PER_MINUTE.
 - Active keys per device: 5 by default; configurable with JARVIS_MAX_KEYS_PER_DEVICE.
+- Neural Core uses the Ollama adapter. Production Docker currently sets a 4096-token model context window, 16 history messages, 16000 history characters and 4000 memory characters. Limits are configurable through JARVIS_* settings.
 - Key lifecycle and memory lifecycle operations write metadata-only audit events. Secret token values are not written to audit metadata or application logs.
-- Pairing code is stored in the protected pairing.code file with mode 0600; it is no longer printed in logs. An operator with access to the persistent data volume can read it at /mnt/frs-data/jarvis/pairing.code.
+- Pairing code is stored in pairing.code with mode 0600 and is not printed in ordinary application logs. An operator with access to the persistent data volume can read it at /mnt/frs-data/jarvis/pairing.code.
 
 ## Important limits
 
-These are authenticated API endpoints, not GitHub/Railway OAuth connectors. The model continues to run locally through Ollama. No task-execution agent or connector operation endpoint is implemented by this phase.
+The new provider interface does not mean a new model was trained. qwen2.5:0.5b remains the deployed pretrained model, and only Ollama is implemented. No semantic vector memory, task planner, arbitrary tool execution, GitHub/Railway OAuth connector or Roblox desktop bridge is added by Phase 4.
