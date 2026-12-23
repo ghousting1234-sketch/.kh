@@ -51,3 +51,15 @@ The profiles allocate different budgets; they do not alter model weights or guar
 ## Operational limits
 
 Only Ollama is an active inference adapter. The configured model is pretrained; the project has not trained model weights. OAuth connectors, Roblox desktop bridge, arbitrary tool execution, signed release APK and physical Moto G20 acceptance remain separate work. CI success is not proof of production deployment or device runtime.
+
+
+## TurboRouter (Phase 20)
+
+- `GET /v1/device/turborouter` — paired-device status, without credentials.
+- `POST /v1/device/turborouter/connect` — accepts `api_key` and `model_family` (`fable` or `opus`); validates by reading the model catalog only.
+- `POST /v1/device/turborouter/model` — switches family using the already encrypted server-side key.
+- `POST /v1/device/turborouter/disconnect` — returns to local Ollama and clears the external key from active provider configuration.
+- The key must start with `sk`, is sent only over HTTPS and is stored using the existing AES-GCM encrypted configuration store. It is never returned to Android or written to audit logs.
+- The provider selects a FABLE/OPUS model ID only when that exact ID is announced in the authenticated `/models` catalog; names and versions are never fabricated.
+- `TURBOROUTER_BASE_URL` must be set to the exact documented HTTPS API base. No endpoint is assumed. The adapter currently expects OpenAI-compatible `GET /models` and `POST /chat/completions`; verify that contract against TurboRouter's official docs before enabling.
+- Until the base URL is configured, the connect route fails closed with HTTP 503 and keeps the current provider unchanged. Catalog validation does not run model generation; actual online use may consume account credits or incur provider charges.
