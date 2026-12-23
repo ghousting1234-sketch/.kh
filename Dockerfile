@@ -6,13 +6,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY .jarvis-payload/ /tmp/jarvis-payload/
 COPY .jarvis-overlay/updates.patch.xz /tmp/updates.patch.xz
+COPY .jarvis-overlay/phase3.patch.xz.b64 /tmp/phase3.patch.xz.b64
 
-RUN set -eux; \
+RUN set -euxo pipefail; \
     mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests; \
     cat /tmp/jarvis-payload/part-*.b64 | base64 -d > /tmp/jarvis-source.tar.xz; \
     tar -xJf /tmp/jarvis-source.tar.xz -C /opt/jarvis/source; \
     xz -dc /tmp/updates.patch.xz | patch -p4 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    rm -rf /tmp/jarvis-payload /tmp/updates.patch.xz /tmp/jarvis-source.tar.xz
+    base64 -d /tmp/phase3.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/jarvis-payload /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/jarvis-source.tar.xz
 
 WORKDIR /opt/jarvis/source/JARVIS-GENESIS/server
 
