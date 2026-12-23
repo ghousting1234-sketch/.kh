@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY .jarvis-payload/ /tmp/jarvis-payload/
 COPY .jarvis-overlay/updates.patch.xz /tmp/updates.patch.xz
 COPY .jarvis-overlay/phase3.patch.xz.b64 /tmp/phase3.patch.xz.b64
+COPY .jarvis-overlay/phase4.patch.xz.b64 /tmp/phase4.patch.xz.b64
 
 RUN set -euxo pipefail; \
     mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests; \
@@ -14,7 +15,8 @@ RUN set -euxo pipefail; \
     tar -xJf /tmp/jarvis-source.tar.xz -C /opt/jarvis/source; \
     xz -dc /tmp/updates.patch.xz | patch -p4 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     base64 -d /tmp/phase3.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    rm -rf /tmp/jarvis-payload /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/jarvis-source.tar.xz
+    base64 -d /tmp/phase4.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/jarvis-payload /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/jarvis-source.tar.xz
 
 WORKDIR /opt/jarvis/source/JARVIS-GENESIS/server
 
@@ -26,7 +28,11 @@ ENV JARVIS_DATA_DIR=/mnt/frs-data/jarvis \
     OLLAMA_URL=http://127.0.0.1:11434 \
     OLLAMA_MODEL=qwen2.5:0.5b \
     OLLAMA_NUM_PARALLEL=1 \
-    OLLAMA_MAX_LOADED_MODELS=1
+    OLLAMA_MAX_LOADED_MODELS=1 \
+    JARVIS_MODEL_CONTEXT_WINDOW=4096 \
+    JARVIS_MAX_CONTEXT_MESSAGES=16 \
+    JARVIS_MAX_CONTEXT_CHARS=16000 \
+    JARVIS_MAX_MEMORY_CONTEXT_CHARS=4000
 
 EXPOSE 8000
 
