@@ -110,3 +110,22 @@ The Android status panel displays last outcome, fast/deep mode, generation durat
 `POST /v1/sessions` accepts optional `session_id` from an authenticated paired device. If omitted, the server generates an opaque ID as before. If supplied, the ID must match the restricted ASCII pattern `[A-Za-z0-9_-]{1,64}` and may not be the reserved `default` or `legacy` value. Repeating the same ID for the same device is idempotent: the existing title and message count are returned without overwriting metadata. The same ID may belong to different devices without cross-device access.
 
 The Android client registers local session IDs when creating new chats and reconciles previously created local sessions after pairing. This synchronizes session metadata/identity only; message bodies remain device-scoped and are not copied between devices.
+
+
+## Projects and project-scoped memory (Phase 35)
+
+All routes require the paired device bearer token and `X-Device-ID`. Project IDs and their records are scoped to the authenticated device.
+
+- `GET /v1/projects?limit=100` — list projects, memory opt-in state, linked-session count and project-memory count.
+- `POST /v1/projects` — create a project with `name`, optional `project_id`, and `memory_enabled` (defaults to `false`).
+- `PATCH /v1/projects/{project_id}` — update its name and/or explicitly enable or disable contextual project memory.
+- `DELETE /v1/projects/{project_id}` — delete project-scoped memories and unlink its conversations. Encrypted chat history and device-global memories are preserved.
+- `PUT /v1/sessions/{session_id}/project` — attach a session to a project using `{"project_id":"..."}`; send JSON null to return it to global scope.
+- `GET /v1/memory?project_id=...&kind=...&tag=...` — filter saved memories by project/type/tag.
+- `POST /v1/memory/remember` accepts optional `project_id` and `kind`.
+- `PUT /v1/memory/{memory_id}` edits the record and can change its `project_id`/ `kind`; omitted fields preserve existing values, explicit null project_id moves the record to global scope.
+- `GET /v1/memory/search?q=...&project_id=...` retrieves global memories and, only when opted in, memories scoped to the selected project.
+
+Memory `kind` is one of `fact`, `preference`, `decision`, `requirement` or `task`. Existing memories migrate additively as global `fact` records. Message and memory bodies remain encrypted at rest.
+
+Each project defaults to `memory_enabled=false`. With it disabled, project memories and cross-session project recall are not injected into the model; the active session's ordinary transcript still works. With it enabled, the Core may retrieve project memories and prior user turns from conversations linked to the same project. Global memories remain available in either mode. Explicit remember requests within a project session are saved in that project. Disabling memory pauses retrieval without deleting records. Chat, streaming and reasoning plans derive their project scope from the active session metadata.
