@@ -1,6 +1,6 @@
 --- a/app/src/main/java/com/jarvis/genesis/OverlayService.kt
 +++ b/app/src/main/java/com/jarvis/genesis/OverlayService.kt
-@@ -525,6 +525,7 @@
+@@ -525,5 +525,6 @@
  
      companion object {
 +        private const val PREFS_OVERLAY = "jarvis_overlay_position"
