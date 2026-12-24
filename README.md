@@ -47,7 +47,7 @@ O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulo
 - Referências manuais incluem URL HTTPS, tipo, data de publicação e notas; os metadados são cifrados em repouso.
 - Cada referência começa como **NÃO VERIFICADA**. Esta fase não abre nem busca páginas automaticamente e não permite que o cliente altere esse estado.
 - Excluir projeto desvincula as pesquisas mas preserva o registro; excluir pesquisa remove apenas suas próprias referências.
-- Phase 37 local: compileall e 110 testes backend — PASS. APK/Docker aguardando CI.
+- Phase 37 CI #248: 110 testes backend, APK Android e Docker — PASS. APK artifact 17786385614; source artifact 17785828108.
 
 ## Recursos protegidos
 Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
