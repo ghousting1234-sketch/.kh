@@ -1,40 +1,38 @@
-# JARVIS GENESIS — Phases 31–34 development branch
+# JARVIS GENESIS — Phases 31–35 development branch
 
-O nome oficial continua sendo **JARVIS GENESIS**.
-
-Esta branch materializa módulos selecionados do Master Roadmap, preservando a base existente e mantendo o deploy de produção separado.
+O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulos testáveis do Master Roadmap sem alterar main ou o deploy de produção.
 
 ## Phase 31 — Conversas e memória remota
-- Cadastro de sessões remotas por dispositivo, sem substituir IDs locais existentes.
-- Listar, criar, renomear, limpar mensagens e excluir sessões autenticadas.
-- Listar, criar, editar e excluir memórias remotas criptografadas.
-- Aba **Memória** no Android; renomeação local e sincronização remota best-effort.
+- CRUD autenticado de sessões e memórias por dispositivo.
+- Aba Memória no Android, renomeação local e sincronização remota best-effort.
 
-## Phase 32 — Contrato de resposta do Neural Core
-- Valida respostas OpenAI-compatible mesmo quando HTTP retorna 200.
-- Normaliza texto e blocos text/output_text; aceita texto de recusa.
-- Rejeita conteúdo/recusa/eventos SSE malformados.
-- Parser SSE multilinha/usage-only; exige [DONE] e trata EOF antecipado como stream truncado.
-- Fallback local só antes do primeiro token remoto; não mistura respostas.
+## Phase 32 — Contrato do Neural Core
+- Valida respostas OpenAI-compatible mesmo com HTTP 200.
+- Normaliza texto/multimodal, recusa e SSE; exige [DONE] e rejeita streams truncados.
+- Fallback não mistura respostas depois do primeiro token remoto.
 
 ## Phase 33 — Diagnósticos Android
-- Painel mostra sucesso/falha/cancelamento, perfil rápido/aprofundado e duração da última geração.
-- Exibe espera/fila e gerações ativas/pendentes, latência média/P95 e classe de erro sanitizada.
-- Não mostra prompts, respostas ou mensagens brutas de exceção; telemetria é apenas em memória.
+- Mostra resultado, perfil rápido/aprofundado, duração, fila, latência e classe de erro sanitizada.
+- Telemetria não inclui prompts, respostas ou exceções brutas.
 
-## Phase 34 — Sincronização de identidade das sessões
-- O Android registra sessões locais vazias no Core remoto com o mesmo ID.
-- Sessões criadas antes do pareamento são reconciliadas depois que o dispositivo se conecta.
-- Repetir o registro do mesmo ID no mesmo dispositivo é idempotente e não apaga o título existente.
-- IDs fornecidos pelo cliente são validados; valores reservados e traversal são rejeitados.
-- Sincroniza metadados/identidade das sessões, não transfere mensagens ou histórico entre aparelhos.
+## Phase 34 — Sincronização de sessões
+- Registra sessões locais vazias e reconcilia IDs depois do pareamento.
+- IDs idempotentes por dispositivo, sem transferência de mensagens entre aparelhos.
+- CI PR #204: 96 testes backend, APK e Docker — PASS.
 
-## Validação automatizada
-- Phase 31 CI #164: 90 testes backend, APK e Docker — PASS.
-- Phase 32 CI #173: 95 testes backend, APK e Docker — PASS.
-- Phase 33 CI #179: 90 testes backend, APK e Docker — PASS; auditoria posterior encontrou cinco testes Phase32 ausentes no artefato e eles foram incluídos novamente no patch Phase34.
-- Phase 34 local: compileall, 96 testes e aplicação byte a byte contra o artefato Phase33 — PASS. Patch atualizado remove método Kotlin duplicado e restaura os cinco testes Phase32 ausentes; novo CI pendente.
-- Nenhum teste autenticado no Moto G20, chamada real ao TurboRouter ou deploy Railway foi feito.
+## Phase 35 — Memória por projeto
+- Cria, lista, atualiza e exclui projetos por dispositivo.
+- Cada projeto inicia com memória contextual desligada; ativação é explícita.
+- Classifica memórias como fato, preferência, decisão, requisito ou tarefa.
+- Vincula conversas a projetos; chat, streaming e planejamento usam o escopo da conversa.
+- Memórias e lembranças explícitas de um chat vinculado ficam no projeto; desativar memória pausa recuperação sem apagar dados.
+- Excluir projeto apaga suas memórias e desvincula conversas; históricos permanecem preservados.
 
-## Proteção
-Preserve o volume myx-frs-data em /mnt/frs-data. O projeto Discord.bot está fora do escopo. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
+## Validação atual
+- Phase 31–34: workflows aprovados conforme os relatórios de cada fase.
+- Phase 35 local: compileall e 105 testes backend — PASS.
+- Phase 35 Android APK e Docker: aguardando CI.
+- Teste físico Moto G20, chamada live TurboRouter e deploy Railway: não realizados.
+
+## Recursos protegidos
+Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
