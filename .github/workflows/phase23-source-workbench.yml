@@ -1,0 +1,58 @@
+name: JARVIS GENESIS Phase 23 source workbench
+on:
+  push:
+    branches: [jarvis-genesis/phase-23-workbench]
+    paths:
+      - '.github/workflows/phase23-source-workbench.yml'
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Reconstruct source from the committed payload and patches
+        required: false
+        default: 'true'
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout workbench branch
+        uses: actions/checkout@v4
+        with:
+          ref: jarvis-genesis/phase-23-workbench
+          fetch-depth: 0
+      - name: Reconstruct the exact Phase 22 source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf phase23-workbench
+          mkdir -p phase23-workbench/source/JARVIS-GENESIS/server/tests
+          cat .jarvis-payload/part-*.b64 | base64 -d > /tmp/jarvis-source.tar.xz
+          tar -xJf /tmp/jarvis-source.tar.xz -C phase23-workbench/source
+          xz -dc .jarvis-overlay/updates.patch.xz | patch -p4 -d phase23-workbench/source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase3.patch.xz.b64 | xz -dc | patch -p1 -d phase23-workbench/source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase4.patch.xz.b64 | xz -dc | patch -p1 -d phase23-workbench/source/JARVIS-GENESIS --batch
+          cat .jarvis-overlay/phase5.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d phase23-workbench/source/JARVIS-GENESIS --batch
+          patch -p1 -d phase23-workbench/source/JARVIS-GENESIS --batch < .jarvis-overlay/phase5-hotfix.patch
+          for phase in 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+            cat .jarvis-overlay/phase${phase}.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d phase23-workbench/source/JARVIS-GENESIS --batch
+          done
+          base64 -d .jarvis-overlay/phase21.patch.xz.b64 | xz -dc | patch -p1 -d phase23-workbench/source/JARVIS-GENESIS --batch
+          patch -p1 -d phase23-workbench/source/JARVIS-GENESIS --batch < .jarvis-overlay/phase21-hotfix.patch
+          base64 -d .jarvis-overlay/phase22.patch.xz.b64 | xz -dc | patch -p1 -d phase23-workbench/source/JARVIS-GENESIS --batch
+          test -f phase23-workbench/source/JARVIS-GENESIS/server/app/main.py
+          echo "Reconstructed source files: $(find phase23-workbench/source/JARVIS-GENESIS -type f | wc -l)"
+          find phase23-workbench/source/JARVIS-GENESIS -maxdepth 3 -type f | sort | head -200
+      - name: Commit reconstructed workbench without changing main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add phase23-workbench/
+          if git diff --cached --quiet; then
+            echo "No workbench source changes."
+          else
+            git commit -m "Build Phase 23 source inspection workbench"
+            git push origin HEAD:jarvis-genesis/phase-23-workbench
+          fi
