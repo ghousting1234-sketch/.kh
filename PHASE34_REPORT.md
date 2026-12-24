@@ -20,8 +20,8 @@
 | Idempotent registration and device isolation regression | PASS |
 | Invalid/reserved ID validation regression | PASS |
 | Patch applies to Phase 33 base and files compare byte-for-byte | PASS |
-| Android Gradle build | Pending CI |
-| Production Docker image | Pending CI |
+| Android Gradle build | Initial CI failed on duplicate CoreApiClient.createSession declaration; fixed in patch commit 98c01063. Retest pending. |
+| Production Docker image | Not reached in the failed initial CI; retest pending. |
 | Pairing + reconciliation on physical Moto G20 | Not performed |
 
 ## Limits and privacy
@@ -29,3 +29,8 @@
 - Reconciliation is best-effort and requires an online paired Core.
 - No authenticated device test or production deployment has been performed.
 - No volume/secret changes; no prompts, message bodies, bearer tokens or API keys in logs/source control.
+
+
+## CI issue and correction
+
+The first Phase34 CI run passed backend tests but failed Kotlin compilation because the session client method was inserted twice. The patch was regenerated from the Phase33 baseline with exactly one declaration; the corrected source was applied and compared byte-for-byte locally. The corrected patch is now committed in the branch and needs a fresh complete CI run before Phase34 can be accepted.
