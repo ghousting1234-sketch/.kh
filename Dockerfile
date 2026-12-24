@@ -44,6 +44,7 @@ COPY .jarvis-overlay/phase32-response-contract.patch.xz.b64 /tmp/phase32-respons
 COPY .jarvis-overlay/phase33-diagnostics.patch.xz.b64 /tmp/phase33-diagnostics.patch.xz.b64
 # Phase 34 retest includes the corrected Kotlin client and restored Phase 32 regressions.
 COPY .jarvis-overlay/phase34-session-sync.patch.xz.b64 /tmp/phase34-session-sync.patch.xz.b64
+# Phase 35 Android form strings and EditText flags were corrected after Kotlin CI feedback.
 COPY .jarvis-overlay/phase35-project-memory.patch.xz.b64 /tmp/phase35-project-memory.patch.xz.b64
 
 RUN set -eux; \
