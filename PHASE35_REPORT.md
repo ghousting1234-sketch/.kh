@@ -33,3 +33,8 @@
 - Deleting a project removes only its scoped memories and unlinks its sessions; encrypted message history is preserved.
 - No production migration or deployment was run; no persistent volume operation or secret change was made.
 - No live TurboRouter generation or authenticated physical-device test has been run.
+
+
+## CI validation
+
+Phase35 source and Docker/Android reconstruction are now wired into the official GitHub Actions workflow. The full CI run is pending; no APK or Docker pass is claimed for this phase until that workflow succeeds.
