@@ -1,4 +1,4 @@
-# JARVIS GENESIS — Phases 31–37 development branch
+# JARVIS GENESIS — Phases 31–38 development branch
 
 O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulos testáveis do Master Roadmap sem alterar main ou o deploy de produção.
 
@@ -48,6 +48,14 @@ O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulo
 - Cada referência começa como **NÃO VERIFICADA**. Esta fase não abre nem busca páginas automaticamente e não permite que o cliente altere esse estado.
 - Excluir projeto desvincula as pesquisas mas preserva o registro; excluir pesquisa remove apenas suas próprias referências.
 - Phase 37 CI #248: 110 testes backend, APK Android e Docker — PASS. APK artifact 17786385614; source artifact 17785828108.
+
+## Phase 38 — Grafo de tarefas e aprovação supervisionada
+- Cria planos com objetivo, 1–30 passos e dependências entre etapas anteriores, formando um DAG acíclico.
+- Cada plano pode ser ligado a um projeto/conversa do dispositivo; o plano herda o projeto da conversa e não pode misturar escopos.
+- Estados: rascunho, aguardando aprovação, aprovado, rejeitado ou cancelado.
+- Aprovação exige a frase exata **APROVAR PLANO** e registra somente a decisão.
+- Cada passo permanece `not_executed`; não existe executor de shell, plugins, ferramentas ou ações externas nesta fase.
+- Phase 38 local: compileall e 118 testes backend — PASS. APK/Docker aguardando CI.
 
 ## Recursos protegidos
 Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
