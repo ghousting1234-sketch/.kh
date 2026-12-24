@@ -82,3 +82,13 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Validação local: 126 testes Core + 8 testes do runner, compileall PASS. CI Phases 40–44: em execução. APK debug apenas; sem assinatura release.
 
 **Gates restantes antes de produção:** deploy dedicado do sandbox com controles de isolamento e teste adversarial; TTS proprietário se exigido; provedores de imagem/vídeo; APK release assinado; aceitação física no Moto G20/Android 11 e teste autenticado end-to-end. Nenhum deploy Railway ou alteração em main foi realizado.
+
+
+## Phase 45 — Pesquisa com páginas consultadas
+- A aba Pesquisa Android agora consulta páginas HTTPS de uma allowlist explícita e registra o trecho efetivamente recebido.
+- Domínios permitidos: documentação Python, Android, GitHub, FastAPI e Wikipedia PT/EN; redirecionamentos são recusados.
+- Resposta limitada a 1 MB; trecho a 12.000 caracteres; oito consultas por minuto/dispositivo.
+- Trecho e metadados ficam cifrados; SHA-256 e horário de consulta ficam disponíveis no detalhe da pesquisa.
+- Referências adicionadas manualmente continuam NÃO VERIFICADAS.
+- Validação local: 129 testes Core + 9 Sandbox e compileall aprovados. Build APK/Docker aguarda CI.
+- Relatório: [PHASE45_REPORT.md](PHASE45_REPORT.md). Especificação: [docs/PHASE-45-VERIFIED-RESEARCH.md](docs/PHASE-45-VERIFIED-RESEARCH.md).
