@@ -169,7 +169,7 @@ jobs:
           payload = {
               "language": "python",
               "timeout_seconds": 2,
-              "code": "import os\\nprint(os.getuid())\\nprint('token=' + str('JARVIS_SANDBOX_TOKEN' in os.environ))",
+              "code": "import os; print(os.getuid()); print('token=' + str('JARVIS_SANDBOX_TOKEN' in os.environ))",
           }
           request = urllib.request.Request(
               base + "/v1/execute",
