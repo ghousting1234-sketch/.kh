@@ -1,5 +1,13 @@
 # Changelog
 
+## Phase 37 — Research Workspace and Evidence Ledger
+- Adds device-scoped research workspaces with encrypted titles/questions and source records.
+- Supports manually supplied HTTPS references with source type, publication date and notes.
+- Every source is server-marked `user_added_unverified`; Phase 37 performs no crawling, page fetch or claim of independent verification.
+- Rejects embedded URL credentials, local hostnames and private/special IP literals.
+- Project deletion detaches research workspaces but preserves them; workspace deletion removes its own references.
+- Local validation: compileall and 110 backend tests passed; Android/Docker CI pending.
+
 ## Phase 36 — Screen Capture Lifecycle and Frame Resilience
 - Rebinds the MediaProjection VirtualDisplay/ImageReader when default display metrics change, including orientation changes.
 - Throttles frame encoding to 3.5 seconds and skips frames while an upload is active to bound CPU/memory use.
