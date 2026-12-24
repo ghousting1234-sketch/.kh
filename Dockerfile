@@ -42,6 +42,7 @@ COPY .jarvis-overlay/phase30-response-fallback.patch.xz.b64 /tmp/phase30-respons
 COPY .jarvis-overlay/phase31-sessions-memory.patch.xz.b64 /tmp/phase31-sessions-memory.patch.xz.b64
 COPY .jarvis-overlay/phase32-response-contract.patch.xz.b64 /tmp/phase32-response-contract.patch.xz.b64
 COPY .jarvis-overlay/phase33-diagnostics.patch.xz.b64 /tmp/phase33-diagnostics.patch.xz.b64
+# Phase 34 retest includes the corrected Kotlin client and restored Phase 32 regressions.
 COPY .jarvis-overlay/phase34-session-sync.patch.xz.b64 /tmp/phase34-session-sync.patch.xz.b64
 
 RUN set -eux; \
