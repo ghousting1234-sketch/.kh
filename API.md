@@ -104,3 +104,9 @@ Authenticated `GET /v1/neural/status` includes a bounded, in-memory `telemetry` 
 - `last_outcome`, `last_mode`, and `last_error_type` (exception class only).
 
 The Android status panel displays last outcome, fast/deep mode, generation duration, queue state and a sanitized exception class. It never displays prompt/answer content or raw exception text. Metrics are process-memory diagnostics, not durable analytics or a quality benchmark.
+
+## Idempotent client session registration (Phase 34)
+
+`POST /v1/sessions` accepts optional `session_id` from an authenticated paired device. If omitted, the server generates an opaque ID as before. If supplied, the ID must match the restricted ASCII pattern `[A-Za-z0-9_-]{1,64}` and may not be the reserved `default` or `legacy` value. Repeating the same ID for the same device is idempotent: the existing title and message count are returned without overwriting metadata. The same ID may belong to different devices without cross-device access.
+
+The Android client registers local session IDs when creating new chats and reconciles previously created local sessions after pairing. This synchronizes session metadata/identity only; message bodies remain device-scoped and are not copied between devices.
