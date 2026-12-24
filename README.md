@@ -1,39 +1,40 @@
-# JARVIS GENESIS — Phases 31–33 development branch
+# JARVIS GENESIS — Phases 31–34 development branch
 
 O nome oficial continua sendo **JARVIS GENESIS**.
 
 Esta branch materializa módulos selecionados do Master Roadmap, preservando a base existente e mantendo o deploy de produção separado.
 
 ## Phase 31 — Conversas e memória remota
-
-- Cadastro de sessões remotas por dispositivo, sem substituir os IDs locais existentes.
+- Cadastro de sessões remotas por dispositivo, sem substituir IDs locais existentes.
 - Listar, criar, renomear, limpar mensagens e excluir sessões autenticadas.
 - Listar, criar, editar e excluir memórias remotas criptografadas.
-- Nova aba **Memória** no Android para gerenciar memórias do Núcleo.
-- Renomeação local de conversas e sincronização remota best-effort ao renomear/excluir.
+- Aba **Memória** no Android; renomeação local e sincronização remota best-effort.
 
 ## Phase 32 — Contrato de resposta do Neural Core
+- Valida respostas OpenAI-compatible mesmo quando HTTP retorna 200.
+- Normaliza texto e blocos text/output_text; aceita texto de recusa.
+- Rejeita conteúdo/recusa/eventos SSE malformados.
+- Parser SSE multilinha/usage-only; exige [DONE] e trata EOF antecipado como stream truncado.
+- Fallback local só antes do primeiro token remoto; não mistura respostas.
 
-- Normalização de respostas textuais e de blocos text/output_text de payloads multimodais; suporte a texto de recusa.
-- Rejeição explícita de HTTP 200 com JSON ausente, vazio ou incompatível.
-- Partes de texto, campos de recusa e eventos SSE malformados são rejeitados, não ignorados silenciosamente.
-- Parser SSE com suporte a eventos data multilinha e usage-only; exige [DONE] para concluir.
-- EOF antecipado invalida o stream; fallback local só pode começar antes do primeiro token remoto.
+## Phase 33 — Diagnósticos Android
+- Painel mostra sucesso/falha/cancelamento, perfil rápido/aprofundado e duração da última geração.
+- Exibe espera/fila e gerações ativas/pendentes, latência média/P95 e classe de erro sanitizada.
+- Não mostra prompts, respostas ou mensagens brutas de exceção; telemetria é apenas em memória.
 
-## Phase 33 — Diagnóstico de geração no Android
-
-- Painel mostra resultado da última geração, perfil rápido/aprofundado, duração e classe técnica da falha.
-- Mostra gerações ativas/pendentes e estado da fila junto das métricas média/P95.
-- Texto de prompt/resposta e mensagens brutas de exceção não são exibidos na telemetria.
-- A telemetria segue limitada em memória e não é apresentada como analytics persistente.
+## Phase 34 — Sincronização de identidade das sessões
+- O Android registra sessões locais vazias no Core remoto com o mesmo ID.
+- Sessões criadas antes do pareamento são reconciliadas depois que o dispositivo se conecta.
+- Repetir o registro do mesmo ID no mesmo dispositivo é idempotente e não apaga o título existente.
+- IDs fornecidos pelo cliente são validados; valores reservados e traversal são rejeitados.
+- Sincroniza metadados/identidade das sessões, não transfere mensagens ou histórico entre aparelhos.
 
 ## Validação automatizada
+- Phase 31 CI #164: 90 testes backend, APK e Docker — PASS.
+- Phase 32 CI #173: 95 testes backend, APK e Docker — PASS.
+- Phase 33 CI #179: 95 testes backend, APK e Docker — PASS.
+- Phase 34 local: compileall, 96 testes e aplicação do patch verificada — PASS; CI aguardando.
+- Nenhum teste autenticado no Moto G20, chamada real ao TurboRouter ou deploy Railway foi feito.
 
-- Phase 31 CI #164: 90 testes backend, APK debug e imagem Docker — PASS.
-- Phase 32 CI #173: 95 testes backend, APK debug e imagem Docker — PASS.
-- Phase 33: 95 testes backend locais PASS; APK/Docker aguardando novo CI.
-- Deploy Railway e teste autenticado no Moto G20: não realizados nesta branch.
-
-## Recursos protegidos
-
-Preserve o volume persistente myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque JARVIS_CONTROL_TOKEN, API Keys, códigos de pareamento ou tokens em commits, APKs, HTML ou logs.
+## Proteção
+Preserve o volume myx-frs-data em /mnt/frs-data. O projeto Discord.bot está fora do escopo. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
