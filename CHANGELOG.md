@@ -6,7 +6,7 @@
 - Every source is server-marked `user_added_unverified`; Phase 37 performs no crawling, page fetch or claim of independent verification.
 - Rejects embedded URL credentials, local hostnames and private/special IP literals.
 - Project deletion detaches research workspaces but preserves them; workspace deletion removes its own references.
-- Local validation: compileall and 110 backend tests passed; Android/Docker CI pending.
+- Local validation: compileall and 110 backend tests passed; CI #248 confirmed 110 tests, Android APK and production Docker build — PASS.
 
 ## Phase 36 — Screen Capture Lifecycle and Frame Resilience
 - Rebinds the MediaProjection VirtualDisplay/ImageReader when default display metrics change, including orientation changes.
