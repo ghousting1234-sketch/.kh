@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#07111F" />
+        </shape>
+    </item>
+    <item android:width="236dp" android:height="236dp" android:gravity="center">
+        <bitmap android:src="@drawable/reactor_core" android:gravity="fill" />
+    </item>
+</layer-list>
