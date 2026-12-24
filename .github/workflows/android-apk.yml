@@ -75,7 +75,8 @@ jobs:
           cat .jarvis-overlay/phase20.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase21.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase21-hotfix.patch
-      - name: Test Phase 21 device pairing UI, control Slider, TurboRouter and neural regressions
+          base64 -d .jarvis-overlay/phase22.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test Phase 22 TurboRouter direct API, device pairing UI, control Slider and neural regressions
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -86,17 +87,17 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase21-debug-apk
+          name: jarvis-genesis-phase22-debug-apk
           path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase21-source-inspection
+          name: jarvis-genesis-phase22-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase21-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase22-ci .
