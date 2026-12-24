@@ -1,7 +1,7 @@
 name: JARVIS GENESIS Android APK
 on:
   push:
-    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream']
+    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -82,6 +82,7 @@ jobs:
           patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase25-voice-profile.patch
           base64 -d .jarvis-overlay/phase26-voice-stability.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase27-voice-quality.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          cat .jarvis-overlay/phase28-mini-chat-core.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Test backend regressions and Phase 27 Portuguese speech accuracy
         working-directory: source/JARVIS-GENESIS/server
         run: |
@@ -93,14 +94,14 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase27-debug-apk
+          name: jarvis-genesis-phase28-debug-apk
           path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase27-source-inspection
+          name: jarvis-genesis-phase28-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3
