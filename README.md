@@ -1,20 +1,26 @@
-# JARVIS GENESIS — Phase 30
+# JARVIS GENESIS — Phase 31 development branch
 
 O nome oficial continua sendo **JARVIS GENESIS**.
 
-## Phase 30 — Contingência para respostas remotas inválidas
+Esta branch implementa a primeira etapa do Master Roadmap: gerenciamento remoto de sessões e memórias por dispositivo.
 
-- Quando o provedor remoto responde HTTP 200, mas entrega conteúdo vazio ou incompatível, o backend tenta o modelo local de contingência.
-- O mesmo comportamento vale para streaming, desde que nenhum token remoto tenha sido exibido.
-- Se o provedor já transmitiu parte da resposta, o backend não inicia uma segunda resposta e evita misturar conteúdos.
-- Falhas de autenticação continuam sem fallback silencioso.
-- Nenhuma mensagem do usuário, resposta do modelo ou chave de API é adicionada aos logs por esta correção.
+## Phase 31 — Conversas e memória remota
 
-## Compatibilidade e validação
+- Cadastro de sessões remotas por dispositivo, sem substituir os IDs locais existentes.
+- Listar, criar, renomear, limpar mensagens e excluir sessões autenticadas.
+- Listar, criar, editar e excluir memórias remotas criptografadas.
+- Nova aba **Memória** no Android para gerenciar memórias do Núcleo.
+- Renomeação local de conversas e sincronização remota best-effort ao renomear/excluir.
 
-- A alteração é somente no backend; o APK Phase 29 já instalado continua compatível e não precisa ser reinstalado por causa desta correção.
-- Testes locais do backend: 86 aprovados, incluindo casos específicos para payload vazio e streaming inválido.
-- O resultado final de CI e o deploy de produção serão considerados concluídos somente após as respectivas verificações.
+## Base Phase30 preservada
+
+A Phase30 corrige respostas remotas HTTP 200 vazias ou incompatíveis com fallback local antes de qualquer token ser transmitido. Falhas de autenticação não acionam fallback silencioso.
+
+## Validação Phase31
+
+- Backend: 90 testes passaram localmente.
+- Android Gradle CI e Docker build: pendentes.
+- Deploy Railway e teste autenticado no Moto G20: não realizados nesta branch.
 
 ## Recursos protegidos
 
