@@ -23,8 +23,8 @@
 | Device/project isolation and explicit opt-in | PASS |
 | Project assignment to chat and reasoning | PASS |
 | Memory CRUD, kind validation and project deletion semantics | PASS |
-| Android Gradle build | Pending GitHub Actions |
-| Production Docker build | Pending GitHub Actions |
+| Android Gradle build | First Phase35 CI #212 passed 105 backend tests but Kotlin compile failed on a multiline string and two EditText `singleLine` properties; corrected in a separate hotfix patch, CI retest #222 pending. |
+| Production Docker build | Not reached in failed CI; retest #222 pending. |
 | Moto G20 UI/runtime acceptance | Not performed |
 
 ## Security and limits
@@ -38,3 +38,8 @@
 ## CI validation
 
 Phase35 source and Docker/Android reconstruction are now wired into the official GitHub Actions workflow. The full CI run is pending; no APK or Docker pass is claimed for this phase until that workflow succeeds.
+
+
+## CI failure and correction
+
+Workflow #212 (#51625402594) reconstructed the project and passed all 105 backend tests. Kotlin compilation then reported: a literal line break inside a string and two unsupported `singleLine` property references on EditText. Both were corrected (`\n` escape and `setSingleLine(true)`). The large project-memory patch was restored to its previously validated byte stream; the three Kotlin fixes are now carried in a separate small `phase35-android-hotfix.patch.xz.b64`, applied immediately after the main Phase35 patch in both GitHub Actions and Docker. The hotfix alone applies cleanly to the original Phase35 CI source and backend tests remain 105/105. Workflow #222 must confirm reassembly, 105 tests, APK and Docker before Phase35 can be accepted.
