@@ -65,3 +65,24 @@
 +        versionName = "3.7.1"
          testInstrumentationRunner = "android.test.InstrumentationTestRunner"
      }
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -30,5 +30,8 @@
+     }
+     buildTypes {
++        debug {
++            applicationIdSuffix = ".compat371"
++        }
+         release {
+             isMinifyEnabled = false
+             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -20,6 +20,6 @@
+     <application
+         android:allowBackup="false"
+-        android:label="JARVIS GENESIS"
++        android:label="JARVIS GENESIS 3.7.1 COMPAT"
+         android:icon="@drawable/reactor_core"
+         android:roundIcon="@drawable/reactor_core"
+         android:theme="@style/AppTheme"
