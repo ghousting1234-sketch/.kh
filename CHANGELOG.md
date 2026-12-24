@@ -1,6 +1,13 @@
 # Changelog
 
-# Changelog
+## Phase 32 — Canonical Provider Response Contract
+- Validates OpenAI-compatible HTTP 200 payloads, choices, message shape, text parts and refusal text before accepting a response.
+- Parses SSE data events including multi-line payloads and usage-only chunks; requires the terminal `[DONE]` marker.
+- Rejects truncated streams; existing resilient routing only falls back before the first remote token, preventing mixed answers.
+- Added malformed/null/empty payload, multimodal text-part, refusal, usage-only, truncated and malformed-stream regressions.
+- Local validation: 95 backend tests passed; GitHub CI build pending.
+
+
 
 ## Phase 31 — Conversation Sessions and Remote Memory (CI pending)
 - Added per-device conversation metadata with a migration backfill from existing encrypted messages.
