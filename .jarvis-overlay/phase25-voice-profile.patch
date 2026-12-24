@@ -1,0 +1,20 @@
+--- a/app/src/main/java/com/jarvis/genesis/MainActivity.kt
++++ b/app/src/main/java/com/jarvis/genesis/MainActivity.kt
+@@ -796,7 +796,7 @@
+                     val answer = result.getOrThrow()
+                     if (streamed.isEmpty()) responseView.text = answer
+                     log.add("assistant", answer)
+-                    if (speakingEnabled && ttsReady) tts?.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "jarvis-${System.currentTimeMillis()}")
++                    if (speakingEnabled && ttsReady) tts?.let { JarvisVoiceStyle.speak(it, answer) }
+                 } else {
+                     val failure = result.exceptionOrNull()
+                     val cancelled = cancellation?.isCancelled() == true
+@@ -867,7 +867,7 @@
+     private fun finishAssistantMessage(text: String) {
+         log.add("assistant", text)
+         addLine("JARVIS", text, white)
+-        if (speakingEnabled && ttsReady) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis-${System.currentTimeMillis()}")
++        if (speakingEnabled && ttsReady) tts?.let { JarvisVoiceStyle.speak(it, text) }
+     }
+ 
+     private fun addLine(label: String, body: String, color: Int) {
