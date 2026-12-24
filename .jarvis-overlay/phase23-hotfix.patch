@@ -1,0 +1,9 @@
+--- a/app/src/main/java/com/jarvis/genesis/OverlayService.kt
++++ b/app/src/main/java/com/jarvis/genesis/OverlayService.kt
+@@ -525,6 +525,7 @@
+ 
+     companion object {
++        private const val PREFS_OVERLAY = "jarvis_overlay_position"
+         private const val CHANNEL_ID = "jarvis_overlay"
+         private const val NOTIFICATION_ID = 2301
+     }
