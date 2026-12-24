@@ -84,6 +84,7 @@ jobs:
           base64 -d .jarvis-overlay/phase27-voice-quality.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           cat .jarvis-overlay/phase28-mini-chat-core.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase29-mini-chat.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase29-transparency.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Test all backend regressions, Phase 29 fallback, and Portuguese speech accuracy
         working-directory: source/JARVIS-GENESIS/server
         run: |
