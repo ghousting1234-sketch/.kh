@@ -80,7 +80,8 @@ jobs:
           patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase23-hotfix.patch
           cat .jarvis-overlay/phase25-wake.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase25-voice-profile.patch
-      - name: Test Phase 23 sessions, remote vision routing, Android history/overlay and neural regressions
+          base64 -d .jarvis-overlay/phase26-voice-stability.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test backend regressions and Phase 26 Android voice stability
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -91,17 +92,17 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase23-debug-apk
+          name: jarvis-genesis-phase26-debug-apk
           path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase23-source-inspection
+          name: jarvis-genesis-phase26-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase23-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase26-ci .
