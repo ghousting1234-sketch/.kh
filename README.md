@@ -32,8 +32,8 @@ Esta branch materializa módulos selecionados do Master Roadmap, preservando a b
 ## Validação automatizada
 - Phase 31 CI #164: 90 testes backend, APK e Docker — PASS.
 - Phase 32 CI #173: 95 testes backend, APK e Docker — PASS.
-- Phase 33 CI #179: 95 testes backend, APK e Docker — PASS.
-- Phase 34 local: compileall, 96 testes e aplicação do patch verificada — PASS. O primeiro CI revelou método Kotlin duplicado; correção commitada e novo CI pendente.
+- Phase 33 CI #179: 90 testes backend, APK e Docker — PASS; auditoria posterior encontrou cinco testes Phase32 ausentes no artefato e eles foram incluídos novamente no patch Phase34.
+- Phase 34 local: compileall, 96 testes e aplicação byte a byte contra o artefato Phase33 — PASS. Patch atualizado remove método Kotlin duplicado e restaura os cinco testes Phase32 ausentes; novo CI pendente.
 - Nenhum teste autenticado no Moto G20, chamada real ao TurboRouter ou deploy Railway foi feito.
 
 ## Proteção
