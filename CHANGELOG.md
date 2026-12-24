@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 34 — Idempotent Remote Session Sync
+- Remote session creation accepts a client session ID with strict safe-character validation and reserved-ID protection.
+- Repeated registration is idempotent within a device; different devices remain isolated.
+- Android registers empty local sessions immediately and reconciles local session IDs after pairing, including sessions created before pairing.
+- Message history is not copied across devices; this phase synchronizes session identity/metadata only.
+
 ## Phase 33 — In-App Neural Diagnostics
 - Android status panel now shows last generation outcome, fast/deep profile, generation time, sanitized error class, active work and queue state.
 - Expanded telemetry regression assertions for last outcome, mode and exception class while retaining content-free metrics.
