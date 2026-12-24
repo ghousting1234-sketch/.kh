@@ -95,28 +95,40 @@ jobs:
           base64 -d .jarvis-overlay/phase37-research-ledger.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase38-task-graph.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase39-code-forge.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test backend regressions across Phases 31–39
+          cat .jarvis-overlay/phase40-44-finalization.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test backend regressions across Phases 31–44
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
-          python -m compileall -q app tests
+          python -m compileall -q app tests ../sandbox_runner
           python -m unittest discover -s tests -v
+      - name: Test isolated sandbox runner
+        working-directory: source/JARVIS-GENESIS/sandbox_runner
+        run: python -m unittest -v
       - name: Build debug APK
         run: gradle --no-daemon -p source/JARVIS-GENESIS assembleDebug -PjarvisCoreUrl="https://web-production-995f3f24.up.railway.app"
+      - name: Generate APK SHA-256 checksum
+        run: |
+          APK=source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
+          sha256sum "$APK" > "$APK.sha256"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase39-debug-apk
-          path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
+          name: jarvis-genesis-phase44-debug-apk
+          path: |
+            source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
+            source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase39-source-inspection
+          name: jarvis-genesis-phase44-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase39-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase44-ci .
+      - name: Build isolated sandbox runner image
+        run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
