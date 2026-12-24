@@ -1,13 +1,13 @@
 # Changelog
 
-## Phase 35 — Project-scoped Memory and Opt-in Context (Android Kotlin hotfix under CI retest)
+## Phase 35 — Project-scoped Memory and Opt-in Context
 - Adds per-device projects and additive project references on sessions and memories.
 - Enables project memory only with explicit per-project opt-in; disabled projects do not contribute project memories or cross-session recall.
 - Adds memory types fact/preference/decision/requirement/task and project CRUD/assignment routes.
 - Chat, streaming and reasoning plans inherit project scope from the active session.
 - Explicit remember requests inside project sessions are saved to that project; deleting a project removes scoped memories and unlinks sessions while preserving message history.
 - Adds migration, encryption, project/device isolation, opt-in and session-context regression tests.
-- Local validation: 105 backend tests passed; Android/Docker CI pending.
+- Local validation: 105 backend tests passed; CI #224 confirmed 105 tests, Android APK and production Docker build — PASS.
 
 ## Phase 34 — Idempotent Remote Session Sync (coverage and Kotlin fixes under retest)
 - Remote session creation accepts a client session ID with strict safe-character validation and reserved-ID protection.
