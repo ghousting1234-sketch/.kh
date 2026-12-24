@@ -33,7 +33,7 @@
 
 ## CI issue and correction
 
-The first Phase34 CI runs exposed two problems: (1) Kotlin compilation failed because the session client method was inserted twice; (2) CI counted 91 tests rather than the expected 96. Inspection of the Phase33 source artifact showed that five Phase32 response-contract regression tests had been omitted by the earlier reconstructed source. The latest Phase34 patch was rebuilt against the actual Phase33 CI artifact, restores those five tests, contains exactly one Kotlin declaration, and compares byte-for-byte with the intended local Phase34 tree. A fresh complete CI run must confirm 96 tests, APK and Docker before Phase34 can be accepted.
+The first Phase34 CI runs exposed two problems: (1) Kotlin compilation failed because the session client method was inserted twice; (2) CI counted 91 tests rather than the expected 96. Inspection of the Phase33 source artifact showed that five Phase32 response-contract regression tests had been omitted by the earlier reconstructed source. The latest Phase34 patch was rebuilt against the actual Phase33 CI artifact, restores those five tests, contains exactly one Kotlin declaration, and compares byte-for-byte with the intended local Phase34 tree. The corrected PR workflow #204 confirmed 96 tests, APK and Docker; see Final CI acceptance below.
 
 
 ## Final CI acceptance
