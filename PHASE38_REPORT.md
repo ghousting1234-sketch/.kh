@@ -26,8 +26,8 @@
 | Project inheritance/mismatch rejection | PASS |
 | Guarded one-way approval state transitions | PASS |
 | Encrypted task payload at rest | PASS |
-| Android Gradle build | Pending GitHub Actions |
-| Production Docker build | Pending GitHub Actions |
+| Android Gradle build | PASS — GitHub Actions push #268 (51631278551), APK artifact 17786528464 |
+| Production Docker build | PASS — GitHub Actions push #268 (51631278551), step 13 |
 
 ## Explicit execution boundary
 - Phase 38 records plans and approval only. It does not run shell commands, invoke plugins/tools, automate Android apps, publish, delete or call external services.
@@ -38,3 +38,8 @@
 - No production migration/deploy, Railway change, volume operation or secret change was performed.
 - No Moto G20 physical acceptance or live TurboRouter generation was performed.
 - Audit events do not contain task titles, objectives, details or conversation content.
+
+
+## Final CI acceptance
+
+GitHub Actions push workflow #268 completed successfully for the Phase38 source commit: source reassembly passed, all 118 backend tests passed, the Android debug APK compiled and uploaded (artifact 17786528464), reconstructed source artifact 17786239981 was uploaded, and the production Docker image build passed. The initial Kotlin compile issue (missing `JSONArray` import) was corrected in the Phase38 patch before this accepted run. No production deployment was performed.
