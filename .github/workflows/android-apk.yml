@@ -92,7 +92,8 @@ jobs:
           base64 -d .jarvis-overlay/phase35-project-memory.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase35-android-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase36-capture-resilience.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test backend regressions across Phases 31–36
+          base64 -d .jarvis-overlay/phase37-research-ledger.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test backend regressions across Phases 31–37
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -103,17 +104,17 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase36-debug-apk
+          name: jarvis-genesis-phase37-debug-apk
           path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase36-source-inspection
+          name: jarvis-genesis-phase37-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase36-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase37-ci .
