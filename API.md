@@ -63,3 +63,22 @@ Only Ollama is an active inference adapter. The configured model is pretrained; 
 - Fixed base: `https://turborouter.net/v1`; generation uses `POST /chat/completions` with `Authorization: Bearer <API_KEY>`.
 - FABLE uses `claude-fable-5`; OPUS is configured as `claude-opus-5` pending confirmation of that exact provider model ID.
 - Connection does not call `GET /models` or generate a test completion. Actual online chat sends requests to the provider and may consume account credits.
+
+## Conversation sessions and remote memory (Phase 31)
+
+All routes below require the paired device bearer token and `X-Device-ID`. Records are scoped to the authenticated device; session message bodies and memory bodies remain encrypted at rest.
+
+- `GET /v1/sessions?limit=50` — lists only the caller's conversation metadata and message counts.
+- `POST /v1/sessions` — creates a new remote session with a server-generated opaque ID and optional title.
+- `PATCH /v1/sessions/{session_id}` — renames a session owned by the caller.
+- `DELETE /v1/sessions/{session_id}/messages` — clears messages while preserving session metadata.
+- `DELETE /v1/sessions/{session_id}` — deletes one session and its messages. Reserved `default` and `legacy` sessions must be cleared through the messages route instead.
+- Existing chat and streaming requests register the client-provided session ID automatically, so older Android session IDs continue to work.
+- `GET /v1/memory?limit=50&tag=...` — lists and decrypts only the caller's saved memories.
+- `PUT /v1/memory/{memory_id}` — edits one memory owned by the caller.
+- Existing `POST /v1/memory/remember`, `DELETE /v1/memory/{memory_id}` and `DELETE /v1/memory` remain available.
+
+Android Phase 31 adds the Memory tab for remote memory create/list/edit/delete, local conversation rename, and best-effort remote synchronization when a local conversation is deleted. Remote sync errors are shown to the user instead of being reported as success.
+
+The remote session create/list API is available to clients; current Android chat requests register sessions automatically on first message. Empty local sessions created but never sent are not yet synchronized automatically. Physical Moto G20 validation is still required.
+
