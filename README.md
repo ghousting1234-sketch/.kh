@@ -39,7 +39,7 @@ O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulo
 - Limita a conversão de quadros a um intervalo de 3,5 segundos e descarta frames enquanto um upload está ativo.
 - Libera o listener de display e o reader ao encerrar a projeção.
 - O painel informa a resolução atual da captura.
-- CI Android/Docker pendente; validação física no Moto G20 ainda não realizada.
+- CI #241: 105 testes, APK Android e Docker — PASS. Validação física no Moto G20 ainda não realizada.
 - O Mini Chat ainda aparece nos pixels capturados; o modelo recebe instrução para ignorá-lo semanticamente. Exclusão física do overlay ainda não foi demonstrada.
 
 ## Recursos protegidos
