@@ -74,6 +74,7 @@ jobs:
           cat .jarvis-overlay/phase19.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           cat .jarvis-overlay/phase20.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase21.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase21-hotfix.patch
       - name: Test Phase 21 device pairing UI, control Slider, TurboRouter and neural regressions
         working-directory: source/JARVIS-GENESIS/server
         run: |
