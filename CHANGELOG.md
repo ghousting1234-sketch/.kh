@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 33 — In-App Neural Diagnostics
+- Android status panel now shows last generation outcome, fast/deep profile, generation time, sanitized error class, active work and queue state.
+- Expanded telemetry regression assertions for last outcome, mode and exception class while retaining content-free metrics.
+- Metrics remain bounded to process memory; no prompts, answers or raw exception text are exposed.
+
 ## Phase 32 — Canonical Provider Response Contract
 - Validates OpenAI-compatible HTTP 200 payloads, choices, message shape, text parts and refusal text before accepting a response.
 - Parses SSE data events including multi-line payloads and usage-only chunks; requires the terminal `[DONE]` marker.
