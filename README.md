@@ -82,3 +82,14 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Validação local: 126 testes Core + 8 testes do runner, compileall PASS. CI Phases 40–44: em execução. APK debug apenas; sem assinatura release.
 
 **Gates restantes antes de produção:** deploy dedicado do sandbox com controles de isolamento e teste adversarial; TTS proprietário se exigido; provedores de imagem/vídeo; APK release assinado; aceitação física no Moto G20/Android 11 e teste autenticado end-to-end. Nenhum deploy Railway ou alteração em main foi realizado.
+
+## Phases 40–44 — pacote de finalização 4.4.0
+- **Phase 40 — Sandbox isolado:** serviço Python separado, não conectado ao Core. Limites de código/saída, tempo, CPU, memória, arquivos, processos e token; troca para UID/GID 65534 quando inicia como root; encerra grupo de processos após timeout e término normal. Imagem própria; smoke test em contêiner com rede desligada, raiz somente leitura, capabilities reduzidas, no-new-privileges e limites de recursos.
+- **Phase 41 — Revisão por agentes:** passes de arquitetura, segurança e verificação pelo mesmo Neural Core configurado. Sem ferramentas, ações externas ou histórico salvo.
+- **Phase 42 — Perfil de voz:** preferências de pitch/velocidade e seleção best-effort de voz pt-BR instalada no Android. Não é TTS proprietário nem clonagem de voz.
+- **Phase 43 — Data Lab local:** análise de CSV e arrays JSON no aparelho, com limites de linhas/colunas/tamanho; conteúdo não é enviado ao servidor. XLSX e geração de mídia continuam sem provedor.
+- **Phase 44 — Hardening:** headers de segurança, no-store na API autenticada e Android 4.4.0 / versionCode 50.
+- Validação local: compileall, 126 testes Core e 9 testes de runner — PASS.
+- GitHub Actions PR #321 (run 51663163035, commit 06f175dec78ac773e7a74038abddff0ebb1570d4): 126 Core tests + 9 sandbox tests, Android debug APK, SHA-256, Core Docker, sandbox Docker e smoke test do contêiner endurecido — PASS. APK artifact 17798638608; source artifact 17798852987.
+
+**Ainda não é aceite de produção:** faltam implantação separada e testes adversariais do sandbox, teste autenticado ponta a ponta, aceite físico Moto G20/Android 11, TTS proprietário se exigido, provedor de imagem/vídeo, APK release assinado e plano de rollback.
