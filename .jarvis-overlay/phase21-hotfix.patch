@@ -1,0 +1,6 @@
+diff --git a/app/src/main/java/com/jarvis/genesis/MainActivity.kt b/app/src/main/java/com/jarvis/genesis/MainActivity.kt
+--- a/app/src/main/java/com/jarvis/genesis/MainActivity.kt
++++ b/app/src/main/java/com/jarvis/genesis/MainActivity.kt
+@@ -206,1 +206,1 @@
+-            addView(tabContent, ScrollView.LayoutParams(
++            addView(tabContent, FrameLayout.LayoutParams(
