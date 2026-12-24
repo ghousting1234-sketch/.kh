@@ -79,6 +79,7 @@ jobs:
           cat .jarvis-overlay/phase23.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase23-hotfix.patch
           cat .jarvis-overlay/phase25-wake.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase25-voice-profile.patch
       - name: Test Phase 23 sessions, remote vision routing, Android history/overlay and neural regressions
         working-directory: source/JARVIS-GENESIS/server
         run: |
