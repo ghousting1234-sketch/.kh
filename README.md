@@ -70,3 +70,15 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Remover um projeto remove seus arquivos e snapshots. Logs de auditoria não contêm conteúdo nem diffs.
 - Não executa código, scripts, comandos ou builds no backend.
 - Phase 39 CI #277 (run 51652925606): 123 testes backend, APK Android e Docker — PASS. APK artifact 17794363547; source artifact 17795122668. Teste físico no Moto G20 ainda não realizado.
+
+
+## Phase 40–44 — pacote de finalização 4.4.0
+
+- **Phase 40 — Sandbox isolado:** runner separado para Python com limites de CPU/RAM/tempo/saída e encerramento de grupo de processos. Imagem Docker própria; requer deploy separado com isolamento de rede/filesystem/capabilities antes de uso real. Não recebe segredos nem volume do Core.
+- **Phase 41 — Revisão por agentes:** três passes de arquitetura, segurança e verificação através do mesmo provedor/modelo Neural Core. Não executa ferramentas nem representa agentes baseados em modelos independentes.
+- **Phase 42 — Perfil de voz:** ajuste persistente de pitch e velocidade, usando vozes pt-BR já instaladas no Android. Não é TTS proprietário nem clonagem de voz.
+- **Phase 43 — Laboratório de dados:** análise local de CSV e arrays JSON com estatísticas básicas e limites de tamanho; nenhum dado é enviado ao servidor. XLSX e geração de mídia dependem de provedores/bibliotecas não configurados.
+- **Phase 44 — Hardening:** headers de segurança, no-store nas rotas autenticadas e versão Android 4.4.0 / code 50.
+- Validação local: 126 testes Core + 8 testes do runner, compileall PASS. CI Phases 40–44: em execução. APK debug apenas; sem assinatura release.
+
+**Gates restantes antes de produção:** deploy dedicado do sandbox com controles de isolamento e teste adversarial; TTS proprietário se exigido; provedores de imagem/vídeo; APK release assinado; aceitação física no Moto G20/Android 11 e teste autenticado end-to-end. Nenhum deploy Railway ou alteração em main foi realizado.
