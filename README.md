@@ -1,22 +1,21 @@
-# JARVIS GENESIS 3.6.1 — Phase 21
+# JARVIS GENESIS — Phase 30
 
-O nome oficial continua sendo **JARVIS GENESIS**. Esta atualização restaura e destaca o pareamento do Android e adiciona navegação por Slider no painel.
+O nome oficial continua sendo **JARVIS GENESIS**.
 
-## Phase 21 — Vínculo Android + Slider
+## Phase 30 — Contingência para respostas remotas inválidas
 
-- Cartão **VINCULAR DISPOSITIVO ANDROID** no início de Ajustes.
-- Código de pareamento de uso único gerado em **Centro de Controle > Segurança** e inserido no aplicativo.
-- Slider vertical arrastável no canto direito da área de controles, sincronizado com a rolagem.
-- Todas as abas, incluindo File Forge, podem ser percorridas sem que os controles inferiores desapareçam.
-- TurboRouter permanece com uma única API Key compartilhada entre FABLE e OPUS.
+- Quando o provedor remoto responde HTTP 200, mas entrega conteúdo vazio ou incompatível, o backend tenta o modelo local de contingência.
+- O mesmo comportamento vale para streaming, desde que nenhum token remoto tenha sido exibido.
+- Se o provedor já transmitiu parte da resposta, o backend não inicia uma segunda resposta e evita misturar conteúdos.
+- Falhas de autenticação continuam sem fallback silencioso.
+- Nenhuma mensagem do usuário, resposta do modelo ou chave de API é adicionada aos logs por esta correção.
 
-## Validação
+## Compatibilidade e validação
 
-- 72 testes existentes do backend aprovados.
-- Python compileall aprovado.
-- A compilação Android/Kotlin, geração do APK e build Docker serão considerados aprovados somente após sucesso no GitHub Actions da Phase 21.
-- A versão 3.6.1 não deve ser tratada como implantada até a verificação do deploy correspondente.
+- A alteração é somente no backend; o APK Phase 29 já instalado continua compatível e não precisa ser reinstalado por causa desta correção.
+- Testes locais do backend: 86 aprovados, incluindo casos específicos para payload vazio e streaming inválido.
+- O resultado final de CI e o deploy de produção serão considerados concluídos somente após as respectivas verificações.
 
 ## Recursos protegidos
 
-Preserve o volume persistente myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque JARVIS_CONTROL_TOKEN, API Keys, códigos de pareamento ou tokens em commits, APKs, HTML ou logs.
+Preserve o volume persistente `myx-frs-data` em `/mnt/frs-data`. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque `JARVIS_CONTROL_TOKEN`, API Keys, códigos de pareamento ou tokens em commits, APKs, HTML ou logs.
