@@ -32,8 +32,8 @@
 | Legacy session ID registration | Covered by tests |
 | Memory CRUD device isolation and encryption | Covered by tests |
 | Blank memory validation | Covered by tests |
-| Android Gradle build | Pending GitHub Actions CI |
-| Docker production-image build | Pending GitHub Actions CI |
+| Android Gradle build | PASS — GitHub Actions run 51604030144; debug APK artifact 17775144556 |
+| Docker production-image build | In progress in GitHub Actions run 51604030144; not yet accepted |
 | Railway deployment | Not performed |
 | Authenticated live chat on Moto G20 | Not performed |
 | Physical UI/overlay acceptance on Moto G20 | Pending |
