@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.4.0 — Phases 40–44 finalization pack
+- Phase 40: adds a separate, bounded Python sandbox runner with process-group timeout cleanup, bearer-token gating, per-process resource limits and a dedicated Docker image. Requires a separately hardened runtime deployment; not wired to Core or production.
+- Phase 41: adds three authenticated review passes (architecture, security, verification) using the same configured Neural Core provider/model; no tool execution.
+- Phase 42: adds saved Android TTS pitch/rate preferences and selects installed pt-BR voices when available; no proprietary TTS or voice cloning.
+- Phase 43: adds local CSV/JSON profiling in Android with row/column/input caps; data is not uploaded.
+- Phase 44: adds security response headers, authenticated API no-store, Android version 4.4.0 / versionCode 50.
+- Local validation: Core compileall and 126 backend tests PASS; sandbox compileall and 8 tests PASS, including process-descendant termination.
+- CI pending for 31–44 reconstruction, APK, main Docker and dedicated sandbox image. Debug APK only; no release signing or production deploy.
+
 ## Phase 39 — Project Code Forge
 - Adds device-isolated project text files with encrypted content and encrypted revision snapshots.
 - Adds safe path validation, UTF-8 validation, file/project quotas, content hashes and revision metadata.
