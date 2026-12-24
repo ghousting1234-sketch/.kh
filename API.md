@@ -129,3 +129,19 @@ All routes require the paired device bearer token and `X-Device-ID`. Project IDs
 Memory `kind` is one of `fact`, `preference`, `decision`, `requirement` or `task`. Existing memories migrate additively as global `fact` records. Message and memory bodies remain encrypted at rest.
 
 Each project defaults to `memory_enabled=false`. With it disabled, project memories and cross-session project recall are not injected into the model; the active session's ordinary transcript still works. With it enabled, the Core may retrieve project memories and prior user turns from conversations linked to the same project. Global memories remain available in either mode. Explicit remember requests within a project session are saved in that project. Disabling memory pauses retrieval without deleting records. Chat, streaming and reasoning plans derive their project scope from the active session metadata.
+
+
+## Research workspaces and evidence ledger (Phase 37)
+
+All routes require the paired device bearer token and `X-Device-ID`. Workspaces and source records are scoped to the authenticated device. Workspace titles/questions and source metadata (title, URL, publication date, notes and type) are encrypted at rest.
+
+- `GET /v1/research?limit=50&project_id=...` — list this device's research workspaces. Optional `project_id` filters to a project owned by this device.
+- `POST /v1/research` — create a workspace with `title`, `question` and optional `project_id`.
+- `GET /v1/research/{research_id}` — read one workspace and its source ledger.
+- `POST /v1/research/{research_id}/sources` — add a manually supplied reference with `title`, public HTTPS `url`, optional ISO `published_at`, `notes` and `source_type` (`primary`, `secondary`, `official`, `academic`, `news`, `documentation`, `other`).
+- `DELETE /v1/research/{research_id}/sources/{source_id}` — remove one reference.
+- `DELETE /v1/research/{research_id}` — delete the workspace and its references.
+
+**Evidence trust boundary:** Phase 37 does not crawl, open, scrape or independently verify supplied URLs. Every new reference is server-marked `verification_status=user_added_unverified`; this field cannot be chosen by the client. The UI must keep that status visible and must not present a manually supplied source as a page consulted by JARVIS. HTTPS URL validation rejects embedded credentials, local hostnames and private/special IP literals, but is input validation only, not proof that a host is trustworthy or the page content is genuine. A future search connector must fetch the page, record retrieval time and evidence, and only then be allowed to mark a source verified.
+
+If a linked project is deleted, its research workspaces are preserved but detached from the deleted project. Deleting a research workspace removes only its own source records. Audit logs record IDs and source type only; they do not contain source URLs, notes or research questions.
