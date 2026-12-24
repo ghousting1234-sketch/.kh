@@ -1,5 +1,14 @@
 # Changelog
 
+## Phase 39 — Project Code Forge
+- Adds device-isolated project text files with encrypted content and encrypted revision snapshots.
+- Adds safe path validation, UTF-8 validation, file/project quotas, content hashes and revision metadata.
+- Adds optimistic concurrency using expected_revision; stale writes return 409 and never overwrite newer content.
+- Adds bounded 20-revision history and unified diff retrieval.
+- Extends Android Arquivos/File Forge with project selection, local SAF import, remote create/edit/save/list/delete, version history and diff viewer.
+- No remote code execution, shell execution, build runner or automatic tool execution.
+- Local validation: 123 backend tests and compileall — PASS; Android APK and Docker CI pending.
+
 ## Phase 38 — Task Graph and Explicit Approval Ledger
 - Adds encrypted, device-scoped task plans with 1–30 steps and acyclic dependencies to earlier steps only.
 - Adds project/session linking with session-project scope inheritance and mismatch rejection.
