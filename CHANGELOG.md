@@ -1,6 +1,6 @@
 # Changelog
 
-## Phase 34 — Idempotent Remote Session Sync
+## Phase 34 — Idempotent Remote Session Sync (Kotlin build fix under retest)
 - Remote session creation accepts a client session ID with strict safe-character validation and reserved-ID protection.
 - Repeated registration is idempotent within a device; different devices remain isolated.
 - Android registers empty local sessions immediately and reconciles local session IDs after pairing, including sessions created before pairing.
