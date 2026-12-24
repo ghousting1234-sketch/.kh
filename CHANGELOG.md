@@ -7,7 +7,7 @@
 - Approval requires the exact phrase `APROVAR PLANO`; approval only records a decision, never invokes an executor.
 - Every task step remains `not_executed`; no shell/tool/plugin/action runner is implemented.
 - Adds Android Planos tab for creating, inspecting, requesting approval, approving, rejecting and cancelling plans.
-- Local validation: compileall and 118 backend tests passed; Android/Docker CI pending.
+- Local validation: compileall and 118 backend tests passed; CI #268 confirmed 118 tests, Android APK and production Docker build — PASS.
 
 ## Phase 37 — Research Workspace and Evidence Ledger
 - Adds device-scoped research workspaces with encrypted titles/questions and source records.
