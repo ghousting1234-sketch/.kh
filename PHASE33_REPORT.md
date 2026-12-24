@@ -29,3 +29,8 @@
 - Metrics are an in-memory rolling window; they reset on process restart and are not persisted.
 - No Railway deployment or persistent volume migration was performed.
 - No device tokens, API keys, prompt text, answer text or raw exception messages were added to logs or source control.
+
+
+## CI coverage audit
+
+The Phase 33 CI run #179 completed successfully but executed 90 tests, not the 95 previously reported in a draft summary. Inspection of the uploaded source artifact showed that five Phase 32 provider-response regression tests were absent from the reconstructed tree. Phase 34's corrected patch now explicitly restores those five tests from the Phase 32 baseline; Phase 34 CI must confirm the complete 96-test suite before this coverage is accepted.
