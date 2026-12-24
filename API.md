@@ -145,3 +145,20 @@ All routes require the paired device bearer token and `X-Device-ID`. Workspaces 
 **Evidence trust boundary:** Phase 37 does not crawl, open, scrape or independently verify supplied URLs. Every new reference is server-marked `verification_status=user_added_unverified`; this field cannot be chosen by the client. The UI must keep that status visible and must not present a manually supplied source as a page consulted by JARVIS. HTTPS URL validation rejects embedded credentials, local hostnames and private/special IP literals, but is input validation only, not proof that a host is trustworthy or the page content is genuine. A future search connector must fetch the page, record retrieval time and evidence, and only then be allowed to mark a source verified.
 
 If a linked project is deleted, its research workspaces are preserved but detached from the deleted project. Deleting a research workspace removes only its own source records. Audit logs record IDs and source type only; they do not contain source URLs, notes or research questions.
+
+
+## Task plans and supervised approval (Phase 38)
+
+All routes below require the paired device bearer token and `X-Device-ID`. Plans are scoped to the authenticated device; an optional project/session must belong to that device. If a session is linked to a project, a plan created against that session inherits the same project scope and cannot override it.
+
+- `GET /v1/task-plans?limit=50&project_id=...` — list plan metadata for this device.
+- `POST /v1/task-plans` — create a draft with `title`, `objective`, 1–30 `steps`, and optional `project_id`/`session_id`. Each step has `title`, optional `details` and `depends_on` (zero-based prior step indices only).
+- `GET /v1/task-plans/{plan_id}` — read the encrypted plan payload for the paired device. Each step is reported as `status=not_executed`.
+- `POST /v1/task-plans/{plan_id}/request-approval` — move `draft` to `awaiting_approval`.
+- `POST /v1/task-plans/{plan_id}/approve` — requires the exact confirmation phrase `APROVAR PLANO`; records approval metadata and moves to `approved`.
+- `POST /v1/task-plans/{plan_id}/reject` — reject a plan awaiting approval.
+- `POST /v1/task-plans/{plan_id}/cancel` — cancel a non-terminal plan.
+
+State transitions are guarded in the database to prevent concurrent or repeated state changes. Dependencies must be unique non-negative strict integers pointing only to earlier steps; this construction makes the plan graph acyclic. Plan payloads are encrypted at rest, and audit events contain IDs/state/count only.
+
+**Execution boundary:** Phase 38 is a planner/approval ledger, not an executor. There is no shell, plugin, tool, HTTP-action or Android automation runner attached to these plans. Approving a plan only records approval; API responses always report `execution_started=false`, and every step remains `not_executed`. External/destructive actions require a separately implemented and permissioned executor in a future phase.
