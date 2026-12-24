@@ -31,7 +31,7 @@ O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulo
 ## Validação atual
 - Phase 31–34: workflows aprovados conforme os relatórios de cada fase.
 - Phase 35 local: compileall e 105 testes backend — PASS.
-- Phase 35 Android APK e Docker: aguardando CI.
+- Phase 35: 105 testes backend passaram no CI #212; Kotlin encontrou três erros na UI. Hotfix separado aplicado; CI reteste #222 pendente para APK/Docker.
 - Teste físico Moto G20, chamada live TurboRouter e deploy Railway: não realizados.
 
 ## Recursos protegidos
