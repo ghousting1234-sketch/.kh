@@ -74,3 +74,10 @@
          android:icon="@drawable/reactor_core"
          android:roundIcon="@drawable/reactor_core"
          android:theme="@style/AppTheme"
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -18,2 +18,2 @@
+-        versionCode = 39
+-        versionName = "3.7.0"
++        versionCode = 40
++        versionName = "3.7.1"
