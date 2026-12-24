@@ -34,5 +34,13 @@ O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulo
 - Phase 35 CI #224: 105 testes backend, APK Android e imagem Docker — PASS.
 - Teste físico Moto G20, chamada live TurboRouter e deploy Railway: não realizados.
 
+## Phase 36 — Resiliência da captura de tela
+- Redimensiona o VirtualDisplay e troca o ImageReader ao detectar mudanças na tela/orientação.
+- Limita a conversão de quadros a um intervalo de 3,5 segundos e descarta frames enquanto um upload está ativo.
+- Libera o listener de display e o reader ao encerrar a projeção.
+- O painel informa a resolução atual da captura.
+- CI Android/Docker pendente; validação física no Moto G20 ainda não realizada.
+- O Mini Chat ainda aparece nos pixels capturados; o modelo recebe instrução para ignorá-lo semanticamente. Exclusão física do overlay ainda não foi demonstrada.
+
 ## Recursos protegidos
 Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
