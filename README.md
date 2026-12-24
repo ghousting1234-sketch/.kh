@@ -69,4 +69,4 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Limites: 256 KiB por arquivo, 50 arquivos e 5 MiB por projeto. Caminhos absolutos, traversal, duplicatas e conteúdo além do limite são rejeitados.
 - Remover um projeto remove seus arquivos e snapshots. Logs de auditoria não contêm conteúdo nem diffs.
 - Não executa código, scripts, comandos ou builds no backend.
-- Validação local: compileall e 123 testes backend — PASS. CI Android/Docker: em validação.
+- Phase 39 CI #277 (run 51652925606): 123 testes backend, APK Android e Docker — PASS. APK artifact 17794363547; source artifact 17795122668. Teste físico no Moto G20 ainda não realizado.
