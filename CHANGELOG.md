@@ -7,7 +7,7 @@
 - Adds bounded 20-revision history and unified diff retrieval.
 - Extends Android Arquivos/File Forge with project selection, local SAF import, remote create/edit/save/list/delete, version history and diff viewer.
 - No remote code execution, shell execution, build runner or automatic tool execution.
-- Local validation: 123 backend tests and compileall — PASS; Android APK and Docker CI pending.
+- Local validation: compileall and 123 backend tests — PASS. GitHub Actions PR #277 (51652925606): 123 backend tests, Android APK and production Docker build — PASS. APK artifact 17794363547; source artifact 17795122668.
 
 ## Phase 38 — Task Graph and Explicit Approval Ledger
 - Adds encrypted, device-scoped task plans with 1–30 steps and acyclic dependencies to earlier steps only.
