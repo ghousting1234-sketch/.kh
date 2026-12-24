@@ -93,4 +93,14 @@ The OpenAI-compatible adapter (used by TurboRouter) validates provider output be
 - Local fallback may begin only before the first remote token. Once remote content has been emitted, the server never starts a second answer that could be concatenated with the partial one.
 - Tool/function-call payloads are not executed. The adapter accepts visible text/refusal output only; tool execution remains a separate, permissioned roadmap item.
 
-These checks validate the adapter contract with deterministic fixtures. They do not prove that a particular TurboRouter model ID or live account is available, nor replace a physical Moto G20 test.
+Malformed content-part shapes, non-string text/refusal values and invalid SSE chunks are rejected rather than silently skipped. These checks validate the adapter contract with deterministic fixtures. They do not prove that a particular TurboRouter model ID or live account is available, nor replace a physical Moto G20 test.
+
+## Diagnostics shown in Android (Phase 33)
+
+Authenticated `GET /v1/neural/status` includes a bounded, in-memory `telemetry` object:
+- `window_size`, `successes`, `failures`, `cancellations`.
+- `average_generation_ms`, `p95_generation_ms`, `last_generation_ms`.
+- `last_queue_wait_ms`, `pending_generations`, `active_generations`, `max_pending_requests`.
+- `last_outcome`, `last_mode`, and `last_error_type` (exception class only).
+
+The Android status panel displays last outcome, fast/deep mode, generation duration, queue state and a sanitized exception class. It never displays prompt/answer content or raw exception text. Metrics are process-memory diagnostics, not durable analytics or a quality benchmark.
