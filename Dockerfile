@@ -47,6 +47,7 @@ COPY .jarvis-overlay/phase34-session-sync.patch.xz.b64 /tmp/phase34-session-sync
 # Phase 35 Android form strings and EditText flags were corrected after Kotlin CI feedback.
 COPY .jarvis-overlay/phase35-project-memory.patch.xz.b64 /tmp/phase35-project-memory.patch.xz.b64
 COPY .jarvis-overlay/phase35-android-hotfix.patch.xz.b64 /tmp/phase35-android-hotfix.patch.xz.b64
+# Phase 36 rotates the virtual display and applies bounded capture cadence.
 COPY .jarvis-overlay/phase36-capture-resilience.patch.xz.b64 /tmp/phase36-capture-resilience.patch.xz.b64
 
 RUN set -eux; \
