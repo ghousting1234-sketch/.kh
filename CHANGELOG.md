@@ -1,5 +1,14 @@
 # Changelog
 
+# Changelog
+
+## Phase 31 — Conversation Sessions and Remote Memory (CI pending)
+- Added per-device conversation metadata with a migration backfill from existing encrypted messages.
+- Added authenticated session listing, creation, rename, per-session message clearing and deletion.
+- Added per-device remote memory listing and editing; retained remember/delete support.
+- Added the Android Memory tab and best-effort session rename/delete synchronization.
+- Local validation: 90 backend tests passed. Android/production validation remains pending.
+
 ## 3.4.0 — Phase 14: Cold-start Recovery
 - Added atomic model startup states for Ollama wait, model check, download, verification, ready and failures.
 - `/health` exposes setup progress separately from API availability and model readiness.
