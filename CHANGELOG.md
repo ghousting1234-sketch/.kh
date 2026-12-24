@@ -1,6 +1,6 @@
 # Changelog
 
-## Phase 35 — Project-scoped Memory and Opt-in Context
+## Phase 35 — Project-scoped Memory and Opt-in Context (Android Kotlin hotfix under CI retest)
 - Adds per-device projects and additive project references on sessions and memories.
 - Enables project memory only with explicit per-project opt-in; disabled projects do not contribute project memories or cross-session recall.
 - Adds memory types fact/preference/decision/requirement/task and project CRUD/assignment routes.
