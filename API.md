@@ -82,3 +82,15 @@ Android Phase 31 adds the Memory tab for remote memory create/list/edit/delete, 
 
 The remote session create/list API is available to clients; current Android chat requests register sessions automatically on first message. Empty local sessions created but never sent are not yet synchronized automatically. Physical Moto G20 validation is still required.
 
+## Canonical provider response contract (Phase 32)
+
+The OpenAI-compatible adapter (used by TurboRouter) validates provider output before the Neural Core can display or persist it:
+
+- Non-streaming HTTP 200 responses must be JSON objects containing a non-empty `choices[0].message` and usable text. Text may be a string or supported `text`/`output_text` content parts. A textual `refusal` is accepted when ordinary content is absent.
+- Empty, null, malformed, or structurally incompatible HTTP 200 bodies raise an explicit invalid-response error. An HTTP success status alone is not treated as a successful generation.
+- Streaming parses Server-Sent Events, supports multiple `data:` lines per event, ignores usage-only events, and requires the terminal `data: [DONE]` marker.
+- End-of-stream without `[DONE]` is treated as truncated, even after partial tokens. The stream reports an error and the incomplete exchange is not persisted.
+- Local fallback may begin only before the first remote token. Once remote content has been emitted, the server never starts a second answer that could be concatenated with the partial one.
+- Tool/function-call payloads are not executed. The adapter accepts visible text/refusal output only; tool execution remains a separate, permissioned roadmap item.
+
+These checks validate the adapter contract with deterministic fixtures. They do not prove that a particular TurboRouter model ID or live account is available, nor replace a physical Moto G20 test.
