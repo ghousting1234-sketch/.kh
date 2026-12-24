@@ -19,8 +19,8 @@
 | Backend unittest discovery | PASS — 95 tests |
 | Phase 33 patch applies to Phase 32 source | PASS |
 | Patched files match edited source byte-for-byte | PASS |
-| Android Gradle build | Pending CI |
-| Production Docker image build | Pending CI |
+| Android Gradle build | PASS — GitHub Actions run #179 (51620140970), APK artifact 17782472097 |
+| Production Docker image build | PASS — GitHub Actions run #179 (51620140970), step 13 |
 | Physical Moto G20 UI acceptance | Not performed |
 
 ## Limitations
