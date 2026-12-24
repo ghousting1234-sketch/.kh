@@ -55,18 +55,6 @@
          private const val TAB_FILES = 2
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
-@@ -15,8 +15,8 @@
-         buildConfigField("String", "JARVIS_CORE_URL", "\"$jarvisCoreUrl\"")
-         minSdk = 23
-         targetSdk = 34
--        versionCode = 39
--        versionName = "3.7.0"
-+        versionCode = 40
-+        versionName = "3.7.1"
-         testInstrumentationRunner = "android.test.InstrumentationTestRunner"
-     }
---- a/app/build.gradle.kts
-+++ b/app/build.gradle.kts
 @@ -30,5 +30,8 @@
      }
      buildTypes {
