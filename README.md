@@ -1,4 +1,4 @@
-# JARVIS GENESIS — Phases 31–38 development branch
+# JARVIS GENESIS — Phases 31–39 development branch
 
 O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulos testáveis do Master Roadmap sem alterar main ou o deploy de produção.
 
@@ -59,3 +59,14 @@ O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulo
 
 ## Recursos protegidos
 Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
+
+
+## Phase 39 — Code Forge por projeto
+- Adiciona arquivos de texto UTF-8 por projeto, com importação pelo seletor Android, edição e exclusão.
+- Conteúdo e snapshots de revisão são criptografados em repouso; o backend registra SHA-256, tamanho, tipo MIME e revisão.
+- Mantém as últimas 20 revisões por arquivo e apresenta diff unificado entre versões.
+- Edições exigem expected_revision; conflitos concorrentes retornam HTTP 409 sem sobrescrever a versão atual.
+- Limites: 256 KiB por arquivo, 50 arquivos e 5 MiB por projeto. Caminhos absolutos, traversal, duplicatas e conteúdo além do limite são rejeitados.
+- Remover um projeto remove seus arquivos e snapshots. Logs de auditoria não contêm conteúdo nem diffs.
+- Não executa código, scripts, comandos ou builds no backend.
+- Validação local: compileall e 123 testes backend — PASS. CI Android/Docker: em validação.
