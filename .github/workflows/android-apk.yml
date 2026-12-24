@@ -90,6 +90,7 @@ jobs:
           base64 -d .jarvis-overlay/phase33-diagnostics.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase34-session-sync.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase35-project-memory.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase35-android-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Test backend regressions across Phases 31–35
         working-directory: source/JARVIS-GENESIS/server
         run: |
