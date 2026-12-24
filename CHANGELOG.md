@@ -1,5 +1,14 @@
 # Changelog
 
+## Phase 38 — Task Graph and Explicit Approval Ledger
+- Adds encrypted, device-scoped task plans with 1–30 steps and acyclic dependencies to earlier steps only.
+- Adds project/session linking with session-project scope inheritance and mismatch rejection.
+- Adds guarded state transitions: draft → awaiting_approval → approved/rejected, plus cancellation.
+- Approval requires the exact phrase `APROVAR PLANO`; approval only records a decision, never invokes an executor.
+- Every task step remains `not_executed`; no shell/tool/plugin/action runner is implemented.
+- Adds Android Planos tab for creating, inspecting, requesting approval, approving, rejecting and cancelling plans.
+- Local validation: compileall and 118 backend tests passed; Android/Docker CI pending.
+
 ## Phase 37 — Research Workspace and Evidence Ledger
 - Adds device-scoped research workspaces with encrypted titles/questions and source records.
 - Supports manually supplied HTTPS references with source type, publication date and notes.
