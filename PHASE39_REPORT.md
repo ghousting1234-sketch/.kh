@@ -26,8 +26,8 @@
 | Unsafe path / duplicate-path validation | PASS |
 | Optimistic concurrency / stale update conflict | PASS |
 | Bounded revision history and unified diff | PASS |
-| Android Gradle build | Pending GitHub Actions |
-| Production Docker image build | Pending GitHub Actions |
+| Android Gradle build | PASS — GitHub Actions PR #277 (51652925606), APK artifact 17794363547 |
+| Production Docker image build | PASS — GitHub Actions PR #277 (51652925606) |
 
 ## API surface
 - GET/POST /v1/projects/{project_id}/files
@@ -40,3 +40,8 @@
 - The live myx-frs-data volume and /mnt/frs-data mount remain untouched.
 - Physical acceptance on the Moto G20 and authenticated live-model testing remain pending.
 - Files are text-only for this phase; arbitrary binary files and remote execution are not supported.
+
+
+## Final CI acceptance
+
+GitHub Actions PR workflow #277 completed successfully for source commit `268d1a6e2e06f29aa161d9ac1050481c07cafad2`: source reassembly passed, all 123 backend tests passed, the Android debug APK compiled and was uploaded (artifact 17794363547), the reconstructed source artifact was uploaded (17795122668), and the production Docker image build passed. The workflow did not deploy to Railway or modify the live volume.
