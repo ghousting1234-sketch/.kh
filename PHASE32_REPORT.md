@@ -6,7 +6,7 @@
 
 ## Delivered
 
-- Normalizes string responses and supported text/output_text content parts.
+- Normalizes string responses and supported text/output_text content parts; rejects malformed arrays, text blocks and refusal fields instead of silently ignoring them.
 - Accepts refusal text when the provider omits ordinary message content.
 - Rejects malformed JSON values, empty choices, missing message objects, invalid finish-reason types and responses with no usable text.
 - Parses SSE data events, including multi-line data payloads.
@@ -20,11 +20,11 @@
 | Check | Result |
 |---|---|
 | Python compileall | PASS |
-| Backend unittest discovery | PASS — 95 tests |
+| Backend unittest discovery | PASS — 95 tests, including malformed content/refusal block validation |
 | Patch applies cleanly to Phase 31 source | PASS |
 | Patch output compared byte-for-byte with edited source | PASS |
-| GitHub Actions APK build | Pending |
-| GitHub Actions production Docker build | Pending |
+| GitHub Actions APK build | PASS — run #173 (51619683258), artifact 17782066790 |
+| GitHub Actions production Docker build | PASS — run #173 (51619683258), step 13 |
 | Live TurboRouter request | Not performed |
 | Authenticated chat on Moto G20 | Not performed |
 | Railway deployment | Not performed |
