@@ -2,7 +2,7 @@
 
 **Branch:** `jarvis-genesis/phase-31-conversations-memory`  
 **Base:** `main` at `da511fc4832d499d235bd4996212620c139bee21`  
-**State:** implementation and backend tests complete locally; CI and deployment validation pending.
+**State:** implementation and automated CI validation complete; production deployment and physical-device acceptance pending.
 
 ## Delivered in this branch
 
@@ -32,9 +32,9 @@
 | Legacy session ID registration | Covered by tests |
 | Memory CRUD device isolation and encryption | Covered by tests |
 | Blank memory validation | Covered by tests |
-| Android Gradle build | PASS — GitHub Actions run 51604030144; debug APK artifact 17775144556 |
-| Docker production-image build | In progress in GitHub Actions run 51604030144; not yet accepted |
-| Railway deployment | Not performed |
+| Android Gradle build | PASS — GitHub Actions run #164 (51604359617); debug APK artifact 17775528454 |
+| Docker production-image build | PASS — GitHub Actions run #164 (51604359617), step 13 |
+| Railway deployment | Not performed; production remains unchanged |
 | Authenticated live chat on Moto G20 | Not performed |
 | Physical UI/overlay acceptance on Moto G20 | Pending |
 
@@ -51,7 +51,7 @@ See `API.md` for the authenticated contract:
 
 - The Android client registers remote sessions on the first chat request. A local session created and deleted before sending its first message may not yet have remote metadata.
 - Android session rename/delete synchronization is best-effort and requires an online paired core.
-- This branch does not claim to implement every Master Roadmap module. It closes the first conversation/memory milestone; P0 end-to-end model validation and later milestones remain.
+- This branch does not claim to implement every Master Roadmap module. It closes the sessions/memory code milestone pulled forward from P3; authenticated live chat on the physical Moto G20 and the remaining P0/P1/P2 work remain.
 - No production data migration was run. The additive table creation/backfill will occur only when a future deployment is explicitly approved.
 - No production Railway deployment or volume change was made.
 
