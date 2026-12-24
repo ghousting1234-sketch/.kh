@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 36 — Screen Capture Lifecycle and Frame Resilience
+- Rebinds the MediaProjection VirtualDisplay/ImageReader when default display metrics change, including orientation changes.
+- Throttles frame encoding to 3.5 seconds and skips frames while an upload is active to bound CPU/memory use.
+- Unregisters the display listener and closes the prior ImageReader during resize/stop.
+- Shows current capture resolution in the Android screen-share status label.
+- CI and physical-device acceptance pending; Mini Chat pixels are still present in frames and are only semantically excluded by the vision prompt.
+
 ## Phase 35 — Project-scoped Memory and Opt-in Context
 - Adds per-device projects and additive project references on sessions and memories.
 - Enables project memory only with explicit per-project opt-in; disabled projects do not contribute project memories or cross-session recall.
