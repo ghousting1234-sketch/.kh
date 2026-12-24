@@ -55,7 +55,7 @@ O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulo
 - Estados: rascunho, aguardando aprovação, aprovado, rejeitado ou cancelado.
 - Aprovação exige a frase exata **APROVAR PLANO** e registra somente a decisão.
 - Cada passo permanece `not_executed`; não existe executor de shell, plugins, ferramentas ou ações externas nesta fase.
-- Phase 38 local: compileall e 118 testes backend — PASS. APK/Docker aguardando CI.
+- Phase 38 CI #268: 118 testes backend, APK Android e Docker — PASS. APK artifact 17786528464; source artifact 17786239981.
 
 ## Recursos protegidos
 Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
