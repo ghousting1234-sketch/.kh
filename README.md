@@ -1,8 +1,8 @@
-# JARVIS GENESIS — Phase 31–32 development branch
+# JARVIS GENESIS — Phases 31–33 development branch
 
 O nome oficial continua sendo **JARVIS GENESIS**.
 
-Esta branch começa a materializar o Master Roadmap em módulos testáveis, preservando a base existente e mantendo o deploy de produção separado.
+Esta branch materializa módulos selecionados do Master Roadmap, preservando a base existente e mantendo o deploy de produção separado.
 
 ## Phase 31 — Conversas e memória remota
 
@@ -14,16 +14,24 @@ Esta branch começa a materializar o Master Roadmap em módulos testáveis, pres
 
 ## Phase 32 — Contrato de resposta do Neural Core
 
-- Normalização de texto em respostas OpenAI-compatible, incluindo blocos textuais de conteúdo multimodal e mensagens de recusa.
+- Normalização de respostas textuais e de blocos text/output_text de payloads multimodais; suporte a texto de recusa.
 - Rejeição explícita de HTTP 200 com JSON ausente, vazio ou incompatível.
-- Parser SSE que trata eventos multi-linha e eventos de uso sem escolhas.
-- Streaming só é considerado concluído após o marcador [DONE]; EOF antecipado invalida a resposta.
-- Fallback local permanece restrito a falhas antes do primeiro token remoto; respostas parciais não são misturadas nem persistidas.
+- Partes de texto, campos de recusa e eventos SSE malformados são rejeitados, não ignorados silenciosamente.
+- Parser SSE com suporte a eventos data multilinha e usage-only; exige [DONE] para concluir.
+- EOF antecipado invalida o stream; fallback local só pode começar antes do primeiro token remoto.
+
+## Phase 33 — Diagnóstico de geração no Android
+
+- Painel mostra resultado da última geração, perfil rápido/aprofundado, duração e classe técnica da falha.
+- Mostra gerações ativas/pendentes e estado da fila junto das métricas média/P95.
+- Texto de prompt/resposta e mensagens brutas de exceção não são exibidos na telemetria.
+- A telemetria segue limitada em memória e não é apresentada como analytics persistente.
 
 ## Validação automatizada
 
-- Backend: 95 testes passaram localmente após Phase 32.
-- Compilação do APK e imagem Docker: Phase 31 passou no GitHub Actions; Phase 32 aguardando novo CI.
+- Phase 31 CI #164: 90 testes backend, APK debug e imagem Docker — PASS.
+- Phase 32 CI #173: 95 testes backend, APK debug e imagem Docker — PASS.
+- Phase 33: 95 testes backend locais PASS; APK/Docker aguardando novo CI.
 - Deploy Railway e teste autenticado no Moto G20: não realizados nesta branch.
 
 ## Recursos protegidos
