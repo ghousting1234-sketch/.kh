@@ -1,14 +1,11 @@
-"""Provider gateway with validated output and policy-aware fallback.
-
-Adapters are injected by the host. This module never stores API keys, performs
-network I/O, or logs prompts/responses.
-"""
+"""Provider gateway with validated output, circuit breaking and safe fallback."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Mapping, Protocol
 
 from .models import FailureKind, ModelCapability, RouteDecision, RoutingRequest
+from .resilience import CircuitBreaker
 from .router import IntelligentRouter, NoCapableProvider
 
 
@@ -29,12 +26,15 @@ class ProviderTarget:
     capability: ModelCapability
     model_id: str
     adapter: ProviderAdapter
+    circuit_breaker: CircuitBreaker = field(default_factory=CircuitBreaker, compare=False)
 
     def __post_init__(self) -> None:
-        if not self.model_id.strip():
+        if not isinstance(self.model_id, str) or not self.model_id.strip():
             raise ValueError("model_id must not be empty")
         if not callable(self.adapter):
             raise ValueError("adapter must be callable")
+        if not isinstance(self.circuit_breaker, CircuitBreaker):
+            raise ValueError("circuit_breaker must be a CircuitBreaker")
 
 
 @dataclass(frozen=True)
@@ -48,6 +48,14 @@ class GatewayResult:
 
 class ProviderGateway:
     """Runs a prequalified route through injected adapters, with safe fallback."""
+
+    _CIRCUIT_FAILURES = {
+        FailureKind.TIMEOUT,
+        FailureKind.RATE_LIMIT,
+        FailureKind.UNAVAILABLE,
+        FailureKind.INVALID_RESPONSE,
+        FailureKind.UNKNOWN,
+    }
 
     def __init__(self, router: IntelligentRouter, targets: list[ProviderTarget]) -> None:
         self.router = router
@@ -95,26 +103,35 @@ class ProviderGateway:
             raise ValueError("prompt must not be empty")
 
         decision: RouteDecision = self.router.decide(request)
-        # A finite candidate list prevents repeatedly retrying the same failed
-        # fallback. Fatal classes (auth, policy, cancellation) stop immediately.
+        # Every candidate is visited at most once. Circuit-open providers are
+        # skipped; fatal auth/policy/cancel errors never trigger a fallback.
         candidates = (decision.selected, *decision.fallbacks)
         attempts = 0
 
         for capability in candidates:
+            target = self._targets.get(capability.provider)
+            breaker = target.circuit_breaker if target is not None else None
+            if breaker is not None and not breaker.allow_request():
+                continue
+
             attempts += 1
             try:
                 result = self._invoke(capability, prompt)
+                if breaker is not None:
+                    breaker.record_success()
                 return GatewayResult(
                     text=result.text,
                     provider=result.provider,
                     model_id=result.model_id,
                     attempts=attempts,
-                    fallback_used=attempts > 1,
+                    fallback_used=capability.provider != decision.selected.provider,
                 )
             except ProviderCallError as exc:
+                if breaker is not None and exc.kind in self._CIRCUIT_FAILURES:
+                    breaker.record_failure()
                 if self.router.fallback_after(decision, exc.kind) is None:
                     break
 
         raise NoCapableProvider(
-            "all eligible provider attempts failed or fallback was denied"
+            "all eligible provider attempts failed, are circuit-open, or fallback was denied"
         )
