@@ -95,7 +95,8 @@ O registro de capacidades do Command Center deve informar `available`, `limited`
 - A PR #51 possui uma execução de CI bem-sucedida, run `51733680839`, que gerou o artefato `jarvis-genesis-phase51-source-inspection`. Esse artefato foi recuperado como base de fonte da Phase 51.
 - A execução push `51732809537` falhou na reconstrução do patch da Phase 51 com `xz: Compressed data is corrupt` e `patch unexpectedly ends in middle of line`; os testes seguintes foram ignorados.
 - A branch Phase 52 passou a restaurar o artefato validado e aplicar somente o patch da Phase 52. O workflow também conserva o novo artefato de inspeção por 90 dias para a próxima etapa.
-- Execução CI após essa correção: run `51735364639`. No último registro consultado, a restauração e aplicação do patch da Phase 52 passaram; os testes backend estavam em andamento. Não declarar CI integralmente aprovado até todos os jobs/steps concluírem com sucesso.
+- Execução CI após essa correção: run `51735364639`. A restauração e aplicação do patch da Phase 52 passaram; testes backend e runner passaram; o build Android falhou em `MainActivity.kt` (erros de sintaxe e referências `isEnabled`, `text` e `topMargin` na tela Comando). Nenhum APK foi produzido nessa execução.
+- O workflow agora publica o fonte reconstruído antes da compilação para permitir inspeção mesmo quando Kotlin falhar. A nova execução `51735765218` foi iniciada para gerar esse artefato de diagnóstico; permanece sem resultado final no momento desta revisão.
 - A descrição da PR #52 registra validação local de 167 testes backend, 9 testes do runner e `compileall` — PASS. Isso não substitui o CI de PR nem o teste físico.
 - Não há aceite físico Moto G20, APK release assinado, chamada live autenticada com TurboRouter ou deploy de produção declarado.
 
