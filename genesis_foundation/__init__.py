@@ -1,4 +1,7 @@
 """JARVIS GENESIS Foundation 1.0 — isolated, testable orchestration kernel."""
+from .capability_catalog import (
+    CapabilityCatalog, CapabilityComposition, CatalogTerm, TOTAL_CAPABILITIES,
+)
 from .models import (
     Complexity, FailureKind, ModelCapability, PlanStatus, PlanStep,
     RoutingRequest, Sensitivity, StepStatus, TaskKind, ToolEffect,
@@ -11,10 +14,11 @@ from .providers import GatewayResult, ProviderCallError, ProviderGateway, Provid
 from .router import IntelligentRouter, NoCapableProvider
 
 __all__ = [
-    "ApprovalError", "Complexity", "FailureKind", "GatewayResult",
+    "ApprovalError", "CapabilityCatalog", "CapabilityComposition",
+    "CatalogTerm", "Complexity", "FailureKind", "GatewayResult",
     "IntentOrchestrator", "IntelligentRouter", "ModelCapability",
     "NoCapableProvider", "PlanError", "PlanStatus", "PlanStep",
     "ProviderCallError", "ProviderGateway", "ProviderTarget",
-    "RoutingRequest", "Sensitivity", "StepStatus", "TaskKind",
-    "ToolEffect", "ToolExecutionError", "ToolRegistry", "ToolSpec",
+    "RoutingRequest", "Sensitivity", "StepStatus", "TOTAL_CAPABILITIES",
+    "TaskKind", "ToolEffect", "ToolExecutionError", "ToolRegistry", "ToolSpec",
 ]
