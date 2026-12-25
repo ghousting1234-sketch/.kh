@@ -1,3 +1,12 @@
+## 4.8.0 — Phase 48 Authorized Tool Orchestrator
+- Adds a versioned fixed allowlist of five research/memory/project read tools.
+- Validates exact argument shapes, device/resource ownership, expiry and per-device quotas.
+- Binds each request to canonical tool ID, normalized arguments, purpose and policy version through SHA-256; encrypted payload at rest.
+- Approval requires exact phrase `AUTORIZAR FERRAMENTA`; reject, revoke and expiry are distinct states; one-use only.
+- Adds metadata-only audit events and explicit non-execution responses. No external executor is present in this phase.
+- Adds Android Ferramentas tab for catalog, request, review and approval; app version 4.8.0 / versionCode 54.
+- Local validation: 144 backend tests + 9 sandbox tests and compileall PASS. GitHub Actions Android/Docker pending.
+
 ## 4.7.0 — Phase 47 Claim-to-Evidence Mapping
 - Adds authenticated `POST /v1/research/{id}/claims/check` to map a user claim to candidate sentences from Core-fetched public pages.
 - Adds stable [S{id}] citations, source URLs, SHA-256 digests, fetch timestamps, matched terms and lexical coverage.
