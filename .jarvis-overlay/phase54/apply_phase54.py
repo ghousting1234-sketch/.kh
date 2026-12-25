@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import shutil
 
 root = Path("source/JARVIS-GENESIS")
@@ -93,12 +94,13 @@ replacement = '''def relevant_memories(device_id: str, user_text: str, limit: in
 core = core[:start] + replacement + core[end:]
 core_path.write_text(core, encoding="utf-8")
 
-gradle_path = root / "app/build.gradle.kts"
-gradle = gradle_path.read_text(encoding="utf-8")
-if "versionCode = 59" not in gradle or 'versionName = "4.13.0"' not in gradle:
-    raise SystemExit("Phase 54: Android version anchor mismatch")
-gradle = gradle.replace("versionCode = 59", "versionCode = 60", 1)
-gradle = gradle.replace('versionName = "4.13.0"', 'versionName = "4.14.0"', 1)
-gradle_path.write_text(gradle, encoding="utf-8")
-
+if os.environ.get("JARVIS_SERVER_ONLY") != "1":
+    gradle_path = root / "app/build.gradle.kts"
+    gradle = gradle_path.read_text(encoding="utf-8")
+    if "versionCode = 59" not in gradle or 'versionName = "4.13.0"' not in gradle:
+        raise SystemExit("Phase 54: Android version anchor mismatch")
+    gradle = gradle.replace("versionCode = 59", "versionCode = 60", 1)
+    gradle = gradle.replace('versionName = "4.13.0"', 'versionName = "4.14.0"', 1)
+    gradle_path.write_text(gradle, encoding="utf-8")
+    
 print("Phase 54 contextual memory overlay applied")
