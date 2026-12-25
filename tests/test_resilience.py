@@ -35,11 +35,7 @@ class CircuitBreakerTests(unittest.TestCase):
 
     def test_opens_after_threshold_and_blocks_until_recovery_timeout(self):
         clock = FakeClock()
-        breaker = CircuitBreaker(
-            failure_threshold=2,
-            recovery_timeout_seconds=5,
-            clock=clock,
-        )
+        breaker = CircuitBreaker(failure_threshold=2, recovery_timeout_seconds=5, clock=clock)
         breaker.record_failure()
         self.assertEqual(breaker.state, CircuitState.CLOSED)
         breaker.record_failure()
@@ -50,11 +46,7 @@ class CircuitBreakerTests(unittest.TestCase):
 
     def test_half_open_allows_exactly_one_probe(self):
         clock = FakeClock()
-        breaker = CircuitBreaker(
-            failure_threshold=1,
-            recovery_timeout_seconds=3,
-            clock=clock,
-        )
+        breaker = CircuitBreaker(failure_threshold=1, recovery_timeout_seconds=3, clock=clock)
         breaker.record_failure()
         clock.advance(3)
         self.assertTrue(breaker.allow_request())
@@ -63,11 +55,7 @@ class CircuitBreakerTests(unittest.TestCase):
 
     def test_successful_probe_closes_and_resets_breaker(self):
         clock = FakeClock()
-        breaker = CircuitBreaker(
-            failure_threshold=1,
-            recovery_timeout_seconds=2,
-            clock=clock,
-        )
+        breaker = CircuitBreaker(failure_threshold=1, recovery_timeout_seconds=2, clock=clock)
         breaker.record_failure()
         clock.advance(2)
         self.assertTrue(breaker.allow_request())
@@ -78,11 +66,7 @@ class CircuitBreakerTests(unittest.TestCase):
 
     def test_failed_probe_reopens_circuit_and_restarts_cooldown(self):
         clock = FakeClock()
-        breaker = CircuitBreaker(
-            failure_threshold=1,
-            recovery_timeout_seconds=4,
-            clock=clock,
-        )
+        breaker = CircuitBreaker(failure_threshold=1, recovery_timeout_seconds=4, clock=clock)
         breaker.record_failure()
         clock.advance(4)
         self.assertTrue(breaker.allow_request())
@@ -115,12 +99,8 @@ class GatewayCircuitBreakerTests(unittest.TestCase):
     def test_gateway_skips_open_provider_and_uses_fallback(self):
         kinds = frozenset(TaskKind)
         clock = FakeClock()
-        primary = ModelCapability(
-            "local-primary", "local", kinds, estimated_latency_ms=1
-        )
-        fallback = ModelCapability(
-            "remote-fallback", "remote", kinds, estimated_latency_ms=10
-        )
+        primary = ModelCapability("local-primary", "local", kinds, estimated_latency_ms=1)
+        fallback = ModelCapability("remote-fallback", "remote", kinds, estimated_latency_ms=10)
         calls = {"primary": 0, "fallback": 0}
 
         def primary_down(**_kwargs):
@@ -132,9 +112,7 @@ class GatewayCircuitBreakerTests(unittest.TestCase):
             return {"text": "fallback answer"}
 
         primary_breaker = CircuitBreaker(
-            failure_threshold=1,
-            recovery_timeout_seconds=60,
-            clock=clock,
+            failure_threshold=1, recovery_timeout_seconds=60, clock=clock
         )
         router = IntelligentRouter([primary, fallback])
         gateway = ProviderGateway(router, [
@@ -145,10 +123,12 @@ class GatewayCircuitBreakerTests(unittest.TestCase):
 
         first = gateway.generate(request, "hello")
         self.assertEqual(first.provider, "remote-fallback")
+        self.assertTrue(first.fallback_used)
         self.assertEqual(primary_breaker.state, CircuitState.OPEN)
 
         second = gateway.generate(request, "hello again")
         self.assertEqual(second.provider, "remote-fallback")
+        self.assertTrue(second.fallback_used)
         self.assertEqual(calls, {"primary": 1, "fallback": 2})
 
     def test_authentication_failure_does_not_trip_circuit_or_fallback(self):
