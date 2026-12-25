@@ -31,7 +31,7 @@ Evoluir o JARVIS GENESIS como assistente Android com núcleo local e online, con
 | Runner isolado | 9 testes aprovados | Etapa de teste da CI; não substitui auditoria adversarial de produção |
 | Android | APK Debug gerado | Artefato 17835933354, 1.072.642 bytes; não assinado como release |
 | Docker | Core e runner construídos | Smoke test do runner endurecido passou na CI |
-| PRs abertas | 0 no momento da integração | PR #64 é a integração já mesclada |
+| PRs abertas | PR #65 (Phase 58) | Em revisão/CI; ainda não mesclada |
 
 ### Android, voz e visão
 - Phase 57: Android 4.17.0 / versionCode 63, consentimento remoto de tela desligado por padrão e validação do Core em chat/streaming.
