@@ -238,6 +238,7 @@ jobs:
           patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
           grep -Fq 'versionCode = 65' source/JARVIS-GENESIS/app/build.gradle.kts
           grep -Fq 'versionName = "4.19.0"' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'android:label="JARVIS GENESIS 4.19.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
 
       - name: Run backend regression suite on reconstructed source
         working-directory: source/JARVIS-GENESIS/server
