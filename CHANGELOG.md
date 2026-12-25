@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 46 — Research Synthesis Integration
+- Completes the Android workflow for the source-grounded synthesis endpoint already present in the reconstructed Phase 45 source package.
+- Shows latest findings and citations in the research detail panel; refreshes that panel after reviewing a generated report.
+- Caps stored encrypted reports at 20 per device/workspace and exposes a research ID in the API result.
+- Local validation: 131 backend tests, 9 sandbox tests and compileall PASS. Android/CI build pending.
+
+
 ## 4.4.0 — Phases 40–44 finalization pack
 - Phase 40: adds a separate, bounded Python sandbox runner with process-group timeout cleanup, bearer-token gating, per-process resource limits and a dedicated Docker image. Requires a separately hardened runtime deployment; not wired to Core or production.
 - Phase 41: adds three authenticated review passes (architecture, security, verification) using the same configured Neural Core provider/model; no tool execution.
