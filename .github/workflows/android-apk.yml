@@ -65,6 +65,7 @@ jobs:
           find source/JARVIS-GENESIS -type d -name __pycache__ -prune -exec rm -rf {} +
           find source/JARVIS-GENESIS -type f -name '*.pyc' -delete
           cat .jarvis-overlay/phase52-master-intent-orchestrator.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase52-android-command-center-hotfix.patch
       - name: Test backend regressions across Phases 31–52
         working-directory: source/JARVIS-GENESIS/server
         run: |
