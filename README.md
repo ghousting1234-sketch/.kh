@@ -93,3 +93,59 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - GitHub Actions PR #321 (run 51663163035, commit 06f175dec78ac773e7a74038abddff0ebb1570d4): 126 Core tests + 9 sandbox tests, Android debug APK, SHA-256, Core Docker, sandbox Docker e smoke test do contêiner endurecido — PASS. APK artifact 17798638608; source artifact 17798852987.
 
 **Ainda não é aceite de produção:** faltam implantação separada e testes adversariais do sandbox, teste autenticado ponta a ponta, aceite físico Moto G20/Android 11, TTS proprietário se exigido, provedor de imagem/vídeo, APK release assinado e plano de rollback.
+
+## Phases 45–52 — pesquisa, ferramentas supervisionadas e comando mestre
+
+### Phase 45 — Pesquisa com páginas consultadas
+- Consulta páginas HTTPS apenas em allowlist explícita, sem redirecionamentos.
+- Registra o trecho recebido, SHA-256 e horário de consulta; conteúdo e metadados permanecem cifrados.
+- Referências adicionadas manualmente continuam sem verificação automática.
+
+### Phase 46 — Síntese documental
+- Produz sínteses apenas a partir de páginas públicas efetivamente consultadas pelo Core.
+- Cada trecho mantém citação, URL, título, SHA-256 e horário de consulta.
+- Sem correspondência suficiente, retorna insuficiência de evidência; não transforma ausência de evidência em conclusão falsa.
+
+### Phase 47 — Mapa de afirmações e evidências
+- Relaciona afirmações a trechos candidatos de páginas consultadas.
+- Exclui referências manuais não verificadas e mantém citações rastreáveis.
+- A interface exige revisão humana; não emite veredito automático de verdadeiro/falso.
+
+### Phase 48 — Orquestrador de ferramentas autorizadas
+- Catálogo fechado e versionado de ferramentas permitidas.
+- Valida dispositivo, recurso, parâmetros, finalidade, política e validade da autorização.
+- Aprovação explícita; não inclui shell, código arbitrário, HTTP genérico, credenciais nem escrita irrestrita.
+
+### Phase 49 — Execução supervisionada
+- Executa somente handlers internos correspondentes às ferramentas fixas da Phase 48.
+- Exige aprovação prévia e confirmação literal separada; cada autorização é consumida uma única vez.
+- Resultados cifrados e auditados sem registrar prompts, argumentos ou segredos.
+
+### Phase 50 — Workflows supervisionados
+- Organiza tarefas compostas em fluxos com etapas, dependências e aprovações.
+- Mantém execução limitada às capacidades explicitamente autorizadas; não cria autonomia irrestrita.
+
+### Phase 51 — Core endpoint e provedor ativo
+- Consolida o endpoint de runtime do Core e a integração com provedor configurável.
+- A disponibilidade depende de URL, credenciais e modelo válidos no ambiente de hospedagem; a presença do código não comprova uma chamada live.
+- O fluxo de fallback e os contratos de resposta continuam sujeitos aos testes automatizados e ao teste autenticado ponta a ponta.
+
+### Phase 52 — Master Intent Orchestrator & Command Center
+- Classifica solicitações em pesquisa, programação, análise de dados, planejamento, mídia ou ações do dispositivo.
+- Reconhece continuação da sessão por dispositivo e valida escopo opcional de projeto/sessão.
+- Preserva restrições declaradas, sinaliza ambiguidades e exige confirmação para ações relevantes.
+- Mantém um registro de capacidades como `available`, `limited` ou `not_configured`; não promete provedores ou integrações ausentes.
+- A aba **Comando** no Android exibe classificação, sinais, confiança, escopo, capacidades e limitações.
+- Solicitações claras podem ser convertidas no fluxo supervisionado de planos existente. O Command Center não executa planos automaticamente nem cria shell autônomo.
+- Android 4.12.0 / versionCode 58.
+- `docs/MASTER-ROADMAP-TRACEABILITY.md` mapeia os catálogos V500, V50, V19 e V9. Os catálogos têm sobreposição; não representam 770 requisitos únicos.
+
+## Estado de validação e gates de produção
+
+- A descrição da PR #52 registra 167 testes backend e 9 testes do runner aprovados localmente, além de um dry-run/apply do patch da Phase 51. Isso é um registro da PR, não substitui o CI da própria Phase 52.
+- O CI da Phase 52 deve reconstruir as Phases 31–52, executar testes Core/runner, compilar o APK debug, gerar SHA-256, construir as imagens Docker e executar o smoke test do runner isolado.
+- Ainda não há aceite físico no Moto G20/Android 11, APK release assinado, validação live autenticada com o provedor ou deploy Railway de produção declarado.
+- O sandbox continua sendo serviço separado e exige isolamento de produção e testes adversariais antes de uso real.
+- Não presumir disponibilidade de crawling irrestrito, 132 conectores de pesquisa, múltiplos agentes independentes, shell geral, controle Android irrestrito ou provedores de imagem/vídeo não configurados.
+- Preserve o volume `myx-frs-data` em `/mnt/frs-data`. O projeto separado `Discord.bot` permanece fora do escopo do JARVIS.
+
