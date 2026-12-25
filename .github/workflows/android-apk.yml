@@ -66,7 +66,10 @@ jobs:
           find source/JARVIS-GENESIS -type f -name '*.pyc' -delete
           cat .jarvis-overlay/phase52-master-intent-orchestrator.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase52-android-command-center-hotfix.patch
-      - name: Test backend regressions across Phases 31–52
+          base64 -d .jarvis-overlay/phase53-brain-observability.patch.xz.b64 > /tmp/phase53-brain-observability.patch.xz
+          printf '%s  %s\n' '68bdf94d71918611fa308ca2c8734e0d383cca8a637d20d52b837ddbb7a0799e' '/tmp/phase53-brain-observability.patch.xz' | sha256sum -c -
+          xz -dc /tmp/phase53-brain-observability.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test backend regressions across Phases 31–53
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -78,7 +81,7 @@ jobs:
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase52-source-inspection
+          name: jarvis-genesis-phase53-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 90
@@ -92,7 +95,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase52-debug-apk
+          name: jarvis-genesis-phase53-debug-apk
           path: |
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -100,7 +103,7 @@ jobs:
           retention-days: 14
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase52-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase53-ci .
       - name: Build isolated sandbox runner image
         run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
       - name: Smoke test hardened sandbox container
