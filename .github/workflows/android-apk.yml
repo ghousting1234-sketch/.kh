@@ -102,6 +102,7 @@ jobs:
           cat .jarvis-overlay/phase47-claims.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase48-authorized-tools.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase49-supervised-tool-execution.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase49-hardening.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Test backend regressions across Phases 31–49
         working-directory: source/JARVIS-GENESIS/server
         run: |
