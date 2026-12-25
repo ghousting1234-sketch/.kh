@@ -60,6 +60,7 @@ COPY .jarvis-overlay/phase52-android-command-center-hotfix.patch /tmp/phase52-ho
 COPY .jarvis-overlay/phase53/ /opt/jarvis/.jarvis-overlay/phase53/
 COPY .jarvis-overlay/phase54/ /opt/jarvis/.jarvis-overlay/phase54/
 COPY .jarvis-overlay/phase55/ /opt/jarvis/.jarvis-overlay/phase55/
+COPY .jarvis-overlay/phase56/ /opt/jarvis/.jarvis-overlay/phase56/
 
 RUN set -eux; \
     mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests /tmp/phase40-44 /tmp/phase52; \
@@ -111,7 +112,7 @@ RUN set -eux; \
     base64 -d /tmp/phase40-44-runner-env-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     cat /tmp/phase52/phase52-master-intent-orchestrator.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch < /tmp/phase52-hotfix.patch; \
-    cd /opt/jarvis && python3 .jarvis-overlay/phase53/apply_phase53.py && python3 .jarvis-overlay/phase54/apply_phase54.py && python3 .jarvis-overlay/phase55/apply_phase55.py && rm -rf .jarvis-overlay; \
+    cd /opt/jarvis && python3 .jarvis-overlay/phase53/apply_phase53.py && python3 .jarvis-overlay/phase54/apply_phase54.py && python3 .jarvis-overlay/phase55/apply_phase55.py && python3 .jarvis-overlay/phase56/apply_phase56.py && rm -rf .jarvis-overlay; \
     cd /opt/jarvis/source/JARVIS-GENESIS/server; \
     rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase7 /tmp/phase8 /tmp/phase9 /tmp/phase10 /tmp/phase11 /tmp/phase12 /tmp/phase13 /tmp/phase14 /tmp/phase15 /tmp/phase16 /tmp/phase17 /tmp/phase18 /tmp/phase19 /tmp/phase20 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/phase21.patch.xz.b64 /tmp/phase21-hotfix.patch /tmp/phase22.patch.xz.b64 /tmp/phase23 /tmp/phase23-hotfix.patch /tmp/phase25-wake /tmp/phase25-voice-profile.patch /tmp/phase26-voice-stability.patch.xz.b64 /tmp/phase27-voice-quality.patch.xz.b64 /tmp/phase28-mini-chat-core /tmp/phase31-sessions-memory.patch.xz.b64 /tmp/phase32-response-contract.patch.xz.b64 /tmp/phase33-diagnostics.patch.xz.b64 /tmp/phase34-session-sync.patch.xz.b64 /tmp/phase35-project-memory.patch.xz.b64 /tmp/phase35-android-hotfix.patch.xz.b64 /tmp/phase36-capture-resilience.patch.xz.b64 /tmp/phase37-research-ledger.patch.xz.b64 /tmp/phase38-task-graph.patch.xz.b64 /tmp/phase39-code-forge.patch.xz.b64 /tmp/phase40-44 /tmp/phase40-44-runner-env-hotfix.patch.xz.b64 /tmp/phase52 /tmp/phase52-hotfix.patch /tmp/jarvis-source.tar.xz
 
