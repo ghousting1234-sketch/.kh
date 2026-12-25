@@ -119,7 +119,7 @@ class ContextBuilder:
             for turn in turns:
                 if not turn or any(index >= protected_start for index in turn):
                     continue
-                joined = "\\n".join(valid[index]["content"] for index in turn)
+                joined = "\n".join(valid[index]["content"] for index in turn)
                 candidate_documents.append({
                     "content": joined,
                     "source": "history_turn",
