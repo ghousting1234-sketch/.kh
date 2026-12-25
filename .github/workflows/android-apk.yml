@@ -193,3 +193,4 @@ jobs:
           assert result["stdout"].splitlines()[1] == "token=False", result
           print("sandbox container isolation smoke test: PASS")
           PY
+# Phase 51 payload is assembled exclusively from individually verified chunks.
