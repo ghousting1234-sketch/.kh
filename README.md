@@ -150,13 +150,14 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Preserve o volume `myx-frs-data` em `/mnt/frs-data`. O projeto separado `Discord.bot` permanece fora do escopo do JARVIS.
 
 
-## Phase 53 — Brain Dashboard / Observability
+## Phase 53 — Cérebro, privacidade local-first e HUD do reator
+- Adiciona a aba **Cérebro** no Android e `GET /v1/brain/overview`, autenticado, somente leitura e escopado ao dispositivo pareado.
+- Exibe status real do provedor/modelo, telemetria de inferência, fila/latência, prontidão de visão, contagens de memória/sessões, estados de capacidades, erros sanitizados, planos e fluxos supervisionados.
+- Atualiza manualmente ou a cada 15 segundos enquanto a aba está visível. O envio ao chat contém apenas metadados sanitizados; não envia prompts brutos, chaves, tokens ou logs completos.
+- Adiciona roteamento local-first para marcadores explícitos conhecidos de dados sensíveis: usa o fallback Ollama local antes da inferência remota em respostas normais e streaming; sem fallback local, falha fechada. O classificador é lexical, não inspeciona pixels e não detecta todo dado privado.
+- O Reactor HUD nativo ganha anéis concêntricos, arco de varredura e nós de telemetria.
+- Planos continuam apenas planejados; fluxos exibem apenas progresso registrado pelo Core. A aba não executa planos, não corrige arquivos automaticamente e não lê o GitHub Actions.
+- Android 4.13.0 / versionCode 59.
+- Validação local combinada: 180 testes backend + 9 sandbox, compileall, git diff check e patch dry-run/apply sobre Phase 52 — PASS. CI Android/Docker combinado e aceite físico Moto G20 ainda pendentes.
+- Relatório: [PHASE53_REPORT.md](PHASE53_REPORT.md). Especificação: [PHASE-53-BRAIN-OBSERVABILITY.md](docs/PHASE-53-BRAIN-OBSERVABILITY.md).
 
-- Adds a dedicated **Cérebro** tab to the Android app (4.13.0 / versionCode 59).
-- Adds authenticated, read-only `GET /v1/brain/overview`, scoped to the paired device.
-- Displays actual provider/model status, inference telemetry and latency, memory/session counts, vision readiness, sanitized error metadata, capability states, recent plans and supervised workflow progress.
-- Supports manual refresh and a 15-second refresh while the Brain tab is visible.
-- A chat handoff sends only sanitized diagnostic metadata; no raw prompts, API keys, tokens, or full logs.
-- Plans remain planned work; workflows remain supervised. The dashboard does not execute plans, edit source code, inspect GitHub Actions, or claim a capability is ready just because its UI exists.
-- Local validation: Python `compileall`, 168 backend tests, 9 sandbox tests, `git diff --check`, and dry-run patch against the Phase 52 base — PASS.
-- CI run #476 is validating the Phase 53 overlay, APK and Docker pipeline. Do not mark the APK/Docker build as approved until all steps pass.
