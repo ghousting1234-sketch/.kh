@@ -81,6 +81,8 @@ jobs:
           cat .jarvis-overlay/phase57-multimodal-privacy.patch.xz.b64.part-* | base64 -d > /tmp/phase57-multimodal-privacy.patch.xz
           printf '%s  %s\n' '93b69d65c3173a874ae2fb38817e40457357ff4b30aacf4f855dbbadfdf2e338' '/tmp/phase57-multimodal-privacy.patch.xz' | sha256sum -c -
           xz -dc /tmp/phase57-multimodal-privacy.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Apply Phase 57 Android consent argument hotfix
+        run: patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase57-coreapi-arg-order-hotfix.patch
       - name: Test backend regressions across Phases 31–57
         working-directory: source/JARVIS-GENESIS/server
         run: |

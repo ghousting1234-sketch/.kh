@@ -1,0 +1,46 @@
+--- a/app/src/main/java/com/jarvis/genesis/CoreApiClient.kt
++++ b/app/src/main/java/com/jarvis/genesis/CoreApiClient.kt
+@@ -177,7 +177,7 @@
+     }
+ 
+     /** Explicit prefix keeps planning separate from normal free-form chat. */
+-    fun respond(userText: String, includeScreen: Boolean = false, sessionId: String = "default"): String {
++    fun respond(userText: String, includeScreen: Boolean = false, allowRemoteScreen: Boolean = false, sessionId: String = "default"): String {
+         val agentPrefix = "agentes:"
+         if (userText.trimStart().startsWith(agentPrefix, ignoreCase = true)) {
+             val task = userText.trimStart().substring(agentPrefix.length).trim()
+@@ -185,7 +185,7 @@
+             return formatAgentReview(reviewWithAgents(task))
+         }
+         val prefix = "planejar:"
+-        if (!userText.trimStart().startsWith(prefix, ignoreCase = true)) return reply(userText, includeScreen, sessionId)
++        if (!userText.trimStart().startsWith(prefix, ignoreCase = true)) return reply(userText, includeScreen = includeScreen, allowRemoteScreen = allowRemoteScreen, sessionId = sessionId)
+         val goal = userText.trimStart().substring(prefix.length).trim()
+         require(goal.length >= 4) { "Use: planejar: descreva o objetivo" }
+         val response = request(
+--- a/app/src/main/java/com/jarvis/genesis/OverlayService.kt
++++ b/app/src/main/java/com/jarvis/genesis/OverlayService.kt
+@@ -364,7 +364,11 @@
+                     "Este dispositivo ainda não está vinculado. Abra a central do JARVIS e faça o pareamento em Ajustes."
+                 } else {
+                     CoreApiClient(CoreEndpoint.resolve(this@OverlayService), token, userId).respond(
+-                        text, includeScreen = includeScreen, sessionId = chatLog.activeSessionId()
++                        text,
++                        includeScreen = includeScreen,
++                        allowRemoteScreen = includeScreen && getSharedPreferences("jarvis_privacy", MODE_PRIVATE)
++                            .getBoolean("allow_remote_screen_vision", false),
++                        sessionId = chatLog.activeSessionId()
+                     )
+                 }
+             }
+--- a/app/src/main/java/com/jarvis/genesis/WakeWordService.kt
++++ b/app/src/main/java/com/jarvis/genesis/WakeWordService.kt
+@@ -372,6 +372,8 @@
+                     CoreApiClient(CoreEndpoint.resolve(this@WakeWordService), token, deviceId()).respond(
+                         command,
+                         includeScreen = screenActive,
++                        allowRemoteScreen = screenActive && getSharedPreferences("jarvis_privacy", MODE_PRIVATE)
++                            .getBoolean("allow_remote_screen_vision", false),
+                         sessionId = sessionId
+                     )
+                 }
