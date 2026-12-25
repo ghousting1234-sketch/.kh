@@ -1,21 +1,21 @@
-# Phase 46 — Research Synthesis Integration
+# Phase 46 — Research Synthesis Integration (corrected source)
 
 ## Implemented
-- Completes the Android entry point and detail view for the extractive research synthesis endpoint.
-- Shows findings with stable [S{id}] citations, source titles and URLs in both the result dialog and refreshed research detail.
-- After the report dialog closes, reopens the workspace so the new report is shown instead of leaving stale detail on screen.
-- Keeps reports encrypted and device/workspace-scoped; retains the latest 20 per workspace.
-- The API result includes the research ID to make the generated report easier to associate with its workspace.
-
-## Evidence boundaries
-- Only server-fetched public pages marked fetched_public_page are evidence; manually entered references remain unverified and excluded.
-- Ranking is deterministic keyword overlap, not semantic reasoning or independent fact-checking.
-- A successful page fetch does not prove that the content is true, current or impartial.
-- The report uses explicit insufficient_evidence status when no relevant excerpt is found.
+- Authenticated endpoint: `POST /v1/research/{research_id}/synthesize`.
+- Extracts up to eight relevant sentences exclusively from pages marked `fetched_public_page` by the Core.
+- Every finding carries stable `[S{id}]` citation, source title, URL, SHA-256, fetch timestamp, matched query terms and relevance score.
+- Manually entered `user_added_unverified` references are excluded.
+- Returns `insufficient_evidence` when no matching fetched excerpt exists; this is not a false verdict.
+- Stores encrypted, device/workspace-scoped reports, keeps the latest 20 and flags stale reports when the source-set hash changes.
+- Adds Android synthesis action and saved report/citation display.
+- Android version: 4.6.0 / versionCode 52.
 
 ## Validation
-- 131 backend tests pass.
-- 9 sandbox runner tests pass.
+- 133 backend tests pass locally.
+- 9 isolated sandbox tests pass locally.
 - Python compileall passes.
-- GitHub Actions Android Gradle build and Docker build are pending for this branch.
-- No physical Moto G20 test and no Railway production deployment have been performed.
+- Corrected Android Gradle and Docker reconstruction are pending GitHub Actions.
+- No physical Moto G20 acceptance test or Railway production deployment has been performed.
+
+## Evidence limits
+This is deterministic keyword overlap and sentence extraction, not semantic claim verification or independent fact-checking. A citation proves only which retrieved excerpt was shown; it does not establish that a source is accurate, current or impartial.
