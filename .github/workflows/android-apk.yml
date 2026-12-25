@@ -230,6 +230,15 @@ jobs:
           gzip -t /tmp/phase79-provider-health-history.patch.gz
           gzip -dc /tmp/phase79-provider-health-history.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
 
+      - name: Set consolidated Android app version 4.19.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
+          patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
+          grep -Fq 'versionCode = 65' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'versionName = "4.19.0"' source/JARVIS-GENESIS/app/build.gradle.kts
+
       - name: Run backend regression suite on reconstructed source
         working-directory: source/JARVIS-GENESIS/server
         run: |
