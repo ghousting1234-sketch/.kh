@@ -17,9 +17,10 @@
 ## 2. Repositório e proteção de escopo
 
 - **Repositório:** `ghousting1234-sketch/.kh`.
-- **Branch de desenvolvimento desta integração:** `jarvis-genesis/phase52-master-intent-orchestrator`.
-- **PR de integração:** #52, ainda em revisão/validação.
-- **A branch `main` não deve receber novas integrações enquanto os checks, revisão e gates de aceitação estiverem pendentes.**
+- **Base integrada:** main, commit 531b48e08dacc0038e8e8b454084b765cb44188f (Phases 53–57).
+- **Integração anterior:** PR #64 mesclada; CI da main run 51755155768 — SUCCESS.
+- **Fase em andamento:** jarvis-genesis/phase58-overlay-capture-privacy, derivada do commit integrado; manter em PR até CI e revisão.
+- **Não fazer deploy Railway nem alterar o volume persistente como parte desta fase.**
 - Preserve o volume Railway `myx-frs-data` em `/mnt/frs-data`. Não apagar, recriar ou migrar esse volume como parte de uma fase Android.
 - O repositório `Discord.bot` é outro projeto. Não editar, renomear, implantar nem usar como destino de alterações do JARVIS.
 - Nunca colocar API keys, tokens, códigos de pareamento, prompts privados, dados pessoais, conteúdo de conversa ou segredos em código, commits, README, relatórios ou logs.
@@ -70,7 +71,8 @@ O runner Python é um serviço separado do Core. Não recebe segredos nem o volu
 | 54 | Ranked Context Memory | Ranking lexical BM25-style local, escopo de dispositivo/projeto e respeito a memory_enabled; sem embeddings ou envio de memória a provedor remoto. Android 4.14.0 / versionCode 60. |
 | 55 | Contextual Conversation Recall | Recuperação lexical de mensagens antigas relevantes sob orçamento, preservando mensagens recentes/cronologia e fallback por recência. Android 4.15.0 / versionCode 61. |
 | 56 | Complete-turn Recall | Recupera turnos user/assistant completos quando cabem no orçamento; mensagens sem par permanecem unidades individuais. Android 4.16.0 / versionCode 62. |
-| 57 | Multimodal Privacy & Screen Consent | Captura privada por padrão; usa visão local quando configurada e só autoriza envio de quadros ao provedor remoto mediante `allow_remote_screen_vision` explícito. Contratos `/v1/chat` e `/v1/chat/stream` exigem `include_screen` junto do consentimento remoto; Mini Chat e wake-word propagam a mesma preferência. Android 4.17.0 / versionCode 63. |
+| 57 | Multimodal Privacy & Screen Consent | Captura privada por padrão; usa visão local quando configurada e só autoriza envio de quadros ao provedor remoto mediante allow_remote_screen_vision explícito. Contratos /v1/chat e /v1/chat/stream exigem include_screen junto do consentimento remoto; Mini Chat e wake-word propagam a mesma preferência. Android 4.17.0 / versionCode 63; CI integrada PASS. |
+| 58 | Mini Chat Capture Privacy | Aplica FLAG_SECURE apenas à janela do Mini Chat enquanto MediaProjection está ativa e remove a flag ao parar. O Android pode substituir a camada protegida por preto; visibilidade do app subjacente exige teste físico Moto G20/Android 11. Android 4.18.0 / versionCode 64; CI pendente na branch. |
 
 ## 5. Limites que não devem ser apresentados como recursos prontos
 
@@ -97,20 +99,14 @@ O registro de capacidades do Command Center deve informar `available`, `limited`
 
 ## 7. Estado de validação conhecido (25/12/2026)
 
-- A PR #51 possui uma execução de CI bem-sucedida, run `51733680839`, que gerou o artefato `jarvis-genesis-phase51-source-inspection`. Esse artefato foi recuperado como base de fonte da Phase 51.
-- A execução antiga `51732809537` falhou na reconstrução do patch da Phase 51 com `xz: (stdin): Compressed data is corrupt` e `patch unexpectedly ends in middle of line`; os testes seguintes foram ignorados.
-- A Phase 52 foi validada nas execuções `51736264983` e `51736271912`: reconstrução, backend, sandbox, APK debug, SHA-256, Core Docker, runner Docker e smoke test — PASS.
-- Phase 53 foi implementada no fonte reconstruído da Phase 52 e empacotada em `.jarvis-overlay/phase53-brain-observability.patch.xz.b64`. O workflow aplica o patch após o hotfix da Phase 52 e valida o SHA-256 antes de aplicar.
-- Validação local da Phase 53: `compileall`, 168 testes backend, 9 testes do runner, `git diff --check` e dry-run do patch sobre a base Phase 52 — PASS.
-- A Phase 53 combina o Brain Dashboard original da Phase 52 com o roteamento local-first e Reactor HUD; o workflow usa o patch combinado verificado por SHA-256.
-- A Phase 57 foi implementada sobre a linha 53–56 preservando a aba Cérebro: consentimento para visão remota desligado por padrão, fallback local preferido e permissão propagada nos caminhos de chat/voz. A CI separada da Phase 57 (run `51743925874`) passou com backend, sandbox, APK Debug, checksum, Docker e smoke test; a PR #64 executa a validação ponta a ponta da combinação 53–57.
-- As Phases 54–56 foram integradas na PR #62, branch `jarvis-genesis/phase53-56-mainline-integration`, commit de código validado `59ad654b39b5e4d41332b46ff7c0a13d99c417c0`.
-- CI integrado #542, run `51742296522`: reconstrução, aplicação dos overlays, testes backend/sandbox, APK Debug, SHA-256, artefatos, Docker Core/runner e smoke test isolado — **SUCCESS em todas as etapas**.
-- O painel Cérebro usa endpoint autenticado `GET /v1/brain/overview`, somente leitura e escopado ao dispositivo. Exibe status real de provedor/modelo/visão, telemetria, memória/sessões, erros sanitizados, capacidades, planos e workflows. Não alega ver GitHub Actions, fazer correções autônomas ou executar planos.
-- A PR #64 (`jarvis-genesis/phase57-integrated-brain-consent`) contém a integração combinada 53–57; CI integrado ainda em execução no registro desta revisão. O APK Debug Phase 57 isolado passou no run `51743925874`, mas a validação final combinada precisa passar separadamente.
-- Ainda não há aceite físico Moto G20/Android 11, APK release assinado, chamada live autenticada com TurboRouter ou deploy de produção declarado. O APK Debug integrado é o artefato `17832040658` (1.071.829 bytes; SHA-256 `ed2545f10611af02ebb4b9889eb4705710ddbc2c471130ac82886a71cdd19da2`); fonte reconstruída `17831617980`.
+- main está no commit 531b48e08dacc0038e8e8b454084b765cb44188f, resultado da PR #64 que integrou Phases 53–57.
+- GitHub Actions run 51755155768 (run #572, push em main) concluiu com SUCCESS: restauração da fonte Phase 51, aplicação das Phases 52–57, 203 testes backend, 9 testes do runner, APK Debug + SHA-256, Docker Core, Docker do runner e smoke test endurecido.
+- Artefatos dessa execução: APK Debug 17835933354 (1.072.642 bytes) e fonte reconstruída 17835474245. Não é APK release assinado.
+- A aba Cérebro permanece autenticada e somente leitura em GET /v1/brain/overview; não executa planos, altera código ou monitora GitHub Actions.
+- A Phase 58 está em desenvolvimento na branch jarvis-genesis/phase58-overlay-capture-privacy. O patch adiciona FLAG_SECURE ao painel/bolha do Mini Chat durante a captura, sincroniza mudanças do estado de compartilhamento e remove a flag ao encerrar.
+- A proteção de janela não prova que a região subjacente ficará visível: algumas implementações Android podem renderizar camadas seguras como área preta. O quadro real precisa ser conferido no Moto G20 / Android 11.
+- Ainda não há aceite físico Moto G20/Android 11, APK release assinado, chamada live autenticada com TurboRouter ou novo deploy Railway declarado.
 - O sandbox continua serviço separado e exige isolamento de produção e testes adversariais antes de uso real.
-
 ## 8. Protocolo obrigatório para os três chats
 
 Antes de propor ou implementar uma fase:
