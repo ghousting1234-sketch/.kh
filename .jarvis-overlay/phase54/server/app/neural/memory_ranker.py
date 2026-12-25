@@ -7,7 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Mapping, Sequence
 
-_TOKEN_RE = re.compile(r"[\\w]+", re.UNICODE)
+_TOKEN_RE = re.compile(r"[\w]+", re.UNICODE)
 _RAW_STOP_WORDS = """
 a agora ainda algo algum alguma algumas alguns ao aos as assim ate com como da das de
 dela dele deles demais do dos e ela elas ele eles em entre era essa essas esse esses
