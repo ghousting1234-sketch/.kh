@@ -125,7 +125,7 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Auditoria registra apenas metadados, sem finalidade, argumentos, prompts ou segredos.
 - Android adiciona aba Ferramentas para catálogo, solicitação, revisão e aprovação. A interface declara que nenhuma ação externa é executada.
 - Versão Android: 4.8.0 / versionCode 54.
-- Validação local: 144 testes Core + 9 Sandbox e compileall — PASS. CI Android/Docker pendente.
+- Validação local: 144 testes Core + 9 Sandbox e compileall — PASS. CI Phase 48 #51721244424 e #51721340870: APK Android, Docker do Core, Docker do runner e smoke test do container isolado — PASS.
 - Relatório: [PHASE48_REPORT.md](PHASE48_REPORT.md). Especificação: [docs/PHASE-48-AUTHORIZED-TOOL-ORCHESTRATOR.md](docs/PHASE-48-AUTHORIZED-TOOL-ORCHESTRATOR.md).
 
 
@@ -135,6 +135,7 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Revalida dispositivo, propriedade do recurso, parâmetros canônicos, versão da política, validade e SHA-256 do escopo antes de executar.
 - Protege execuções concorrentes com transação SQLite `BEGIN IMMEDIATE` e atualização condicional.
 - Armazena resultados criptografados, digest SHA-256 e status `executing` / `completed` / `failed`; não repete autorizações consumidas.
-- Android 4.9.0 / versionCode 55 adiciona confirmação final e consulta de resultado. Shell, código arbitrário, HTTP genérico, credenciais e escrita de arquivos continuam bloqueados.
-- Validação local: 149 testes Core + 9 Sandbox e compileall — PASS. GitHub Actions Android/Docker pendente; teste Moto G20 e deploy Railway não realizados.
+- Marca execuções abandonadas por mais de 300 segundos como falhas sem repetição e preserva autorizações ativas durante a limpeza de registros terminais.
+- Android 4.9.0 / versionCode 55 adiciona confirmação final exata, sem trim, e consulta de resultado. Shell, código arbitrário, HTTP genérico, credenciais e escrita de arquivos continuam bloqueados.
+- Validação local: 151 testes Core + 9 Sandbox e compileall — PASS. Patch de hardening aplicado e testado sobre a base Phase 48. CI Android/Docker pendente; teste Moto G20 e deploy Railway não realizados.
 - Relatório: [PHASE49_REPORT.md](PHASE49_REPORT.md). Especificação: [docs/PHASE-49-SUPERVISED-TOOL-EXECUTION.md](docs/PHASE-49-SUPERVISED-TOOL-EXECUTION.md).
