@@ -1,3 +1,9 @@
+## 4.18.0 — Phase 58 Mini Chat Capture Privacy
+- Applies Android FLAG_SECURE to the Mini Chat panel and bubble only while MediaProjection screen sharing is active.
+- Synchronizes already-visible and newly-created overlay windows with capture state; removes the flag when sharing stops.
+- Preserves Phase 57's explicit allow_remote_screen_vision consent gate.
+- Secure-layer rendering varies by device; Moto G20 / Android 11 acceptance is required before claiming that the underlying app remains visible in frames.
+- Android version 4.18.0 / versionCode 64. CI pending on the Phase 58 branch.
 ## 4.16.0 — Phase 56 Complete-turn Context Recall
 - Ranks complete user/assistant exchanges rather than independent messages, so query evidence across both sides can retrieve the whole turn.
 - Adds bounded selection that skips pairs which cannot fit the message budget, preserves chronology and recent context, and supports unpaired messages.
