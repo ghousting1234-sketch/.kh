@@ -1,6 +1,6 @@
-# JARVIS GENESIS — Phase 58 em validação (base Android 4.17.0)
+# JARVIS GENESIS — Phase 59 Command Center + Engine Resilience
 
-O nome oficial continua sendo **JARVIS GENESIS**. A main contém a integração das Phases 53–57 (commit 531b48e); a CI integrada passou. O APK disponível é Debug, sem aceite físico no Moto G20 ou deploy novo de produção.
+O nome oficial continua sendo **JARVIS GENESIS**. A main já contém a Phase 58 (commit 779cf9055a67ec4630829aee0e497cdc32085bab). Esta branch prepara a Phase 59, com rota inicial para o Control Center, painel HUD premium com dados reais do Core e circuito de recuperação do provedor remoto. A CI da Phase 59 ainda precisa concluir antes de merge/deploy.
 
 ## Phase 31 — Conversas e memória remota
 - CRUD autenticado de sessões e memórias por dispositivo.
@@ -178,7 +178,7 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Visão local preferida quando configurada; envio de quadros ao provedor remoto exige consentimento explícito em Ajustes (`allow_remote_screen_vision`).
 - O Core valida o consentimento em chat e streaming e recusa consentimento remoto sem captura de tela.
 - Mini Chat e wake-word encaminham a preferência autorizada; sem autorização, a visão remota continua desabilitada.
-- Android 4.17.0 / versionCode 63. A integração 53–57 foi mesclada pela PR #64 no commit 531b48e; GitHub Actions run 51755155768 — SUCCESS (testes backend, runner, APK Debug, Docker Core e smoke test do sandbox).
+- Android 4.17.0 / versionCode 63. A integração 53–57 foi mesclada pela PR #64 no commit 531b48e; CI integrada passou.
 
 ## Phase 56 — Recuperação por troca completa
 - Agrupa a pergunta do usuário com a resposta seguinte e ranqueia o conjunto, evitando recuperar só metade de uma conversa antiga.
@@ -191,5 +191,16 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Aplica FLAG_SECURE somente à janela do Mini Chat (painel e bolha) enquanto MediaProjection estiver ativa.
 - Remove a proteção quando a captura termina e sincroniza janelas já abertas ou criadas durante a captura.
 - A API Android pode ocultar a camada segura com uma região preta; não afirmar que o fundo sempre ficará visível sem teste no Moto G20 / Android 11.
-- Android 4.18.0 / versionCode 64. CI nesta branch valida backend, runner, APK Debug e Docker; teste físico ainda pendente.
+- Android 4.18.0 / versionCode 64. A Phase 58 foi mesclada pela PR #65; CI passou. Teste físico ainda pendente.
 - Relatório: PHASE58_REPORT.md. Especificação: docs/PHASE-58-MINI-CHAT-CAPTURE-PRIVACY.md.
+
+## Phase 59 — Command Center HUD + Neural Engine Resilience
+- A rota pública `/` encaminha para `/console`; o painel deixa de depender de o usuário conhecer a rota interna.
+- Reconstrói o Control Center com identidade visual navy/ciano, Reactor HUD animado, navegação lateral e painéis responsivos inspirados na referência visual.
+- Exibe somente telemetria e estados fornecidos pelo Core: provedor primário, disponibilidade remota, fallback local, fila, latência, sucesso/falha de inferência e estado de visão.
+- Acrescenta cooldown de 45 segundos para falhas transitórias do provedor remoto; durante a janela, o Core usa o fallback local elegível sem repetir imediatamente uma conexão que acabou de falhar.
+- Ao fim do cooldown, uma única tentativa coordenada testa o provedor primário; sucesso restaura o caminho remoto. Falhas de autenticação/configuração não são mascaradas. Streaming não troca de provedor após entregar o primeiro token.
+- Endpoint `/health` e painel autenticado apresentam diagnóstico sanitizado, sem tokens, prompts ou conteúdo privado.
+- O preset Potência ampliada apenas preenche parâmetros sugeridos no painel; o operador precisa validar e aplicar. Maior contexto/tokens pode aumentar latência e consumo, especialmente no modelo local pequeno. Não altera pesos do modelo.
+- Validação local desta branch: compileall, 206 testes backend, `node --check`, IDs referenciados no DOM e `patch --dry-run` — PASS. CI integrada, deploy e teste visual físico ainda pendentes.
+- Relatório: [PHASE59_REPORT.md](PHASE59_REPORT.md). Especificação: [docs/PHASE-59-COMMAND-CENTER-ENGINE.md](docs/PHASE-59-COMMAND-CENTER-ENGINE.md).
