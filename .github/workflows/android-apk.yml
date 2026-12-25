@@ -18,6 +18,7 @@ on:
       - 'Dockerfile'
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -45,66 +46,24 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Reassemble source package
+      - name: Restore verified Phase 51 source
+        uses: actions/download-artifact@v4
+        with:
+          name: jarvis-genesis-phase51-source-inspection
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: '51733680839'
+          path: source/JARVIS-GENESIS
+
+      - name: Apply Phase 52 to verified source
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p source
-          cat .jarvis-payload/part-*.b64 | base64 -d > /tmp/jarvis-source.tar.xz
-          tar -xJf /tmp/jarvis-source.tar.xz -C source
-          mkdir -p source/JARVIS-GENESIS/server/tests
-          xz -dc .jarvis-overlay/updates.patch.xz | patch -p4 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase3.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase4.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase5.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase5-hotfix.patch
-          cat .jarvis-overlay/phase6.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase7.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase8.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase9.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase10.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase11.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase12.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase13.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase14.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase15.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase16.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase17.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase18.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase19.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase20.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase21.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase21-hotfix.patch
-          base64 -d .jarvis-overlay/phase22.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase23.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase23-hotfix.patch
-          cat .jarvis-overlay/phase25-wake.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase25-voice-profile.patch
-          base64 -d .jarvis-overlay/phase26-voice-stability.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase27-voice-quality.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase28-mini-chat-core.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase29-mini-chat.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase30-response-fallback.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase31-sessions-memory.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase32-response-contract.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase33-diagnostics.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase34-session-sync.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase35-project-memory.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase35-android-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase36-capture-resilience.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase37-research-ledger.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase38-task-graph.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase39-code-forge.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase40-44-finalization.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase40-44-runner-env-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase45-research.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase46-corrected.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase47-claims.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase48-authorized-tools.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase49-supervised-tool-execution.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase49-hardening.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase50-supervised-tool-workflows.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          cat .jarvis-overlay/phase51-core-endpoint-live-provider.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          test -f source/JARVIS-GENESIS/server/app/main.py
+          test -f source/JARVIS-GENESIS/app/build.gradle.kts
+          rm -rf source/JARVIS-GENESIS/app/build
+          find source/JARVIS-GENESIS -type d -name __pycache__ -prune -exec rm -rf {} +
+          find source/JARVIS-GENESIS -type f -name '*.pyc' -delete
           cat .jarvis-overlay/phase52-master-intent-orchestrator.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Test backend regressions across Phases 31–52
         working-directory: source/JARVIS-GENESIS/server
@@ -136,7 +95,7 @@ jobs:
           name: jarvis-genesis-phase52-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 90
 
       - name: Build production Docker image
         run: docker build --pull=false -t jarvis-genesis:phase52-ci .
