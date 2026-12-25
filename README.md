@@ -158,6 +158,8 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - O Reactor HUD nativo ganha anéis concêntricos, arco de varredura e nós de telemetria.
 - Planos continuam apenas planejados; fluxos exibem apenas progresso registrado pelo Core. A aba não executa planos, não corrige arquivos automaticamente e não lê o GitHub Actions.
 - Android 4.13.0 / versionCode 59.
-- Validação local combinada: 180 testes backend + 9 sandbox, compileall, git diff check e patch dry-run/apply sobre Phase 52 — PASS. CI Android/Docker combinado e aceite físico Moto G20 ainda pendentes.
+- Validação local combinada: 180 testes backend + 9 sandbox, compileall, git diff check e patch dry-run/apply sobre Phase 52 — PASS.
+- CI run #497: APK debug compilado, SHA-256 gerado e artefato enviado — PASS. APK: 1,079,784 bytes; SHA-256 `e2e59489f389f06fd1cb547ffb400e2e2b2585051521e6dbcc5a3264def4acc4`; artifact `17830336696`. Docker Core ainda em execução; runner Docker e smoke test pendentes.
+- Aceite físico Moto G20 e APK release assinado continuam pendentes.
 - Relatório: [PHASE53_REPORT.md](PHASE53_REPORT.md). Especificação: [PHASE-53-BRAIN-OBSERVABILITY.md](docs/PHASE-53-BRAIN-OBSERVABILITY.md).
 
