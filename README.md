@@ -160,3 +160,13 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Plans remain planned work; workflows remain supervised. The dashboard does not execute plans, edit source code, inspect GitHub Actions, or claim a capability is ready just because its UI exists.
 - Local validation: Python `compileall`, 168 backend tests, 9 sandbox tests, `git diff --check`, and dry-run patch against the Phase 52 base — PASS.
 - CI run #476 is validating the Phase 53 overlay, APK and Docker pipeline. Do not mark the APK/Docker build as approved until all steps pass.
+
+
+## Phase 54 — Ranked Context Memory
+- Melhora a recuperação das memórias existentes com normalização Unicode e correspondência por tokens inteiros, evitando falsos matches por substring.
+- Aplica stopwords PT-BR/inglês, cobertura ponderada por frequência documental, bônus moderado para decisões/requisitos/preferências/fatos explícitos e influência leve de recência.
+- Trechos de conversa continuam candidatos de contexto, mas têm prioridade menor que memórias estruturadas; conteúdo duplicado é deduplicado.
+- Mantém o contrato `list[str]`, a cifragem, os limites por dispositivo e o opt-in de memória por projeto. Não adiciona embeddings, vector DB, indexador em background ou acesso de rede.
+- Validação local sobre a fonte da Phase 53 Brain Dashboard: `compileall`, patch dry-run/apply, 176 testes backend e 9 testes sandbox — PASS.
+- CI da Phase 54 ainda pendente; não há teste físico Moto G20, medição de qualidade em conversas reais ou alteração de versão Android nesta fase.
+- Especificação: [PHASE-54-MEMORY-RETRIEVAL.md](docs/PHASE-54-MEMORY-RETRIEVAL.md). Relatório: [PHASE54_REPORT.md](PHASE54_REPORT.md).
