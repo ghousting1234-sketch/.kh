@@ -98,7 +98,7 @@ jobs:
           cat .jarvis-overlay/phase40-44-finalization.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase40-44-runner-env-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase45-research.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-          base64 -d .jarvis-overlay/phase46-corrected-synthesis.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          cat .jarvis-overlay/phase46-corrected.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Test backend regressions across Phases 31–46
         working-directory: source/JARVIS-GENESIS/server
         run: |
