@@ -12,6 +12,7 @@ Biblioteca de domínio Python isolada para estabelecer dois contratos do JARVIS:
 - Local-first para tarefas simples e dados pessoais.
 - Dados secretos nunca são roteados para provedores remotos.
 - Dados pessoais só podem sair do dispositivo com autorização explícita do chamador.
+- Restrições de privacidade têm precedência sobre a necessidade de informação atual: segredos nunca saem do dispositivo; dados pessoais sem autorização remota não são enviados. Quando atualidade e privacidade entram em conflito, o roteador falha de forma fechada.
 - Pesquisa que depende de informação atual exige provedor online compatível.
 - Sem internet ou sem permissão remota, somente provedores locais elegíveis podem ser selecionados.
 - Fallback nunca mascara falha de autenticação, política ou cancelamento.
