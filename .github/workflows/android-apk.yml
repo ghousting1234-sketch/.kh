@@ -1,7 +1,7 @@
 name: JARVIS GENESIS Android APK
 on:
   push:
-    branches: [main, 'fix/docker-overlay-reconstruction-45-51', 'jarvis-genesis/phase56-turn-level-recall', 'jarvis-genesis/phase-31-conversations-memory', 'jarvis-genesis/phase45-51-clean-stack', 'jarvis-genesis/phase52-master-intent-orchestrator', 'jarvis-genesis/phase53-local-first-brain-hud', 'jarvis-genesis/phase54-contextual-memory-ranker', 'jarvis-genesis/phase55-context-recall', 'jarvis-genesis/phase56-turn-level-recall', 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback', 'jarvis-genesis/phase29-overlay-fallback']
+    branches: [main, 'fix/docker-overlay-reconstruction-45-51', 'jarvis-genesis/phase56-turn-level-recall', 'jarvis-genesis/phase-31-conversations-memory', 'jarvis-genesis/phase45-51-clean-stack', 'jarvis-genesis/phase52-master-intent-orchestrator', 'jarvis-genesis/phase53-local-first-brain-hud', 'jarvis-genesis/phase54-contextual-memory-ranker', 'jarvis-genesis/phase55-context-recall', 'jarvis-genesis/phase56-turn-level-recall', 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback', 'jarvis-genesis/phase29-overlay-fallback', 'jarvis-genesis/phase66-runtime-catalog-provider-status', 'jarvis-genesis/phase67-native-capability-browser', 'jarvis-genesis/phase68-domain-filtered-capability-catalog-fixed', 'jarvis-genesis/phase69-capability-facet-and-id-search', 'jarvis-genesis/phase70-provider-lab-secure-controls', 'jarvis-genesis/phase71-device-permission-center', 'jarvis-genesis/phase72-android-settings-launchpad', 'jarvis-genesis/phase73-known-app-launcher', 'jarvis-genesis/phase74-encrypted-device-action-audit', 'jarvis-genesis/phase75-device-health-observatory', 'jarvis-genesis/phase76-encrypted-provider-profiles', 'jarvis-genesis/phase77-live-provider-model-catalog', 'jarvis-genesis/phase78-candidate-model-readiness-check', 'jarvis-genesis/phase79-provider-health-history']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -10,7 +10,7 @@ on:
       - 'Dockerfile'
   workflow_dispatch:
   pull_request:
-    branches: [main, 'jarvis-genesis/phase56-turn-level-recall', 'jarvis-genesis/phase55-context-recall', 'jarvis-genesis/phase54-contextual-memory-ranker', 'jarvis-genesis/phase53-local-first-brain-hud', 'jarvis-genesis/phase52-master-intent-orchestrator', 'jarvis-genesis/phase45-51-clean-stack', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center']
+    branches: [main, 'jarvis-genesis/phase56-turn-level-recall', 'jarvis-genesis/phase55-context-recall', 'jarvis-genesis/phase54-contextual-memory-ranker', 'jarvis-genesis/phase53-local-first-brain-hud', 'jarvis-genesis/phase52-master-intent-orchestrator', 'jarvis-genesis/phase45-51-clean-stack', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase65-provider-resilience', 'jarvis-genesis/phase66-runtime-catalog-provider-status', 'jarvis-genesis/phase67-native-capability-browser', 'jarvis-genesis/phase68-domain-filtered-capability-catalog-fixed', 'jarvis-genesis/phase69-capability-facet-and-id-search', 'jarvis-genesis/phase70-provider-lab-secure-controls', 'jarvis-genesis/phase71-device-permission-center', 'jarvis-genesis/phase72-android-settings-launchpad', 'jarvis-genesis/phase73-known-app-launcher', 'jarvis-genesis/phase74-encrypted-device-action-audit', 'jarvis-genesis/phase75-device-health-observatory', 'jarvis-genesis/phase76-encrypted-provider-profiles', 'jarvis-genesis/phase77-live-provider-model-catalog', 'jarvis-genesis/phase78-candidate-model-readiness-check', 'jarvis-genesis/phase79-provider-health-history']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -104,13 +104,150 @@ jobs:
           cat .jarvis-overlay/phase59-command-center-engine.patch.xz.b64.part-* | base64 -d > /tmp/phase59-command-center-engine.patch.xz
           echo 'c7f07d299229c709de75903bdfb3926d8f4ff7531eaff85b4b25acc6608dec38  /tmp/phase59-command-center-engine.patch.xz' | sha256sum -c -
           xz -dc /tmp/phase59-command-center-engine.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
-
       - name: Apply Phase 60 Android Command Center HUD
         shell: bash
         run: |
           set -euo pipefail
           base64 -d .jarvis-overlay/phase60-mobile-command-center.patch.gz.b64 | gzip -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test backend regressions across Phases 31–59
+
+      - name: Apply Phase 66 runtime catalog and provider status
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase66-runtime-catalog-provider-status.patch.gz.b64 > /tmp/phase66-runtime-catalog-provider-status.patch.gz
+          gzip -t /tmp/phase66-runtime-catalog-provider-status.patch.gz
+          gzip -dc /tmp/phase66-runtime-catalog-provider-status.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 67 native capability catalog browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase67-native-capability-browser.patch.gz.b64 > /tmp/phase67-native-capability-browser.patch.gz
+          gzip -t /tmp/phase67-native-capability-browser.patch.gz
+          gzip -dc /tmp/phase67-native-capability-browser.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 68 domain-filtered capability catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase68-domain-filtered-capability-catalog.patch.gz.b64 > /tmp/phase68-domain-filtered-capability-catalog.patch.gz
+          gzip -t /tmp/phase68-domain-filtered-capability-catalog.patch.gz
+          gzip -dc /tmp/phase68-domain-filtered-capability-catalog.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 69 capability facet filters and exact ID lookup
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase69-capability-facet-and-id-search.patch.gz.b64 > /tmp/phase69-capability-facet-and-id-search.patch.gz
+          gzip -t /tmp/phase69-capability-facet-and-id-search.patch.gz
+          gzip -dc /tmp/phase69-capability-facet-and-id-search.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 70 secure Provider Lab controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase70-provider-lab-secure-controls.patch.gz.b64 > /tmp/phase70-provider-lab-secure-controls.patch.gz
+          gzip -t /tmp/phase70-provider-lab-secure-controls.patch.gz
+          gzip -dc /tmp/phase70-provider-lab-secure-controls.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 71 Android Device Access Center
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase71-device-permission-center.patch.gz.b64 > /tmp/phase71-device-permission-center.patch.gz
+          gzip -t /tmp/phase71-device-permission-center.patch.gz
+          gzip -dc /tmp/phase71-device-permission-center.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 72 Android Settings Launchpad
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase72-android-settings-launchpad.patch.gz.b64 > /tmp/phase72-android-settings-launchpad.patch.gz
+          gzip -t /tmp/phase72-android-settings-launchpad.patch.gz
+          gzip -dc /tmp/phase72-android-settings-launchpad.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 73 known-app launcher shortcuts
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase73-known-app-launcher.patch.gz.b64 > /tmp/phase73-known-app-launcher.patch.gz
+          gzip -t /tmp/phase73-known-app-launcher.patch.gz
+          gzip -dc /tmp/phase73-known-app-launcher.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 74 encrypted device action audit log
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase74-encrypted-device-action-audit.patch.gz.b64 > /tmp/phase74-encrypted-device-action-audit.patch.gz
+          gzip -t /tmp/phase74-encrypted-device-action-audit.patch.gz
+          gzip -dc /tmp/phase74-encrypted-device-action-audit.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 75 device health observatory
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase75-device-health-observatory.patch.gz.b64 > /tmp/phase75-device-health-observatory.patch.gz
+          gzip -t /tmp/phase75-device-health-observatory.patch.gz
+          gzip -dc /tmp/phase75-device-health-observatory.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 76 encrypted provider profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .jarvis-overlay/phase76-provider-profiles/part-*.txt > /tmp/phase76-encrypted-provider-profiles.patch.gz.b64
+          base64 -d /tmp/phase76-encrypted-provider-profiles.patch.gz.b64 > /tmp/phase76-encrypted-provider-profiles.patch.gz
+          echo '1387f88c58820654a7e07f91330f5b9431093f6cbefd29f9546a1de65928b0b8  /tmp/phase76-encrypted-provider-profiles.patch.gz' | sha256sum -c -
+          gzip -t /tmp/phase76-encrypted-provider-profiles.patch.gz
+          gzip -dc /tmp/phase76-encrypted-provider-profiles.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 77 live provider model catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .jarvis-overlay/phase77-provider-model-catalog/part-*.txt > /tmp/phase77-provider-model-catalog.patch.gz.b64
+          base64 -d /tmp/phase77-provider-model-catalog.patch.gz.b64 > /tmp/phase77-provider-model-catalog.patch.gz
+          echo '540e4b5d8861af9a22f40f47bc11d0d2c0ce950174834d6f557750aeaaf39965  /tmp/phase77-provider-model-catalog.patch.gz' | sha256sum -c -
+          gzip -t /tmp/phase77-provider-model-catalog.patch.gz
+          gzip -dc /tmp/phase77-provider-model-catalog.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 78 candidate model readiness check
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .jarvis-overlay/phase78-candidate-model-readiness/part-*.txt > /tmp/phase78-candidate-model-readiness.patch.gz.b64
+          base64 -d /tmp/phase78-candidate-model-readiness.patch.gz.b64 > /tmp/phase78-candidate-model-readiness.patch.gz
+          echo '67db953a5d7711b26efffac3dc7af40d88697b2cf80b6f8e1e33035c2b35866f  /tmp/phase78-candidate-model-readiness.patch.gz' | sha256sum -c -
+          gzip -t /tmp/phase78-candidate-model-readiness.patch.gz
+          gzip -dc /tmp/phase78-candidate-model-readiness.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Apply Phase 79 provider health history
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .jarvis-overlay/phase79-provider-health-history/part-*.txt > /tmp/phase79-provider-health-history.patch.gz.b64
+          base64 -d /tmp/phase79-provider-health-history.patch.gz.b64 > /tmp/phase79-provider-health-history.patch.gz
+          echo '93f6c19a77ce8a83fc009ece31b25e3e7d6cc9d4123dea1abf94c844e9b663f5  /tmp/phase79-provider-health-history.patch.gz' | sha256sum -c -
+          gzip -t /tmp/phase79-provider-health-history.patch.gz
+          gzip -dc /tmp/phase79-provider-health-history.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Fix sandbox runner procfs exit race
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
+          patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
+
+      - name: Set consolidated Android app version 4.19.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
+          patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
+          grep -Fq 'versionCode = 65' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'versionName = "4.19.0"' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'android:label="JARVIS GENESIS 4.19.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
+
+      - name: Run backend regression suite on reconstructed source
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -122,7 +259,7 @@ jobs:
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase59-source-inspection
+          name: jarvis-genesis-phase79-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 90
@@ -136,7 +273,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase59-debug-apk
+          name: jarvis-genesis-phase79-debug-apk
           path: |
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -144,7 +281,7 @@ jobs:
           retention-days: 14
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase59-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase79-ci .
       - name: Build isolated sandbox runner image
         run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
       - name: Smoke test hardened sandbox container

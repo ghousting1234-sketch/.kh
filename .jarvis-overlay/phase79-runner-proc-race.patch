@@ -1,0 +1,18 @@
+--- a/sandbox_runner/test_runner.py
++++ b/sandbox_runner/test_runner.py
+@@ -71,6 +71,6 @@
+                 stat = Path(proc_stat).read_text(encoding="utf-8").split()
+                 still_running = len(stat) > 2 and stat[2] != "Z"
+-            except FileNotFoundError:
++            except (FileNotFoundError, ProcessLookupError):
+                 still_running = False
+             if not still_running:
+                 break
+@@ -95,6 +95,6 @@
+                 stat = Path(proc_stat).read_text(encoding="utf-8").split()
+                 still_running = len(stat) > 2 and stat[2] != "Z"
+-            except FileNotFoundError:
++            except (FileNotFoundError, ProcessLookupError):
+                 still_running = False
+             if not still_running:
+                 break
