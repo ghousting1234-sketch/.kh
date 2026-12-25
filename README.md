@@ -165,3 +165,10 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Preserva o isolamento por dispositivo/projeto e a configuração de memória de cada projeto; não usa embeddings nem envia conteúdo de memória para provedores remotos.
 - Android 4.14.0 / versionCode 60. Validação local: 182 testes backend e compileall — PASS; GitHub Actions/APK e testes Docker pendentes.
 - Limite: o mecanismo é lexical aprimorado, não busca vetorial ou entendimento semântico completo. Ver [PHASE54_REPORT.md](PHASE54_REPORT.md).
+
+## Phase 55 — Recuperação contextual do histórico
+- Seleciona mensagens antigas relevantes para a pergunta atual quando a conversa ultrapassa o orçamento, sem descartar as duas mensagens mais recentes.
+- Usa o ranker local da Phase 54 e mantém cronologia, limites de tokens/caracteres e fallback de recência quando não há correspondência.
+- Não mistura sessões nem dispositivos e não injeta papéis de sistema/developer vindos do histórico.
+- Android 4.15.0 / versionCode 61. Validação local: 185 testes backend + compileall — PASS; CI APK/Docker pendente.
+- Limite: recuperação lexical aprimorada, não busca vetorial. Ver [PHASE55_REPORT.md](PHASE55_REPORT.md).
