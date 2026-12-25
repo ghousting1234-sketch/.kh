@@ -133,7 +133,7 @@ jobs:
             --memory 256m --cpus 0.50 \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m \
             -e JARVIS_SANDBOX_TOKEN=phase40-ci-token-not-a-production-secret-0123456789 \
-            jarvis-genesis-sandbox:phase40-ci
+            jarvis-genesis-sandbox:phase57-ci
           docker exec -i jarvis-sandbox-ci python - <<'PY'
           import json
           import time
