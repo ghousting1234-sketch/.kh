@@ -1,4 +1,4 @@
-# JARVIS GENESIS — Android 4.17.0 / Phase 57 integrated
+# JARVIS GENESIS — Phase 58 em validação (base Android 4.17.0)
 
 O nome oficial continua sendo **JARVIS GENESIS**. A main contém a integração das Phases 53–57 (commit 531b48e); a CI integrada passou. O APK disponível é Debug, sem aceite físico no Moto G20 ou deploy novo de produção.
 
