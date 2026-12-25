@@ -1,7 +1,7 @@
 # JARVIS GENESIS — MASTER ROADMAP
 
-**Versão:** 1.0 · **Data:** 24/12/2026  
-**Estado observado:** main na Phase 30; deployment Railway SUCCESS.
+**Versão:** 1.1 · **Data:** 25/12/2026  
+**Estado observado:** main integrada até Phase 57; CI #572 SUCCESS. Phase 58 em branch/PR; sem aceite físico ou novo deploy de produção.
 
 ## 1. Missão
 
@@ -20,38 +20,34 @@ Evoluir o JARVIS GENESIS como assistente Android com núcleo local e online, con
 
 **Atenção:** há sobreposição entre as fontes. Não são 630 ideias únicas. Não foi encontrada uma lista independente que comprove exatamente 770 itens únicos. O registro integral está em docs/IDEA-REGISTER.md. Prediction e Boundless são nomes de especificações arquivadas; o produto continua JARVIS GENESIS.
 
-## 3. Estado técnico observado em 24/12/2026
+## 3. Estado técnico observado em 25/12/2026
 
-### Backend e produção
+### Repositório e CI
 | Item | Estado | Evidência ou limite |
 |---|---|---|
-| main | Phase 30, commit da511fc4832d499d235bd4996212620c139bee21 | README e relatório Phase30 |
-| Railway web | SUCCESS, deploy 34f222a7-9dd4-4ced-9bad-10e94fcde8e7 | Inspeção do serviço |
-| Health | HTTP 200, 553 ms | Verifier Phase30 |
-| Modelo pronto | HTTP 200 com model_ready, 412 ms | Verifier Phase30 |
-| Testes backend | 86 aprovados | PHASE30_REPORT.md |
-| Resposta remota inválida | fallback atualizado na Phase30 | ModelResponseError; streaming só troca antes do primeiro token |
-| Chat autenticado no Moto G20 | Não validado | Não foi feito POST real com token do app |
-| Volume persistente | myx-frs-data LIVE em /mnt/frs-data, 500 MB | Preservar sem apagar ou desmontar |
-
-Health HTTP 200 e modelo pronto não provam que uma geração autenticada concluiu no aparelho.
+| main | Phases 53–57 integradas, commit 531b48e | PR #64 mesclada |
+| CI integrada | SUCCESS | Run 51755155768, run #572 |
+| Backend | 203 testes aprovados | Etapa de regressão da CI |
+| Runner isolado | 9 testes aprovados | Etapa de teste da CI; não substitui auditoria adversarial de produção |
+| Android | APK Debug gerado | Artefato 17835933354, 1.072.642 bytes; não assinado como release |
+| Docker | Core e runner construídos | Smoke test do runner endurecido passou na CI |
+| PRs abertas | PR #65 (Phase 58) | Em revisão/CI; ainda não mesclada |
 
 ### Android, voz e visão
-- Phase29 documenta Mini Chat translúcido e estabilização; APK debug 3.8.3 Phase29 foi gerado.
-- MediaProjection envia frames ao backend. O prompt de visão instrui o modelo a ignorar semanticamente o Mini Chat, mas os pixels do overlay ainda estão no frame composto. Remoção física não está comprovada.
-- Fases 25–27 incluem evolução de wake/microfone e qualidade de voz; aceitação física no Moto G20 ainda precisa de teste.
-- Voz proprietária distinta é requisito de produto, mas não há prova suficiente de TTS proprietário integrado.
-- O README histórico GENESIS 2.0 documenta planner local, SAF, SQLite opt-in, Keystore e STT/TTS. Exigir regressão do APK atual antes de declarar tudo operacional.
+- Phase 57: Android 4.17.0 / versionCode 63, consentimento remoto de tela desligado por padrão e validação do Core em chat/streaming.
+- Phase 58 em andamento: FLAG_SECURE aplicado apenas ao painel/bolha do Mini Chat enquanto a captura está ativa; remoção ao encerrar.
+- FLAG_SECURE impede que o conteúdo da janela segura seja capturado, mas o fabricante pode representar a camada protegida como preta. Não é prova de que os pixels do aplicativo por trás do Mini Chat aparecerão no quadro.
+- Teste físico no Moto G20 / Android 11 continua obrigatório para MediaProjection, overlay, rotação, teclado, áudio e ciclo de vida.
+- Voz proprietária distinta ainda não está comprovada como TTS integrado.
 
-### Inteligência
-- O repositório documenta TurboRouter e fallback local Ollama.
-- qwen2.5:0.5b foi reportado pronto; readiness não é benchmark de qualidade.
-- TinyGPT histórico era experimental e gerava amostras incoerentes; não é o cérebro geral do JARVIS.
-- Busca lexical não equivale a memória vetorial; planner consultivo não equivale a executor; UI de agentes não equivale a multiagentes reais.
+### Inteligência e produção
+- Phases 54–56 adicionam recuperação lexical local de memória e histórico; não equivalem a embeddings ou entendimento semântico completo.
+- Phase 53 adiciona roteamento local-first para marcadores sensíveis conhecidos; o classificador é lexical e não detecta todo dado privado.
+- O provedor online depende de endpoint, credenciais e modelo reais; CI não comprova chamada live autenticada com TurboRouter.
+- O sandbox permanece serviço separado; CI smoke test não substitui implantação isolada e testes adversariais.
 
 ### Ainda não comprovado como concluído
-Chat autenticado end-to-end; aceitação completa no Moto G20; remoção física do overlay da captura; TTS proprietário; memória vetorial por projeto; pesquisa profunda com páginas citadas; OAuth GitHub; executor com escopos; sandbox/VM real; orquestração multiagente; APK release assinado; teste de isolamento e escala multi-réplica.
-
+Aceite físico completo no Moto G20; transparência garantida da área atrás do Mini Chat durante captura; TTS proprietário; pesquisa web irrestrita; OAuth GitHub; agentes independentes; sandbox pronto para produção; APK release assinado; chamada live autenticada com TurboRouter; deploy Railway de Phase 57/58.
 ## 4. Princípios de engenharia
 
 1. Mudanças começam em branch; preservar main, volume e segredos.
@@ -164,27 +160,17 @@ Chat autenticado end-to-end; aceitação completa no Moto G20; remoção física
 - Regressão física Moto G20/Android 11.
 **Aceite:** auditoria de segurança, release assinado e rollback demonstrado.
 
-## 6. Fases futuras propostas
+## 6. Fases e estado atual
 
-Os números abaixo são propostas futuras, não releases já publicadas.
-
-| Fase | Objetivo | Gate de aceite |
+| Fases | Entrega | Estado observado |
 |---|---|---|
-| 31 | Chat autenticado end-to-end | Resposta real no aparelho, streaming e fallback |
-| 32 | Contrato multimodal canônico | Casos vazio, inválido, multimodal e truncado |
-| 33 | Diagnóstico/telemetria | Estado e erros visíveis sem dados privados |
-| 34 | Sessões | Criar, retomar, buscar, excluir |
-| 35 | Memória por projeto | CRUD, isolamento, exclusão |
-| 36 | Captura e overlay | Sessão física e frames auditados |
-| 37 | Pesquisa citada | Fontes abertas e evidências |
-| 38 | Task graph e ferramentas | Plano, execução autorizada e verificação |
-| 39 | Code Forge/files | Importação, patch, testes, exportação |
-| 40 | Sandbox real | Isolamento e limites aprovados |
-| 41 | Multiagentes | Saídas rastreáveis por agente |
-| 42 | Voz própria | TTS/STT testado no telefone |
-| 43 | Visual/Data/Learning/Video | Artefatos funcionais |
-| 44 | Hardening/release | Segurança, APK assinado e rollback |
+| 31–39 | Conversas, memória por projeto, captura resiliente, registro de pesquisa, task graph e Code Forge | Implementadas nas linhas de desenvolvimento; limites descritos nos relatórios |
+| 40–44 | Sandbox separado, revisão por passes, perfil de voz, Data Lab local e hardening | CI histórica aprovada; sandbox ainda requer aceite adversarial e deploy separado |
+| 45–52 | Pesquisa allowlist, síntese citada, mapa de evidências, catálogo de ferramentas, execução supervisionada, workflows, endpoint e Command Center | Integradas ao pipeline de reconstrução e validadas pelas execuções registradas |
+| 53–57 | Cérebro, privacidade local-first, recuperação contextual, recuperação por turno completo e consentimento multimodal | Integradas em main; CI #572 SUCCESS |
+| 58 | Proteção de captura da janela do Mini Chat com FLAG_SECURE | Em desenvolvimento na branch jarvis-genesis/phase58-overlay-capture-privacy; CI e teste físico pendentes |
 
+A próxima prioridade é confirmar o comportamento real da camada segura no Moto G20. Se o Android mostrar uma região preta em vez de revelar o aplicativo subjacente, registrar essa limitação e avaliar outra abordagem sem prometer captura invisível ou remover indicadores de consentimento.
 ## 7. Critério global de conclusão
 
 Para declarar VALIDADO_EM_PRODUCAO, exigir: ID de requisito; código/commit/PR; testes; build pertinente; deploy (se houver); verificação funcional real; teste no aparelho se Android; limitações e evidências; confirmação de preservação de dados e segredos. CI verde não prova runtime no telefone. Health 200 não prova geração. Modelo pronto não prova qualidade. UI não prova funcionalidade. Plano não prova execução.
