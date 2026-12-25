@@ -1,3 +1,11 @@
+## 4.9.0 — Phase 49 Supervised Tool Execution
+- Executes only the five fixed Phase 48 tools after the separate exact phrase `EXECUTAR FERRAMENTA`; the earlier `AUTORIZAR FERRAMENTA` approval alone never executes them.
+- Atomically consumes approved authorizations, revalidates device/resource scope and prevents concurrent duplicate execution.
+- Encrypts execution results at rest and exposes bounded, device-scoped status/result retrieval.
+- Marks abandoned executions as failed after 300 seconds without retry; terminal retention removes linked encrypted result rows while preserving active authorizations.
+- Adds Android execution confirmation and result viewer; exact confirmation is preserved without client-side trimming. Arbitrary code, shell, generic HTTP, secrets and filesystem writes remain blocked.
+- Local validation: 151 backend tests + 9 sandbox tests and compileall PASS; Phase49 patches dry-run/apply PASS. GitHub Actions run #51724685964: source reconstruction, backend/sandbox tests, APK, Core Docker, sandbox Docker and container smoke test — PASS. APK SHA-256: `b709197621d5330c4c2798d44f8dc6c126b2b6c4679b9796a931797074511c40`.
+
 ## 4.8.0 — Phase 48 Authorized Tool Orchestrator
 - Adds a versioned fixed allowlist of five research/memory/project read tools.
 - Validates exact argument shapes, device/resource ownership, expiry and per-device quotas.
@@ -5,7 +13,7 @@
 - Approval requires exact phrase `AUTORIZAR FERRAMENTA`; reject, revoke and expiry are distinct states; one-use only.
 - Adds metadata-only audit events and explicit non-execution responses. No external executor is present in this phase.
 - Adds Android Ferramentas tab for catalog, request, review and approval; app version 4.8.0 / versionCode 54.
-- Local validation: 144 backend tests + 9 sandbox tests and compileall PASS. GitHub Actions Android/Docker pending.
+- Local validation: 144 backend tests + 9 sandbox tests and compileall PASS. GitHub Actions run #51721244424: Android debug APK, Core Docker, sandbox Docker and hardened-container smoke test — PASS.
 
 ## 4.7.0 — Phase 47 Claim-to-Evidence Mapping
 - Adds authenticated `POST /v1/research/{id}/claims/check` to map a user claim to candidate sentences from Core-fetched public pages.
