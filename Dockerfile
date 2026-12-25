@@ -69,6 +69,7 @@ COPY .jarvis-overlay/phase53-brain-observability.patch.xz.b64 /tmp/phase53-brain
 COPY .jarvis-overlay/phase54/ /opt/jarvis/.jarvis-overlay/phase54/
 COPY .jarvis-overlay/phase55/ /opt/jarvis/.jarvis-overlay/phase55/
 COPY .jarvis-overlay/phase56/ /opt/jarvis/.jarvis-overlay/phase56/
+COPY .jarvis-overlay/phase57-integrated-code.patch.xz /tmp/phase57-integrated-code.patch.xz
 
 RUN set -eux; \
     mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests /tmp/phase40-44 /tmp/phase45 /tmp/phase46 /tmp/phase47 /tmp/phase50 /tmp/phase51 /tmp/phase52; \
@@ -131,7 +132,10 @@ RUN set -eux; \
     base64 -d /tmp/phase53-brain-observability.patch.xz.b64 > /tmp/phase53-brain-observability.patch.xz; \
     echo '0e97a72455cb6ce4f7a644529d9e931f19cb772d01be43f26ee5298aad12c68e  /tmp/phase53-brain-observability.patch.xz' | sha256sum -c -; \
     xz -dc /tmp/phase53-brain-observability.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    cd /opt/jarvis && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase54/apply_phase54.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase55/apply_phase55.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase56/apply_phase56.py && rm -rf .jarvis-overlay; \
+    cd /opt/jarvis && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase54/apply_phase54.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase55/apply_phase55.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase56/apply_phase56.py; \
+    echo '5dd0b1b8050c578d0d48b024ab6cc17189ad9525250c9c679124caf2ad57a090  /tmp/phase57-integrated-code.patch.xz' | sha256sum -c -; \
+    xz -dc /tmp/phase57-integrated-code.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /opt/jarvis/.jarvis-overlay; \
     cd /opt/jarvis/source/JARVIS-GENESIS/server; \
     rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase7 /tmp/phase8 /tmp/phase9 /tmp/phase10 /tmp/phase11 /tmp/phase12 /tmp/phase13 /tmp/phase14 /tmp/phase15 /tmp/phase16 /tmp/phase17 /tmp/phase18 /tmp/phase19 /tmp/phase20 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/phase21.patch.xz.b64 /tmp/phase21-hotfix.patch /tmp/phase22.patch.xz.b64 /tmp/phase23 /tmp/phase23-hotfix.patch /tmp/phase25-wake /tmp/phase25-voice-profile.patch /tmp/phase26-voice-stability.patch.xz.b64 /tmp/phase27-voice-quality.patch.xz.b64 /tmp/phase28-mini-chat-core /tmp/phase31-sessions-memory.patch.xz.b64 /tmp/phase32-response-contract.patch.xz.b64 /tmp/phase33-diagnostics.patch.xz.b64 /tmp/phase34-session-sync.patch.xz.b64 /tmp/phase35-project-memory.patch.xz.b64 /tmp/phase35-android-hotfix.patch.xz.b64 /tmp/phase36-capture-resilience.patch.xz.b64 /tmp/phase37-research-ledger.patch.xz.b64 /tmp/phase38-task-graph.patch.xz.b64 /tmp/phase39-code-forge.patch.xz.b64 /tmp/phase40-44 /tmp/phase40-44-runner-env-hotfix.patch.xz.b64 /tmp/phase45 /tmp/phase46 /tmp/phase47 /tmp/phase48-authorized-tools.patch.xz.b64 /tmp/phase49-supervised-tool-execution.patch.xz.b64 /tmp/phase49-hardening.patch.xz.b64 /tmp/phase50 /tmp/phase51 /tmp/phase52 /tmp/phase52-hotfix.patch /tmp/jarvis-source.tar.xz
 

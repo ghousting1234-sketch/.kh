@@ -79,7 +79,14 @@ jobs:
         run: python .jarvis-overlay/phase55/apply_phase55.py
       - name: Apply Phase 56 complete-turn context recall
         run: python .jarvis-overlay/phase56/apply_phase56.py
-      - name: Test backend regressions across Phases 31–56
+      - name: Apply Phase 57 multimodal consent while preserving Brain Dashboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '5dd0b1b8050c578d0d48b024ab6cc17189ad9525250c9c679124caf2ad57a090  .jarvis-overlay/phase57-integrated-code.patch.xz' | sha256sum -c -
+          xz -dc .jarvis-overlay/phase57-integrated-code.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+
+      - name: Test backend regressions across Phases 31–57
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -91,7 +98,7 @@ jobs:
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase56-source-inspection
+          name: jarvis-genesis-phase57-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 90
@@ -105,7 +112,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase56-debug-apk
+          name: jarvis-genesis-phase57-debug-apk
           path: |
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -113,7 +120,7 @@ jobs:
           retention-days: 14
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase56-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase57-ci .
       - name: Build isolated sandbox runner image
         run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
       - name: Smoke test hardened sandbox container
