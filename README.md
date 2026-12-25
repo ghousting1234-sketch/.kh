@@ -173,6 +173,13 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Android 4.15.0 / versionCode 61. Integrada à stack 53–56: CI #542 — backend, runner, APK Debug e Docker PASS.
 - Limite: recuperação lexical aprimorada, não busca vetorial. Ver [PHASE55_REPORT.md](PHASE55_REPORT.md).
 
+## Phase 57 — Privacidade multimodal e consentimento de tela
+- Captura de tela privada por padrão.
+- Visão local preferida quando configurada; envio de quadros ao provedor remoto exige consentimento explícito em Ajustes (`allow_remote_screen_vision`).
+- O Core valida o consentimento em chat e streaming e recusa consentimento remoto sem captura de tela.
+- Mini Chat e wake-word encaminham a preferência autorizada; sem autorização, a visão remota continua desabilitada.
+- Android 4.17.0 / versionCode 63. CI isolada da Phase 57: backend, runner, APK Debug, SHA-256, Docker e smoke test — PASS. Integração final com Cérebro e Phases 53–56 está na PR #64; CI ponta a ponta em execução.
+
 ## Phase 56 — Recuperação por troca completa
 - Agrupa a pergunta do usuário com a resposta seguinte e ranqueia o conjunto, evitando recuperar só metade de uma conversa antiga.
 - Só adiciona trocas antigas completas que cabem no orçamento; mantém as mensagens recentes, a cronologia e o fallback de recência.
