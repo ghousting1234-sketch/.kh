@@ -124,7 +124,7 @@ class ProviderGateway:
                     provider=result.provider,
                     model_id=result.model_id,
                     attempts=attempts,
-                    fallback_used=attempts > 1,
+                    fallback_used=capability.provider != decision.selected.provider,
                 )
             except ProviderCallError as exc:
                 if breaker is not None and exc.kind in self._CIRCUIT_FAILURES:
