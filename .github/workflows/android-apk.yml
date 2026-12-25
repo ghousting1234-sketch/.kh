@@ -71,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           base64 -d .jarvis-overlay/phase53-brain-observability.patch.xz.b64 > /tmp/phase53-brain-observability.patch.xz
-          printf '%s  %s\n' '0e97a72455cb6ce4f7a644529d9e931f19cb772d01be43f26ee5298aad12c68e' '/tmp/phase53-brain-observability.patch.xz' | sha256sum -c -
+          echo '0e97a72455cb6ce4f7a644529d9e931f19cb772d01be43f26ee5298aad12c68e  /tmp/phase53-brain-observability.patch.xz' | sha256sum -c -
           xz -dc /tmp/phase53-brain-observability.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Apply Phase 54 contextual memory ranking
         run: python .jarvis-overlay/phase54/apply_phase54.py

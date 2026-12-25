@@ -129,7 +129,7 @@ RUN set -eux; \
     cat /tmp/phase52/phase52-master-intent-orchestrator.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch < /tmp/phase52-hotfix.patch; \
     base64 -d /tmp/phase53-brain-observability.patch.xz.b64 > /tmp/phase53-brain-observability.patch.xz; \
-    printf '%s  %s\\n' '0e97a72455cb6ce4f7a644529d9e931f19cb772d01be43f26ee5298aad12c68e' '/tmp/phase53-brain-observability.patch.xz' | sha256sum -c -; \
+    echo '0e97a72455cb6ce4f7a644529d9e931f19cb772d01be43f26ee5298aad12c68e  /tmp/phase53-brain-observability.patch.xz' | sha256sum -c -; \
     xz -dc /tmp/phase53-brain-observability.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     cd /opt/jarvis && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase54/apply_phase54.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase55/apply_phase55.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase56/apply_phase56.py && rm -rf .jarvis-overlay; \
     cd /opt/jarvis/source/JARVIS-GENESIS/server; \
