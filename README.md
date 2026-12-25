@@ -149,3 +149,14 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Não presumir disponibilidade de crawling irrestrito, 132 conectores de pesquisa, múltiplos agentes independentes, shell geral, controle Android irrestrito ou provedores de imagem/vídeo não configurados.
 - Preserve o volume `myx-frs-data` em `/mnt/frs-data`. O projeto separado `Discord.bot` permanece fora do escopo do JARVIS.
 
+
+## Phase 53 — Brain Dashboard / Observability
+
+- Adds a dedicated **Cérebro** tab to the Android app (4.13.0 / versionCode 59).
+- Adds authenticated, read-only `GET /v1/brain/overview`, scoped to the paired device.
+- Displays actual provider/model status, inference telemetry and latency, memory/session counts, vision readiness, sanitized error metadata, capability states, recent plans and supervised workflow progress.
+- Supports manual refresh and a 15-second refresh while the Brain tab is visible.
+- A chat handoff sends only sanitized diagnostic metadata; no raw prompts, API keys, tokens, or full logs.
+- Plans remain planned work; workflows remain supervised. The dashboard does not execute plans, edit source code, inspect GitHub Actions, or claim a capability is ready just because its UI exists.
+- Local validation: Python `compileall`, 168 backend tests, 9 sandbox tests, `git diff --check`, and dry-run patch against the Phase 52 base — PASS.
+- CI run #476 is validating the Phase 53 overlay, APK and Docker pipeline. Do not mark the APK/Docker build as approved until all steps pass.
