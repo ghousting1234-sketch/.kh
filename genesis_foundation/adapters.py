@@ -9,7 +9,7 @@ import json
 import socket
 from dataclasses import dataclass
 from ipaddress import ip_address
-from typing import Callable, Mapping, Protocol
+from typing import Mapping, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
@@ -73,13 +73,15 @@ class _JSONHTTPAdapter:
         max_response_bytes: int,
         allow_insecure_http: bool,
     ) -> None:
-        if not isinstance(timeout_seconds, (int, float)) or not 0.1 <= timeout_seconds <= 300:
+        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not 0.1 <= timeout_seconds <= 300:
             raise ValueError("timeout_seconds must be between 0.1 and 300")
         if isinstance(max_response_bytes, bool) or not isinstance(max_response_bytes, int):
             raise ValueError("max_response_bytes must be an integer")
         if not 1_024 <= max_response_bytes <= 16 * 1024 * 1024:
             raise ValueError("max_response_bytes must be between 1 KiB and 16 MiB")
-        parsed = urlparse(base_url.strip() if isinstance(base_url, str) else "")
+        if not isinstance(base_url, str):
+            raise ValueError("base_url must be a string")
+        parsed = urlparse(base_url.strip())
         if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
             raise ValueError("base_url must be an absolute URL without credentials, query or fragment")
         if parsed.scheme != "https":
@@ -113,7 +115,7 @@ class _JSONHTTPAdapter:
             raise ProviderCallError(FailureKind.UNAVAILABLE) from exc
         if not isinstance(response, HTTPResponse):
             raise ProviderCallError(FailureKind.INVALID_RESPONSE)
-        if not isinstance(response.status, int) or not isinstance(response.body, bytes):
+        if isinstance(response.status, bool) or not isinstance(response.status, int) or not isinstance(response.body, bytes):
             raise ProviderCallError(FailureKind.INVALID_RESPONSE)
         if len(response.body) > self.max_response_bytes:
             raise ProviderCallError(FailureKind.INVALID_RESPONSE)
@@ -183,7 +185,7 @@ class OpenAICompatibleAdapter(_JSONHTTPAdapter):
                 and part.get("type") == "text"
                 and isinstance(part.get("text"), str)
             ]
-            combined = "\\n".join(part.strip() for part in parts if part.strip())
+            combined = chr(10).join(part.strip() for part in parts if part.strip())
             if combined:
                 return combined
         refusal = message.get("refusal")
