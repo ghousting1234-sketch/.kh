@@ -158,3 +158,10 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - O comportamento foi integrado aos caminhos de resposta e streaming; solicitações públicas preservam o provedor configurado.
 - HUD nativo do reator ganhou anéis concêntricos, varredura e nós de telemetria.
 - Android 4.13.0 / versionCode 59. Testes backend locais: 174 PASS. Build CI e teste físico Moto G20 são gates ainda pendentes.
+
+## Phase 54 — Recuperação contextual de memória local
+- Troca a busca por ocorrência simples por ranking BM25 lexical executado no próprio Core, com normalização de acentos, cobertura da consulta, correspondência de expressões e tamanho dos documentos.
+- Usa recência e fatos explicitamente salvos apenas como desempates moderados; relevância textual continua predominante.
+- Preserva o isolamento por dispositivo/projeto e a configuração de memória de cada projeto; não usa embeddings nem envia conteúdo de memória para provedores remotos.
+- Android 4.14.0 / versionCode 60. Validação local: 182 testes backend e compileall — PASS; GitHub Actions/APK e testes Docker pendentes.
+- Limite: o mecanismo é lexical aprimorado, não busca vetorial ou entendimento semântico completo. Ver [PHASE54_REPORT.md](PHASE54_REPORT.md).
