@@ -230,6 +230,13 @@ jobs:
           gzip -t /tmp/phase79-provider-health-history.patch.gz
           gzip -dc /tmp/phase79-provider-health-history.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
 
+      - name: Fix sandbox runner procfs exit race
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
+          patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
+
       - name: Set consolidated Android app version 4.19.0
         shell: bash
         run: |
