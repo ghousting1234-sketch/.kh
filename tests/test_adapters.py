@@ -58,7 +58,8 @@ class OpenAICompatibleAdapterTests(unittest.TestCase):
             ]}}]
         }).encode()
         adapter = self.make_adapter(FakeTransport(body=body))
-        self.assertEqual(adapter(prompt="x", model="m")["text"], "Part one\\nPart two")
+        expected = "Part one" + chr(10) + "Part two"
+        self.assertEqual(adapter(prompt="x", model="m")["text"], expected)
 
     def test_accepts_provider_refusal_as_visible_text(self):
         body = json.dumps({
@@ -117,10 +118,13 @@ class OpenAICompatibleAdapterTests(unittest.TestCase):
         for key in ("", " key", "key "):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 OpenAICompatibleAdapter(base_url="https://api.example/v1", api_key=key)
-        with self.assertRaises(ValueError):
-            OpenAICompatibleAdapter(
-                base_url="https://user:pass@api.example/v1", api_key="key"
-            )
+        for url in (
+            "https://user:pass@api.example/v1",
+            "https://api.example/v1?token=secret",
+            "ftp://api.example/v1",
+        ):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                OpenAICompatibleAdapter(base_url=url, api_key="key")
 
     def test_response_size_limit_is_enforced(self):
         transport = FakeTransport(body=b"x" * 2048)
@@ -137,6 +141,11 @@ class OpenAICompatibleAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter(prompt="x", model=" ")
         self.assertEqual(transport.calls, [])
+
+    def test_invalid_timeout_values_are_rejected(self):
+        for value in (0, 301, True):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.make_adapter(FakeTransport(), timeout_seconds=value)
 
 
 class OllamaAdapterTests(unittest.TestCase):
@@ -179,6 +188,13 @@ class OllamaAdapterTests(unittest.TestCase):
             )
             with self.assertRaises(ProviderCallError):
                 adapter(prompt="x", model="m")
+
+    def test_plain_http_is_not_allowed_for_remote_hosts_by_default(self):
+        with self.assertRaises(ValueError):
+            OllamaChatAdapter(
+                base_url="http://ollama.internal:11434",
+                allow_insecure_http=False,
+            )
 
 
 if __name__ == "__main__":
