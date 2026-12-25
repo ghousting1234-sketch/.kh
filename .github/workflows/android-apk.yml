@@ -66,8 +66,13 @@ jobs:
           find source/JARVIS-GENESIS -type f -name '*.pyc' -delete
           cat .jarvis-overlay/phase52-master-intent-orchestrator.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           patch -p1 -d source/JARVIS-GENESIS --batch < .jarvis-overlay/phase52-android-command-center-hotfix.patch
-      - name: Apply Phase 53 privacy and HUD modules
-        run: python .jarvis-overlay/phase53/apply_phase53.py
+      - name: Apply Phase 53 Brain Dashboard, privacy and Reactor HUD
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase53-brain-observability.patch.xz.b64 > /tmp/phase53-brain-observability.patch.xz
+          printf '%s  %s\n' '0e97a72455cb6ce4f7a644529d9e931f19cb772d01be43f26ee5298aad12c68e' '/tmp/phase53-brain-observability.patch.xz' | sha256sum -c -
+          xz -dc /tmp/phase53-brain-observability.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Apply Phase 54 contextual memory ranking
         run: python .jarvis-overlay/phase54/apply_phase54.py
       - name: Apply Phase 55 contextual history retrieval

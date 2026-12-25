@@ -1,24 +1,36 @@
-# Phase 54 — Recuperação contextual de memória local
+# PHASE 54 — Ranked Context Memory
 
 ## Escopo
-- Substitui a contagem simples de ocorrências por uma classificação lexical BM25 executada localmente no Core.
-- Normaliza acentos e pontuação e remove palavras funcionais comuns em português e inglês.
-- Considera frequência do termo, raridade no conjunto, tamanho do documento, cobertura da consulta e correspondência de expressões.
-- Usa recência e memória explicitamente salva como pequenos desempates, sem permitir que esses fatores superem relevância textual real.
-- Preserva a separação por dispositivo, o escopo de projeto e a preferência existente que permite ou desativa memória por projeto.
-- Não envia texto, tokens ou conteúdo de memória para embeddings ou provedores remotos.
+Refinar a recuperação contextual usando os registros de memória e mensagens já persistidos. A fase não cria uma base paralela nem altera a API externa do Core.
 
 ## Arquivos
-- `server/app/neural/memory_ranker.py`: ranker puro, sem dependências externas.
-- `server/app/main.py`: carregamento de metadados de memória/conversa e integração com o ranker.
-- `server/tests/test_memory_ranker.py`: 8 testes de regressão.
-- Android `4.14.0` / `versionCode 60`: versão de cliente emparelhada com esta revisão do Core.
+- `server/app/neural/memory_retrieval.py`: ranking determinístico e isolado.
+- `server/app/main.py`: seleção de candidatos já escopados por dispositivo/projeto e envio ao novo ranking.
+- `server/tests/test_memory_retrieval.py`: oito testes unitários.
+- `docs/PHASE-54-MEMORY-RETRIEVAL.md`: especificação.
 
-## Verificação local
-- `python -m compileall -q app tests ../sandbox_runner`: PASS.
-- `python -m unittest discover -s tests -v`: 182 testes PASS (174 anteriores + 8 novos).
-- O build Gradle/APK e os testes Docker desta fase dependem do GitHub Actions.
-- Teste físico no Moto G20 e deploy no Railway não realizados.
+## Comportamento
+- Normalização Unicode/acento e tokens inteiros.
+- Stopwords PT-BR/inglês para reduzir ruído.
+- Cobertura ponderada e frequência documental no conjunto candidato limitado.
+- Prioridade moderada para registros explícitos do tipo decisão, requisito, preferência e fato.
+- Trechos de conversa com peso inferior; influência de recência leve, sem descartar lembranças antigas.
+- Deduplicação e limites de quantidade/caracteres mantidos.
+
+## Preservações
+- A consulta à memória continua limitada ao dispositivo autenticado.
+- Memória de projeto continua dependendo do opt-in já existente.
+- Nenhuma migração de banco, alteração de cifragem, mudança de endpoint público ou alteração Android.
+- A aba Cérebro / Brain Dashboard do trabalho paralelo permanece preservada; esta fase não recria interface, telemetria ou roteamento.
+
+## Validação local
+- `python -m compileall -q app tests`: PASS.
+- `python -m unittest discover -s tests -q` sobre a fonte da Phase 53 Brain Dashboard com o patch aplicado: 176 backend tests — PASS.
+- `python -m unittest -q` em `sandbox_runner`: 9 tests — PASS.
+- Patch dry-run/apply sobre o artefato fonte da Phase 53 Brain Dashboard: PASS.
+- `xz -t` no overlay comprimido: PASS.
+- CI GitHub da Phase 54: pendente no momento do relatório.
+- Teste físico no Moto G20 e avaliação de qualidade com conversas reais: pendentes.
 
 ## Limites
-A recuperação continua lexical, não é busca vetorial nem compreensão semântica profunda. O ranking melhora a seleção de contexto sem prometer recuperar toda memória relevante. O APK Android é o cliente; o código Python do Core é validado como artefato de fonte para o serviço, não incorporado como runtime Python dentro do APK.
+O ranking é heurístico e determinístico, não um modelo semântico nem uma probabilidade calibrada. Não usa embeddings, vector database, chamadas externas ou reindexação assíncrona. A qualidade precisa ser avaliada com uma bateria consentida de casos representativos antes de ampliar seu peso no contexto.
