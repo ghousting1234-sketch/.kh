@@ -90,5 +90,15 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Resposta limitada a 1 MB; trecho a 12.000 caracteres; oito consultas por minuto/dispositivo.
 - Trecho e metadados ficam cifrados; SHA-256 e horário de consulta ficam disponíveis no detalhe da pesquisa.
 - Referências adicionadas manualmente continuam NÃO VERIFICADAS.
-- Validação local: 129 testes Core + 9 Sandbox e compileall aprovados. Build APK/Docker aguarda CI.
+- Validação CI Phase 45 #51689183805: 129 testes Core + 9 Sandbox, APK Android e imagens Docker da API/runner — PASS. Teste físico no Moto G20 e deploy Railway não realizados.
 - Relatório: [PHASE45_REPORT.md](PHASE45_REPORT.md). Especificação: [docs/PHASE-45-VERIFIED-RESEARCH.md](docs/PHASE-45-VERIFIED-RESEARCH.md).
+
+
+## Phase 46 — Síntese de evidências e citações
+- Fecha a integração Android da síntese já disponível no Core: tela mostra trechos relevantes, referências e marcação de relatório desatualizado.
+- O endpoint gera extração determinística por palavras-chave apenas de páginas consultadas pelo servidor; referências manuais não verificadas são excluídas.
+- Cada trecho tem citação [S{id}], URL, SHA-256 e horário de consulta. Sem correspondência, retorna insufficient_evidence.
+- Relatórios ficam cifrados, são isolados por dispositivo/pesquisa e limitados aos 20 mais recentes.
+- A lista de fontes é comparada por snapshot hash para sinalizar relatórios antigos após alterações.
+- Validação local: 131 testes Core + 9 Sandbox e compileall — PASS. Build Android/Docker via CI ainda pendente.
+- Relatório: [PHASE46_REPORT.md](PHASE46_REPORT.md). Especificação: [docs/PHASE-46-RESEARCH-SYNTHESIS.md](docs/PHASE-46-RESEARCH-SYNTHESIS.md).
