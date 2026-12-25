@@ -113,5 +113,17 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Cada resultado é cifrado, isolado por dispositivo/pesquisa, limitado aos 20 mais recentes e marcado como desatualizado após mudanças no conjunto de fontes.
 - A interface Android permite inserir uma afirmação e revisar os trechos com citações; exige leitura humana e não produz veredito verdadeiro/falso.
 - Versão Android: 4.7.0 / versionCode 53.
-- Validação local: 137 testes Core + 9 Sandbox e compileall — PASS. Compilação Android/Docker via CI pendente.
+- Validação CI Phase 47 #51720214981: 137 testes Core + 9 Sandbox, APK Android, Docker da API e runner isolado — PASS. Teste físico no Moto G20 e deploy Railway não realizados.
 - Relatório: [PHASE47_REPORT.md](PHASE47_REPORT.md). Especificação: [docs/PHASE-47-CLAIM-EVIDENCE-MAP.md](docs/PHASE-47-CLAIM-EVIDENCE-MAP.md).
+
+
+## Phase 48 — Orquestrador de ferramentas autorizadas
+- Adiciona catálogo versionado e fechado com cinco ferramentas de leitura/pesquisa; ferramentas desconhecidas e capacidades de shell, código arbitrário, HTTP genérico, acesso a credenciais e escrita de arquivos são bloqueadas.
+- Cada solicitação valida exatamente os parâmetros da ferramenta, autenticação do dispositivo, vínculo do recurso, TTL de 1–30 minutos e limites por dispositivo.
+- A autorização é vinculada a ferramenta, parâmetros normalizados, finalidade e versão da política por SHA-256; o payload fica cifrado em repouso.
+- Aprovação exige a frase exata `AUTORIZAR FERRAMENTA`; rejeitar, revogar e expirar são estados distintos. Uso máximo é um e não há endpoint executor nesta fase.
+- Auditoria registra apenas metadados, sem finalidade, argumentos, prompts ou segredos.
+- Android adiciona aba Ferramentas para catálogo, solicitação, revisão e aprovação. A interface declara que nenhuma ação externa é executada.
+- Versão Android: 4.8.0 / versionCode 54.
+- Validação local: 144 testes Core + 9 Sandbox e compileall — PASS. CI Android/Docker pendente.
+- Relatório: [PHASE48_REPORT.md](PHASE48_REPORT.md). Especificação: [docs/PHASE-48-AUTHORIZED-TOOL-ORCHESTRATOR.md](docs/PHASE-48-AUTHORIZED-TOOL-ORCHESTRATOR.md).
