@@ -137,5 +137,5 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Armazena resultados criptografados, digest SHA-256 e status `executing` / `completed` / `failed`; não repete autorizações consumidas.
 - Marca execuções abandonadas por mais de 300 segundos como falhas sem repetição e preserva autorizações ativas durante a limpeza de registros terminais.
 - Android 4.9.0 / versionCode 55 adiciona confirmação final exata, sem trim, e consulta de resultado. Shell, código arbitrário, HTTP genérico, credenciais e escrita de arquivos continuam bloqueados.
-- Validação local: 151 testes Core + 9 Sandbox e compileall — PASS. Patch de hardening aplicado e testado sobre a base Phase 48. CI Android/Docker pendente; teste Moto G20 e deploy Railway não realizados.
+- Validação local: 151 testes Core + 9 Sandbox e compileall — PASS. CI #51724685964 (run 369): reconstrução, testes, APK Android, Docker do Core, Docker do runner e smoke test — PASS. APK SHA-256 `b709197621d5330c4c2798d44f8dc6c126b2b6c4679b9796a931797074511c40`. Teste físico Moto G20 e deploy Railway não realizados.
 - Relatório: [PHASE49_REPORT.md](PHASE49_REPORT.md). Especificação: [docs/PHASE-49-SUPERVISED-TOOL-EXECUTION.md](docs/PHASE-49-SUPERVISED-TOOL-EXECUTION.md).
