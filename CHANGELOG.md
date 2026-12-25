@@ -1,3 +1,9 @@
+## 4.14.0 — Phase 54 Contextual Local Memory
+- Replaces simple keyword occurrence counts with local BM25-style lexical ranking, accent normalization, query coverage, and phrase matching.
+- Adds small bounded freshness and explicit-fact tie preferences while preserving device/project isolation and project memory opt-in.
+- No embeddings or remote memory indexing; memory ranking runs in the private Core process.
+- Local validation: 182 backend tests + compileall PASS. GitHub Actions APK/Docker validation pending.
+
 # Changelog
 
 ## 4.4.0 — Phases 40–44 finalization pack
