@@ -19,7 +19,7 @@
 - **Repositório:** `ghousting1234-sketch/.kh`.
 - **Base integrada:** main, commit 531b48e08dacc0038e8e8b454084b765cb44188f (Phases 53–57).
 - **Integração anterior:** PR #64 mesclada; CI da main run 51755155768 — SUCCESS.
-- **Fase em andamento:** jarvis-genesis/phase58-overlay-capture-privacy, derivada do commit integrado; manter em PR até CI e revisão.
+- **Fase em andamento:** PR #65, branch jarvis-genesis/phase58-overlay-capture-privacy, derivada do commit integrado; manter sem merge até CI e revisão.
 - **Não fazer deploy Railway nem alterar o volume persistente como parte desta fase.**
 - Preserve o volume Railway `myx-frs-data` em `/mnt/frs-data`. Não apagar, recriar ou migrar esse volume como parte de uma fase Android.
 - O repositório `Discord.bot` é outro projeto. Não editar, renomear, implantar nem usar como destino de alterações do JARVIS.
