@@ -1,3 +1,12 @@
+## 4.7.0 — Phase 47 Claim-to-Evidence Mapping
+- Adds authenticated `POST /v1/research/{id}/claims/check` to map a user claim to candidate sentences from Core-fetched public pages.
+- Adds stable [S{id}] citations, source URLs, SHA-256 digests, fetch timestamps, matched terms and lexical coverage.
+- Excludes manually supplied unverified sources; no matching excerpt returns `insufficient_evidence`, not a false verdict.
+- Stores encrypted device/workspace-scoped maps, caps retention at 20 and marks maps stale when the source set changes.
+- Adds Android claim input and evidence review UI; all candidate evidence requires human review and no truth/falsity verdict is produced.
+- Android version 4.7.0 / versionCode 53.
+- Local validation: 137 backend tests + 9 sandbox tests and compileall PASS; CI build pending.
+
 # Changelog
 
 ## 4.6.0 — Phase 46 Research Synthesis (corrected source integration)
