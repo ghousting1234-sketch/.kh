@@ -66,7 +66,7 @@ O runner Python é um serviço separado do Core. Não recebe segredos nem o volu
 | 50 | Workflows supervisionados | Fluxos de até 20 etapas usando ferramentas fixas; cada etapa exige autorização e confirmação próprias. Sem autoexecução, repetição ou paralelismo automático. |
 | 51 | Endpoint móvel e provedor online | Android configura/valida endpoint HTTPS, persiste URL cifrada e testa resposta real do provedor antes de trocar configuração. Requer endpoint, credenciais e modelo válidos. |
 | 52 | Master Intent Orchestrator / Command Center | Classifica pedidos, valida escopo por sessão/projeto, preserva restrições, sinaliza ambiguidade e expõe disponibilidade/limitações de capacidades. Converte pedidos claros em plano supervisionado; não executa plano automaticamente. Android 4.12.0 / versionCode 58. |
-| 53 | Brain Dashboard / Observability | Nova aba Cérebro no Android com visão autenticada e somente leitura de provedor/modelo, inferência/latência, memória/sessões, visão, erros sanitizados, catálogo de capacidades, planos e workflows. Atualização manual/15 s e envio opcional de metadados sanitizados ao chat. Não monitora GitHub Actions, não executa planos e não altera código automaticamente. Android 4.13.0 / versionCode 59. |
+| 53 | Brain Dashboard + Local-first Privacy + Reactor HUD | Aba Cérebro com endpoint autenticado somente leitura, telemetria real, memória/sessões, visão, capacidades, planos/workflows e handoff sanitizado ao chat; roteamento de marcadores explícitos sensíveis para Ollama local antes de qualquer inferência remota, com falha fechada se não houver fallback; HUD nativo com anéis, sweep e nós de telemetria. Não executa planos nem altera código automaticamente. Android 4.13.0 / versionCode 59. |
 
 ## 5. Limites que não devem ser apresentados como recursos prontos
 
@@ -97,9 +97,11 @@ O registro de capacidades do Command Center deve informar `available`, `limited`
 - A execução antiga `51732809537` falhou na reconstrução do patch da Phase 51 com `xz: (stdin): Compressed data is corrupt` e `patch unexpectedly ends in middle of line`; os testes seguintes foram ignorados.
 - A Phase 52 foi validada nas execuções `51736264983` e `51736271912`: reconstrução, backend, sandbox, APK debug, SHA-256, Core Docker, runner Docker e smoke test — PASS.
 - Phase 53 foi implementada no fonte reconstruído da Phase 52 e empacotada em `.jarvis-overlay/phase53-brain-observability.patch.xz.b64`. O workflow aplica o patch após o hotfix da Phase 52 e valida o SHA-256 antes de aplicar.
-- Validação local da Phase 53: `compileall`, 168 testes backend, 9 testes do runner, `git diff --check` e dry-run do patch sobre a base Phase 52 — PASS.
-- CI da Phase 53: execução `51738027039` (run #476) disparada após atualizar o workflow; no momento deste registro ainda não havia resultado final. Não declarar APK/Docker da Phase 53 aprovado até todas as etapas concluírem.
+- Validação local da Phase 53 combinada: `compileall`, 180 testes backend, 9 testes do runner, `git diff --check` e dry-run/apply do patch completo sobre a base Phase 52 — PASS.
+- A Phase 53 combina a implementação do Brain Dashboard com o trabalho local-first privacy + Reactor HUD do PR paralelo #53. A contribuição de roteamento/HUD foi incorporada à mesma implementação do cérebro; não há dois cores ou dois dashboards.
+- CI para o patch combinado: workflow atualizado com SHA-256 `0e97a72455cb6ce4f7a644529d9e931f19cb772d01be43f26ee5298aad12c68e`; aguarda/está iniciando uma nova execução. Não declarar APK/Docker da Phase 53 aprovado até todas as etapas concluírem.
 - O painel Cérebro usa endpoint autenticado `GET /v1/brain/overview`, somente leitura e escopado ao dispositivo. Exibe status real de provedor/modelo/visão, telemetria, memória/sessões, erros sanitizados, capacidades, planos e workflows. Não alega ver GitHub Actions, fazer correções autônomas ou executar planos.
+- O Core classifica marcadores lexicais conhecidos de dados sensíveis e escolhe o fallback Ollama local antes da inferência remota em respostas normais e streaming; sem fallback local, falha fechada. O classificador não inspeciona pixels e não detecta todo dado privado.
 - Ainda não há aceite físico Moto G20/Android 11, APK release assinado, chamada live autenticada com TurboRouter ou deploy de produção declarado.
 - O sandbox continua serviço separado e exige isolamento de produção e testes adversariais antes de uso real.
 
