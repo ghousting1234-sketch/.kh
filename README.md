@@ -150,23 +150,39 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Preserve o volume `myx-frs-data` em `/mnt/frs-data`. O projeto separado `Discord.bot` permanece fora do escopo do JARVIS.
 
 
-## Phase 53 — Brain Dashboard / Observability
 
-- Adds a dedicated **Cérebro** tab to the Android app (4.13.0 / versionCode 59).
-- Adds authenticated, read-only `GET /v1/brain/overview`, scoped to the paired device.
-- Displays actual provider/model status, inference telemetry and latency, memory/session counts, vision readiness, sanitized error metadata, capability states, recent plans and supervised workflow progress.
-- Supports manual refresh and a 15-second refresh while the Brain tab is visible.
-- A chat handoff sends only sanitized diagnostic metadata; no raw prompts, API keys, tokens, or full logs.
-- Plans remain planned work; workflows remain supervised. The dashboard does not execute plans, edit source code, inspect GitHub Actions, or claim a capability is ready just because its UI exists.
-- Local validation: Python `compileall`, 168 backend tests, 9 sandbox tests, `git diff --check`, and dry-run patch against the Phase 52 base — PASS.
-- CI run #476 is validating the Phase 53 overlay, APK and Docker pipeline. Do not mark the APK/Docker build as approved until all steps pass.
+## Phase 53 — Local-first Privacy Router + Reactor HUD
 
+- Solicitações com marcadores explícitos de senha, token, API key, credenciais, CPF/CNPJ e dados bancários são roteadas para Ollama local antes da inferência remota quando há fallback local configurado.
+- Provedor exclusivamente remoto falha de forma segura para esses marcadores quando não existe fallback local.
+- O comportamento foi integrado aos caminhos de resposta e streaming; solicitações públicas preservam o provedor configurado.
+- HUD nativo do reator ganhou anéis concêntricos, varredura e nós de telemetria.
+- Android 4.13.0 / versionCode 59. O stack integrado 53–56 foi validado no CI #542: backend, runner isolado, APK Debug e Docker — PASS. Aceite físico Moto G20 pendente.
 
-## Phase 54 — Ranked Context Memory
-- Melhora a recuperação das memórias existentes com normalização Unicode e correspondência por tokens inteiros, evitando falsos matches por substring.
-- Aplica stopwords PT-BR/inglês, cobertura ponderada por frequência documental, bônus moderado para decisões/requisitos/preferências/fatos explícitos e influência leve de recência.
-- Trechos de conversa continuam candidatos de contexto, mas têm prioridade menor que memórias estruturadas; conteúdo duplicado é deduplicado.
-- Mantém o contrato `list[str]`, a cifragem, os limites por dispositivo e o opt-in de memória por projeto. Não adiciona embeddings, vector DB, indexador em background ou acesso de rede.
-- Validação local sobre a fonte da Phase 53 Brain Dashboard: `compileall`, patch dry-run/apply, 176 testes backend e 9 testes sandbox — PASS.
-- CI da Phase 54 ainda pendente; não há teste físico Moto G20, medição de qualidade em conversas reais ou alteração de versão Android nesta fase.
-- Especificação: [PHASE-54-MEMORY-RETRIEVAL.md](docs/PHASE-54-MEMORY-RETRIEVAL.md). Relatório: [PHASE54_REPORT.md](PHASE54_REPORT.md).
+## Phase 54 — Recuperação contextual de memória local
+- Troca a busca por ocorrência simples por ranking BM25 lexical executado no próprio Core, com normalização de acentos, cobertura da consulta, correspondência de expressões e tamanho dos documentos.
+- Usa recência e fatos explicitamente salvos apenas como desempates moderados; relevância textual continua predominante.
+- Preserva o isolamento por dispositivo/projeto e a configuração de memória de cada projeto; não usa embeddings nem envia conteúdo de memória para provedores remotos.
+- Android 4.14.0 / versionCode 60. Integrada à stack 53–56: CI #542 — backend, runner, APK Debug e Docker PASS.
+- Limite: o mecanismo é lexical aprimorado, não busca vetorial ou entendimento semântico completo. Ver [PHASE54_REPORT.md](PHASE54_REPORT.md).
+
+## Phase 55 — Recuperação contextual do histórico
+- Seleciona mensagens antigas relevantes para a pergunta atual quando a conversa ultrapassa o orçamento, sem descartar as duas mensagens mais recentes.
+- Usa o ranker local da Phase 54 e mantém cronologia, limites de tokens/caracteres e fallback de recência quando não há correspondência.
+- Não mistura sessões nem dispositivos e não injeta papéis de sistema/developer vindos do histórico.
+- Android 4.15.0 / versionCode 61. Integrada à stack 53–56: CI #542 — backend, runner, APK Debug e Docker PASS.
+- Limite: recuperação lexical aprimorada, não busca vetorial. Ver [PHASE55_REPORT.md](PHASE55_REPORT.md).
+
+## Phase 57 — Privacidade multimodal e consentimento de tela
+- Captura de tela privada por padrão.
+- Visão local preferida quando configurada; envio de quadros ao provedor remoto exige consentimento explícito em Ajustes (`allow_remote_screen_vision`).
+- O Core valida o consentimento em chat e streaming e recusa consentimento remoto sem captura de tela.
+- Mini Chat e wake-word encaminham a preferência autorizada; sem autorização, a visão remota continua desabilitada.
+- Android 4.17.0 / versionCode 63. CI isolada da Phase 57: backend, runner, APK Debug, SHA-256, Docker e smoke test — PASS. Integração final com Cérebro e Phases 53–56 está na PR #64; CI ponta a ponta em execução.
+
+## Phase 56 — Recuperação por troca completa
+- Agrupa a pergunta do usuário com a resposta seguinte e ranqueia o conjunto, evitando recuperar só metade de uma conversa antiga.
+- Só adiciona trocas antigas completas que cabem no orçamento; mantém as mensagens recentes, a cronologia e o fallback de recência.
+- Mensagens sem par continuam suportadas como unidades individuais.
+- Android 4.16.0 / versionCode 62. Integrada à stack 53–56: CI #542 — backend, runner, APK Debug e Docker PASS.
+- Limite: agrupamento por sequência de papéis e ranking lexical. Ver [PHASE56_REPORT.md](PHASE56_REPORT.md).

@@ -66,7 +66,11 @@ O runner Python é um serviço separado do Core. Não recebe segredos nem o volu
 | 50 | Workflows supervisionados | Fluxos de até 20 etapas usando ferramentas fixas; cada etapa exige autorização e confirmação próprias. Sem autoexecução, repetição ou paralelismo automático. |
 | 51 | Endpoint móvel e provedor online | Android configura/valida endpoint HTTPS, persiste URL cifrada e testa resposta real do provedor antes de trocar configuração. Requer endpoint, credenciais e modelo válidos. |
 | 52 | Master Intent Orchestrator / Command Center | Classifica pedidos, valida escopo por sessão/projeto, preserva restrições, sinaliza ambiguidade e expõe disponibilidade/limitações de capacidades. Converte pedidos claros em plano supervisionado; não executa plano automaticamente. Android 4.12.0 / versionCode 58. |
-| 53 | Brain Dashboard / Observability | Nova aba Cérebro no Android com visão autenticada e somente leitura de provedor/modelo, inferência/latência, memória/sessões, visão, erros sanitizados, catálogo de capacidades, planos e workflows. Atualização manual/15 s e envio opcional de metadados sanitizados ao chat. Não monitora GitHub Actions, não executa planos e não altera código automaticamente. Android 4.13.0 / versionCode 59. |
+| 53 | Brain Dashboard + Local-first Privacy + Reactor HUD | Cérebro autenticado somente leitura com telemetria de provedor/modelo, inferência, memória/sessões, visão, capacidades, planos/workflows; roteamento local-first para marcadores sensíveis com fallback Ollama e HUD nativo. Não executa planos nem altera código automaticamente. Android 4.13.0 / versionCode 59. |
+| 54 | Ranked Context Memory | Ranking lexical BM25-style local, escopo de dispositivo/projeto e respeito a memory_enabled; sem embeddings ou envio de memória a provedor remoto. Android 4.14.0 / versionCode 60. |
+| 55 | Contextual Conversation Recall | Recuperação lexical de mensagens antigas relevantes sob orçamento, preservando mensagens recentes/cronologia e fallback por recência. Android 4.15.0 / versionCode 61. |
+| 56 | Complete-turn Recall | Recupera turnos user/assistant completos quando cabem no orçamento; mensagens sem par permanecem unidades individuais. Android 4.16.0 / versionCode 62. |
+| 57 | Multimodal Privacy & Screen Consent | Captura privada por padrão; usa visão local quando configurada e só autoriza envio de quadros ao provedor remoto mediante `allow_remote_screen_vision` explícito. Contratos `/v1/chat` e `/v1/chat/stream` exigem `include_screen` junto do consentimento remoto; Mini Chat e wake-word propagam a mesma preferência. Android 4.17.0 / versionCode 63. |
 
 ## 5. Limites que não devem ser apresentados como recursos prontos
 
@@ -98,9 +102,13 @@ O registro de capacidades do Command Center deve informar `available`, `limited`
 - A Phase 52 foi validada nas execuções `51736264983` e `51736271912`: reconstrução, backend, sandbox, APK debug, SHA-256, Core Docker, runner Docker e smoke test — PASS.
 - Phase 53 foi implementada no fonte reconstruído da Phase 52 e empacotada em `.jarvis-overlay/phase53-brain-observability.patch.xz.b64`. O workflow aplica o patch após o hotfix da Phase 52 e valida o SHA-256 antes de aplicar.
 - Validação local da Phase 53: `compileall`, 168 testes backend, 9 testes do runner, `git diff --check` e dry-run do patch sobre a base Phase 52 — PASS.
-- CI da Phase 53: execução `51738027039` (run #476) disparada após atualizar o workflow; no momento deste registro ainda não havia resultado final. Não declarar APK/Docker da Phase 53 aprovado até todas as etapas concluírem.
+- A Phase 53 combina o Brain Dashboard original da Phase 52 com o roteamento local-first e Reactor HUD; o workflow usa o patch combinado verificado por SHA-256.
+- A Phase 57 foi implementada sobre a linha 53–56 preservando a aba Cérebro: consentimento para visão remota desligado por padrão, fallback local preferido e permissão propagada nos caminhos de chat/voz. A CI separada da Phase 57 (run `51743925874`) passou com backend, sandbox, APK Debug, checksum, Docker e smoke test; a PR #64 executa a validação ponta a ponta da combinação 53–57.
+- As Phases 54–56 foram integradas na PR #62, branch `jarvis-genesis/phase53-56-mainline-integration`, commit de código validado `59ad654b39b5e4d41332b46ff7c0a13d99c417c0`.
+- CI integrado #542, run `51742296522`: reconstrução, aplicação dos overlays, testes backend/sandbox, APK Debug, SHA-256, artefatos, Docker Core/runner e smoke test isolado — **SUCCESS em todas as etapas**.
 - O painel Cérebro usa endpoint autenticado `GET /v1/brain/overview`, somente leitura e escopado ao dispositivo. Exibe status real de provedor/modelo/visão, telemetria, memória/sessões, erros sanitizados, capacidades, planos e workflows. Não alega ver GitHub Actions, fazer correções autônomas ou executar planos.
-- Ainda não há aceite físico Moto G20/Android 11, APK release assinado, chamada live autenticada com TurboRouter ou deploy de produção declarado.
+- A PR #64 (`jarvis-genesis/phase57-integrated-brain-consent`) contém a integração combinada 53–57; CI integrado ainda em execução no registro desta revisão. O APK Debug Phase 57 isolado passou no run `51743925874`, mas a validação final combinada precisa passar separadamente.
+- Ainda não há aceite físico Moto G20/Android 11, APK release assinado, chamada live autenticada com TurboRouter ou deploy de produção declarado. O APK Debug integrado é o artefato `17832040658` (1.071.829 bytes; SHA-256 `ed2545f10611af02ebb4b9889eb4705710ddbc2c471130ac82886a71cdd19da2`); fonte reconstruída `17831617980`.
 - O sandbox continua serviço separado e exige isolamento de produção e testes adversariais antes de uso real.
 
 ## 8. Protocolo obrigatório para os três chats
