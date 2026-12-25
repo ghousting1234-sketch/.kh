@@ -79,7 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           cat .jarvis-overlay/phase57-multimodal-privacy.patch.xz.b64.part-* | base64 -d > /tmp/phase57-multimodal-privacy.patch.xz
-          printf '%s  %s\\n' '4ab7ca29bfc672b43a28f237b146b60543b0c3a454fa6306b2504d424c0acc69' '/tmp/phase57-multimodal-privacy.patch.xz' | sha256sum -c -
+          printf '%s  %s\n' '4ab7ca29bfc672b43a28f237b146b60543b0c3a454fa6306b2504d424c0acc69' '/tmp/phase57-multimodal-privacy.patch.xz' | sha256sum -c -
           xz -dc /tmp/phase57-multimodal-privacy.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Test backend regressions across Phases 31–57
         working-directory: source/JARVIS-GENESIS/server
