@@ -75,6 +75,14 @@ jobs:
       - name: Test isolated sandbox runner
         working-directory: source/JARVIS-GENESIS/sandbox_runner
         run: python -m unittest -v
+      - name: Upload reconstructed source for phase verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-genesis-phase52-source-inspection
+          path: source/JARVIS-GENESIS/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Build debug APK
         run: gradle --no-daemon -p source/JARVIS-GENESIS assembleDebug -PjarvisCoreUrl="https://web-production-995f3f24.up.railway.app"
       - name: Generate APK SHA-256 checksum
@@ -90,13 +98,6 @@ jobs:
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
-      - name: Upload reconstructed source for phase verification
-        uses: actions/upload-artifact@v4
-        with:
-          name: jarvis-genesis-phase52-source-inspection
-          path: source/JARVIS-GENESIS/
-          if-no-files-found: error
-          retention-days: 90
 
       - name: Build production Docker image
         run: docker build --pull=false -t jarvis-genesis:phase52-ci .
