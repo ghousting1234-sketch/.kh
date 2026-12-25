@@ -6,7 +6,7 @@ network I/O, or logs prompts/responses.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Mapping, Protocol
+from typing import Mapping, Protocol
 
 from .models import FailureKind, ModelCapability, RouteDecision, RoutingRequest
 from .router import IntelligentRouter, NoCapableProvider
@@ -93,10 +93,14 @@ class ProviderGateway:
     def generate(self, request: RoutingRequest, prompt: str) -> GatewayResult:
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("prompt must not be empty")
+
         decision: RouteDecision = self.router.decide(request)
+        # A finite candidate list prevents repeatedly retrying the same failed
+        # fallback. Fatal classes (auth, policy, cancellation) stop immediately.
+        candidates = (decision.selected, *decision.fallbacks)
         attempts = 0
-        capability = decision.selected
-        while capability is not None:
+
+        for capability in candidates:
             attempts += 1
             try:
                 result = self._invoke(capability, prompt)
@@ -108,7 +112,9 @@ class ProviderGateway:
                     fallback_used=attempts > 1,
                 )
             except ProviderCallError as exc:
-                capability = self.router.fallback_after(decision, exc.kind)
+                if self.router.fallback_after(decision, exc.kind) is None:
+                    break
+
         raise NoCapableProvider(
             "all eligible provider attempts failed or fallback was denied"
         )
