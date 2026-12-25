@@ -138,7 +138,7 @@ RUN set -eux; \
     cd /opt/jarvis && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase53/apply_phase53.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase54/apply_phase54.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase55/apply_phase55.py && JARVIS_SERVER_ONLY=1 python3 .jarvis-overlay/phase56/apply_phase56.py && rm -rf .jarvis-overlay; \
     cat /tmp/phase57-full/phase57-multimodal-privacy.patch.xz.b64.part-* | base64 -d > /tmp/phase57-full.patch.xz; \
     printf '%s  %s\n' '93b69d65c3173a874ae2fb38817e40457357ff4b30aacf4f855dbbadfdf2e338' '/tmp/phase57-full.patch.xz' | sha256sum -c -; \
-    xz -dc /tmp/phase57-full.patch.xz | awk '/^diff --git / { keep = ($3 ~ /^a\\/server\\//) } keep { print }' > /tmp/phase57-server.patch; \
+    xz -dc /tmp/phase57-full.patch.xz | awk '/^diff --git / { keep = ($3 ~ /^a\/server\//) } keep { print }' > /tmp/phase57-server.patch; \
     test -s /tmp/phase57-server.patch; \
     patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch < /tmp/phase57-server.patch; \
     cd /opt/jarvis/source/JARVIS-GENESIS/server; \
