@@ -1,0 +1,22 @@
+--- a/app/src/main/java/com/jarvis/genesis/MainActivity.kt
++++ b/app/src/main/java/com/jarvis/genesis/MainActivity.kt
+@@ -1984,8 +1984,8 @@
+                 showMessage("Vincule o dispositivo ao Núcleo JARVIS antes de gerar planos.")
+                 return@actionButton
+             }
+-            isEnabled = false
+-            text = "GERANDO PLANO..."
++            planButton.isEnabled = false
++            planButton.text = "GERANDO PLANO..."
+             val sessionId = log.activeSessionId()
+             val constraints = JSONArray()
+             constraintsField.text.toString().lines().map { it.trim() }.filter { it.isNotBlank() }.take(8).forEach { constraints.put(it) }
+@@ -2076,7 +2076,7 @@
+                     }
+                 }
+             }
+-        }), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)).apply { topMargin = dp(7) })
++        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)).apply { topMargin = dp(7) })
+         tabContent.addView(TextView(this).apply {
+             text = "O roteador usa regras transparentes, não um classificador semântico. Em caso de empate, pede reformulação. A lista de capacidades distingue disponível, limitado e não configurado."
+             textSize = 9f; setTextColor(muted); setPadding(0, dp(8), 0, dp(8))
