@@ -1,6 +1,15 @@
 from pathlib import Path
+import shutil
 
 root = Path("source/JARVIS-GENESIS")
+for relative in (
+    "server/app/neural/privacy.py",
+    "server/tests/test_privacy_routing.py",
+):
+    source = Path(".jarvis-overlay/phase53") / relative
+    destination = root / relative
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, destination)
 core_path = root / "server/app/neural/core.py"
 core = core_path.read_text(encoding="utf-8")
 import_anchor = "from .adaptive import WorkloadProfile, classify_workload\n"
