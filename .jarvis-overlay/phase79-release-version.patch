@@ -8,3 +8,13 @@
 +        versionCode = 65
 +        versionName = "4.19.0"
          testInstrumentationRunner = "android.test.InstrumentationTestRunner"
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -21,7 +21,7 @@
+     <application
+         android:allowBackup="false"
+-        android:label="JARVIS GENESIS 4.4.0"
++        android:label="JARVIS GENESIS 4.19.0"
+         android:icon="@drawable/reactor_core"
+         android:roundIcon="@drawable/reactor_core"
+         android:theme="@style/AppTheme"
