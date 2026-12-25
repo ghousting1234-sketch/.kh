@@ -18,12 +18,16 @@ class NoCapableProvider(RuntimeError):
 class IntelligentRouter:
     """Selects a capable provider; it never performs inference itself.
 
-    Privacy defaults are conservative: PERSONAL and SECRET requests remain
-    local unless the caller explicitly opts personal data into remote use.
-    SECRET requests are always local-only in this first foundation release.
+    Personal information stays local unless the caller explicitly authorizes
+    remote processing. Secret information is always local-only. A request for
+    current information fails closed when no online route is available.
     """
 
-    _NO_FALLBACK = {FailureKind.AUTHENTICATION, FailureKind.POLICY, FailureKind.CANCELLED}
+    _NO_FALLBACK = {
+        FailureKind.AUTHENTICATION,
+        FailureKind.POLICY,
+        FailureKind.CANCELLED,
+    }
 
     def __init__(self, capabilities: list[ModelCapability]) -> None:
         self._capabilities = tuple(capabilities)
@@ -38,41 +42,66 @@ class IntelligentRouter:
         )
 
     def decide(self, request: RoutingRequest) -> RouteDecision:
-        candidates = [m for m in self._capabilities if self._supports(m, request]
-        if not request.internet_available or not request.allow_remote:
-            candidates = [m for m in candidates if m.mode == "local"]
+        candidates = [
+            model for model in self._capabilities if self._supports(model, request)
+        ]
+
+        if request.needs_current_info:
+            if not request.internet_available or not request.allow_remote:
+                candidates = []
+            else:
+                candidates = [model for model in candidates if model.mode == "remote"]
+        elif not request.internet_available or not request.allow_remote:
+            candidates = [model for model in candidates if model.mode == "local"]
         elif request.sensitivity == Sensitivity.SECRET:
-            candidates = [m for m in candidates if m.mode == "local"]
-        elif request.sensitivity == Sensitivity.PERSONAL and not request.allow_remote_for_personal:
-            candidates = [m for m in candidates if m.mode == "local"]
-        elif request.needs_current_info:
-            candidates = [m for m in candidates if m.mode == "remote"]
+            candidates = [model for model in candidates if model.mode == "local"]
+        elif (
+            request.sensitivity == Sensitivity.PERSONAL
+            and not request.allow_remote_for_personal
+        ):
+            candidates = [model for model in candidates if model.mode == "local"]
 
         if not candidates:
-            raise NoCapableProvider("no healthy provider satisfies capability, privacy, and context requirements")
+            raise NoCapableProvider(
+                "no healthy provider satisfies capability, privacy, and context requirements"
+            )
 
         if request.needs_current_info:
             preferred_mode = "remote"
-            reason = "current information reqquires an online-capable provider"
+            reason = "current information requires an online-capable provider"
         elif request.sensitivity in {Sensitivity.PERSONAL, Sensitivity.SECRET}:
             preferred_mode = "local"
-            reason = "privacy policy keeps this request on-device"
+            reason = "privacy policy keeps this request on-device by default"
         elif request.complexity == Complexity.COMPLEX:
-            preferred_mode = "remote" if request.internet_available else "local"
+            preferred_mode = "remote"
             reason = "complex task prefers the strongest available online route"
         elif request.prefer_local:
             preferred_mode = "local"
             reason = "local-first policy selected an eligible on-device model"
         else:
-            preferred_mode = "remote" if request.internet_available else "local"
+            preferred_mode = "remote"
             reason = "routing preference selected the online route when available"
 
-        candidates.sort(key=lambda m: (m.mode != preferred_mode, m.estimated_latency_ms, -m.max_context_tokens))
+        candidates.sort(
+            key=lambda model: (
+                model.mode != preferred_mode,
+                model.estimated_latency_ms,
+                -model.max_context_tokens,
+            )
+        )
         selected = candidates[0]
-        fallbacks = tuple(c for c in candidates[1:] if c.provider != selected.provider)
-        return RouteDecision(selected=selected, reason=reason, fallbacks=fallbacks)
+        fallbacks = tuple(
+            model for model in candidates[1:] if model.provider != selected.provider
+        )
+        return RouteDecision(
+            selected=selected,
+            reason=reason,
+            fallbacks=fallbacks,
+        )
 
-    def fallback_after(self, decision: RouteDecision, failure: FailureKind) -> ModelCapability | None:
+    def fallback_after(
+        self, decision: RouteDecision, failure: FailureKind
+    ) -> ModelCapability | None:
         """Return a prequalified fallback only for recoverable provider failures."""
         if failure in self._NO_FALLBACK:
             return None
