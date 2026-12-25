@@ -104,6 +104,12 @@ jobs:
           cat .jarvis-overlay/phase59-command-center-engine.patch.xz.b64.part-* | base64 -d > /tmp/phase59-command-center-engine.patch.xz
           echo 'c7f07d299229c709de75903bdfb3926d8f4ff7531eaff85b4b25acc6608dec38  /tmp/phase59-command-center-engine.patch.xz' | sha256sum -c -
           xz -dc /tmp/phase59-command-center-engine.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Apply Phase 60 Android Command Center HUD
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase60-mobile-command-center.patch.gz.b64 | gzip -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+
       - name: Apply Phase 66 runtime catalog and provider status
         shell: bash
         run: |
