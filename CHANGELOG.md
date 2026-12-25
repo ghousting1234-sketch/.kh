@@ -1,3 +1,20 @@
+## 4.16.0 — Phase 56 Complete-turn Context Recall
+- Ranks complete user/assistant exchanges rather than independent messages, so query evidence across both sides can retrieve the whole turn.
+- Adds bounded selection that skips pairs which cannot fit the message budget, preserves chronology and recent context, and supports unpaired messages.
+- Local validation: 188 backend tests + compileall PASS; Actions APK/Docker validation pending.
+
+## 4.15.0 — Phase 55 Contextual History Recall
+- Selects older conversation messages by relevance to the current request while preserving the latest exchange, chronology and existing message/character budgets.
+- Uses Phase 54's on-device Core lexical ranker; falls back to recency when no useful match exists.
+- Keeps history scoped to the already-loaded conversation and filters unsafe persisted roles.
+- Local validation: 185 backend tests + compileall PASS; Actions APK/Docker validation pending.
+
+## 4.14.0 — Phase 54 Contextual Local Memory
+- Replaces simple keyword occurrence counts with local BM25-style lexical ranking, accent normalization, query coverage, and phrase matching.
+- Adds small bounded freshness and explicit-fact tie preferences while preserving device/project isolation and project memory opt-in.
+- No embeddings or remote memory indexing; memory ranking runs in the private Core process.
+- Local validation: 182 backend tests + compileall PASS. GitHub Actions APK/Docker validation pending.
+
 # Changelog
 
 ## 4.4.0 — Phases 40–44 finalization pack
