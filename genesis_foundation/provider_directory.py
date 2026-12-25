@@ -53,7 +53,13 @@ class ProviderDirectory:
             state = self._states.get(provider)
             if state is None:
                 raise KeyError(f"unknown provider: {provider}")
-            self._states[provider] = replace(state, enabled=enabled)
+            # Re-enabling invalidates the old health result; the host must probe again.
+            if enabled and not state.enabled:
+                self._states[provider] = replace(
+                    state, enabled=True, health_checked=False, healthy=False
+                )
+            else:
+                self._states[provider] = replace(state, enabled=enabled)
 
     def record_health(
         self,
