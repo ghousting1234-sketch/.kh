@@ -66,6 +66,7 @@ O runner Python é um serviço separado do Core. Não recebe segredos nem o volu
 | 50 | Workflows supervisionados | Fluxos de até 20 etapas usando ferramentas fixas; cada etapa exige autorização e confirmação próprias. Sem autoexecução, repetição ou paralelismo automático. |
 | 51 | Endpoint móvel e provedor online | Android configura/valida endpoint HTTPS, persiste URL cifrada e testa resposta real do provedor antes de trocar configuração. Requer endpoint, credenciais e modelo válidos. |
 | 52 | Master Intent Orchestrator / Command Center | Classifica pedidos, valida escopo por sessão/projeto, preserva restrições, sinaliza ambiguidade e expõe disponibilidade/limitações de capacidades. Converte pedidos claros em plano supervisionado; não executa plano automaticamente. Android 4.12.0 / versionCode 58. |
+| 53 | Brain Dashboard / Observability | Nova aba Cérebro no Android com visão autenticada e somente leitura de provedor/modelo, inferência/latência, memória/sessões, visão, erros sanitizados, catálogo de capacidades, planos e workflows. Atualização manual/15 s e envio opcional de metadados sanitizados ao chat. Não monitora GitHub Actions, não executa planos e não altera código automaticamente. Android 4.13.0 / versionCode 59. |
 
 ## 5. Limites que não devem ser apresentados como recursos prontos
 
@@ -93,23 +94,26 @@ O registro de capacidades do Command Center deve informar `available`, `limited`
 ## 7. Estado de validação conhecido (25/12/2026)
 
 - A PR #51 possui uma execução de CI bem-sucedida, run `51733680839`, que gerou o artefato `jarvis-genesis-phase51-source-inspection`. Esse artefato foi recuperado como base de fonte da Phase 51.
-- A execução antiga `51732809537` falhou na reconstrução do patch da Phase 51 com `xz: Compressed data is corrupt` e `patch unexpectedly ends in middle of line`; os testes seguintes foram ignorados.
-- O workflow da Phase 52 foi alterado para restaurar a fonte validada da Phase 51 e aplicar apenas os patches da Phase 52, evitando depender da cadeia compactada corrompida da Phase 51.
-- A execução `51735364639` conseguiu restaurar a fonte, aplicar a Phase 52 e passar os testes backend/runner, mas falhou no build Kotlin de `MainActivity.kt`. Não gerou APK.
-- A execução `51736009462` foi interrompida durante a aplicação de um patch Kotlin duplicado; o patch extra foi removido do workflow para usar o hotfix Android existente como única correção desse trecho.
-- Nas execuções atuais `51736264983` e `51736271912`, a restauração da fonte, aplicação da Phase 52, testes backend e testes do runner passaram; o artefato de inspeção do código foi enviado antes da compilação Android. No último estado consultado, `Build debug APK` ainda estava em andamento e checksum/APK/Docker/smoke test ainda não tinham iniciado.
-- A descrição da PR #52 registra validação local de 167 testes backend, 9 testes do runner e `compileall` — PASS. Isso não substitui o CI da PR nem o teste físico.
-- Não há aceite físico Moto G20, APK release assinado, chamada live autenticada com TurboRouter ou deploy de produção declarado.
+- A execução antiga `51732809537` falhou na reconstrução do patch da Phase 51 com `xz: (stdin): Compressed data is corrupt` e `patch unexpectedly ends in middle of line`; os testes seguintes foram ignorados.
+- A Phase 52 foi validada nas execuções `51736264983` e `51736271912`: reconstrução, backend, sandbox, APK debug, SHA-256, Core Docker, runner Docker e smoke test — PASS.
+- Phase 53 foi implementada no fonte reconstruído da Phase 52 e empacotada em `.jarvis-overlay/phase53-brain-observability.patch.xz.b64`. O workflow aplica o patch após o hotfix da Phase 52 e valida o SHA-256 antes de aplicar.
+- Validação local da Phase 53: `compileall`, 168 testes backend, 9 testes do runner, `git diff --check` e dry-run do patch sobre a base Phase 52 — PASS.
+- CI da Phase 53: execução `51738027039` (run #476) disparada após atualizar o workflow; no momento deste registro ainda não havia resultado final. Não declarar APK/Docker da Phase 53 aprovado até todas as etapas concluírem.
+- O painel Cérebro usa endpoint autenticado `GET /v1/brain/overview`, somente leitura e escopado ao dispositivo. Exibe status real de provedor/modelo/visão, telemetria, memória/sessões, erros sanitizados, capacidades, planos e workflows. Não alega ver GitHub Actions, fazer correções autônomas ou executar planos.
+- Ainda não há aceite físico Moto G20/Android 11, APK release assinado, chamada live autenticada com TurboRouter ou deploy de produção declarado.
+- O sandbox continua serviço separado e exige isolamento de produção e testes adversariais antes de uso real.
 
 ## 8. Protocolo obrigatório para os três chats
 
 Antes de propor ou implementar uma fase:
 1. Ler este documento e consultar o código atual da branch de desenvolvimento.
-2. Escolher uma área delimitada; não recriar módulos que já existem.
-3. Separar claramente **ideia**, **implementado**, **testado localmente**, **CI aprovado** e **aceito no aparelho/produção**.
-4. Ao concluir, registrar arquivos alterados, interfaces/API afetadas, migrações, testes executados, resultados exatos e limitações.
-5. Atualizar esta especificação quando uma decisão, contrato, fase ou status mudar; nunca apenas acrescentar ideias sem evidência.
-6. Não fazer deploy, mesclar na `main`, apagar dados ou ampliar permissões de execução sem os gates e aprovações exigidos.
+2. Trabalhar na mesma branch e PR ativas quando o escopo for o mesmo; não abrir outra PR nem criar uma segunda implementação do cérebro.
+3. Conferir o último commit e o diff antes de editar. Se outro chat alterou os mesmos arquivos, preservar as alterações e integrar por patch pequeno, sem sobrescrever silenciosamente.
+4. Escolher uma área delimitada; não recriar módulos que já existem.
+5. Separar claramente **ideia**, **implementado**, **testado localmente**, **CI aprovado** e **aceito no aparelho/produção**.
+6. Ao concluir, registrar arquivos alterados, interfaces/API afetadas, migrações, testes executados, resultados exatos e limitações.
+7. Atualizar esta especificação quando uma decisão, contrato, fase ou status mudar; nunca apenas acrescentar ideias sem evidência.
+8. Não fazer deploy, mesclar na `main`, apagar dados ou ampliar permissões de execução sem os gates e aprovações exigidos.
 
 ### Modelo de relatório de cada chat
 
