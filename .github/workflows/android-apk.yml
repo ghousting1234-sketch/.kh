@@ -1,7 +1,7 @@
 name: JARVIS GENESIS Android APK
 on:
   push:
-    branches: [main, 'jarvis-genesis/phase-31-conversations-memory', 'jarvis-genesis/phase45-51-clean-stack', 'jarvis-genesis/phase52-master-intent-orchestrator', 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback', 'jarvis-genesis/phase29-overlay-fallback']
+    branches: [main, 'jarvis-genesis/phase-31-conversations-memory', 'jarvis-genesis/phase45-51-clean-stack', 'jarvis-genesis/phase52-master-intent-orchestrator', 'jarvis-genesis/phase54-ranked-memory-retrieval', 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback', 'jarvis-genesis/phase29-overlay-fallback']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -69,7 +69,14 @@ jobs:
           base64 -d .jarvis-overlay/phase53-brain-observability.patch.xz.b64 > /tmp/phase53-brain-observability.patch.xz
           printf '%s  %s\n' '68bdf94d71918611fa308ca2c8734e0d383cca8a637d20d52b837ddbb7a0799e' '/tmp/phase53-brain-observability.patch.xz' | sha256sum -c -
           xz -dc /tmp/phase53-brain-observability.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test backend regressions across Phases 31–53
+      - name: Apply Phase 54 ranked memory retrieval
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .jarvis-overlay/phase54-memory-retrieval.patch.xz.b64.part-* | base64 -d > /tmp/phase54-memory-retrieval.patch.xz
+          printf '%s  %s\\n' '1e9c10a9785670c3519b531f4ae99d83a22f9738e71d2c0b6935212b34586d67' '/tmp/phase54-memory-retrieval.patch.xz' | sha256sum -c -
+          xz -dc /tmp/phase54-memory-retrieval.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test backend regressions across Phases 31–54
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -81,7 +88,7 @@ jobs:
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase53-source-inspection
+          name: jarvis-genesis-phase54-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 90
@@ -95,7 +102,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase53-debug-apk
+          name: jarvis-genesis-phase54-debug-apk
           path: |
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -103,9 +110,9 @@ jobs:
           retention-days: 14
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase53-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase54-ci .
       - name: Build isolated sandbox runner image
-        run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
+        run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase54-ci source/JARVIS-GENESIS/sandbox_runner
       - name: Smoke test hardened sandbox container
         shell: bash
         run: |
