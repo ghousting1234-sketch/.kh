@@ -46,20 +46,27 @@ class IntelligentRouter:
             model for model in self._capabilities if self._supports(model, request)
         ]
 
-        if request.needs_current_info:
-            if not request.internet_available or not request.allow_remote:
+        # Privacy constraints take precedence over the need for fresh data.
+        # Never send SECRET data remotely; PERSONAL data needs explicit permission.
+        local_only = (
+            request.sensitivity == Sensitivity.SECRET
+            or (
+                request.sensitivity == Sensitivity.PERSONAL
+                and not request.allow_remote_for_personal
+            )
+            or not request.internet_available
+            or not request.allow_remote
+        )
+
+        if local_only:
+            # A local-only route cannot truthfully satisfy a request that requires
+            # current online information. Fail closed instead of leaking the data.
+            if request.needs_current_info:
                 candidates = []
             else:
-                candidates = [model for model in candidates if model.mode == "remote"]
-        elif not request.internet_available or not request.allow_remote:
-            candidates = [model for model in candidates if model.mode == "local"]
-        elif request.sensitivity == Sensitivity.SECRET:
-            candidates = [model for model in candidates if model.mode == "local"]
-        elif (
-            request.sensitivity == Sensitivity.PERSONAL
-            and not request.allow_remote_for_personal
-        ):
-            candidates = [model for model in candidates if model.mode == "local"]
+                candidates = [model for model in candidates if model.mode == "local"]
+        elif request.needs_current_info:
+            candidates = [model for model in candidates if model.mode == "remote"]
 
         if not candidates:
             raise NoCapableProvider(
