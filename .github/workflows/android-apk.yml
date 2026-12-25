@@ -86,6 +86,13 @@ jobs:
           echo '5dd0b1b8050c578d0d48b024ab6cc17189ad9525250c9c679124caf2ad57a090  .jarvis-overlay/phase57-integrated-code.patch.xz' | sha256sum -c -
           xz -dc .jarvis-overlay/phase57-integrated-code.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
 
+      - name: Apply Phase 58 Mini Chat capture privacy
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase58-overlay-capture-privacy.patch.xz.b64 > /tmp/phase58-overlay-capture-privacy.patch.xz
+          echo '768891a8b1379e40cf03bd8d8a04394df5ab3bf8d01103384d359d031d903176  /tmp/phase58-overlay-capture-privacy.patch.xz' | sha256sum -c -
+          xz -dc /tmp/phase58-overlay-capture-privacy.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Test backend regressions across Phases 31–57
         working-directory: source/JARVIS-GENESIS/server
         run: |
