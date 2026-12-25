@@ -1,10 +1,12 @@
 # Changelog
 
-## Phase 46 — Research Synthesis Integration
-- Completes the Android workflow for the source-grounded synthesis endpoint already present in the reconstructed Phase 45 source package.
-- Shows latest findings and citations in the research detail panel; refreshes that panel after reviewing a generated report.
-- Caps stored encrypted reports at 20 per device/workspace and exposes a research ID in the API result.
-- Local validation: 131 backend tests, 9 sandbox tests and compileall PASS. Android/CI build pending.
+## 4.6.0 — Phase 46 Research Synthesis (corrected source integration)
+- Adds authenticated `POST /v1/research/{id}/synthesize` with deterministic sentence extraction from Core-fetched public pages only.
+- Adds stable [S{id}] citations, source URLs, SHA-256 digests, fetch timestamps and matched terms; manually entered unverified sources are excluded.
+- Returns `insufficient_evidence` when no matching fetched excerpt exists; it is not a verdict that a claim is false.
+- Stores encrypted device/workspace-scoped reports, caps retention at 20 and flags stale reports when the source set changes.
+- Adds Android synthesis action and citation display; bumps version to 4.6.0 / versionCode 52.
+- Local validation: 133 backend tests + 9 sandbox tests, compileall PASS. Corrected GitHub Actions validation pending.
 
 
 ## 4.4.0 — Phases 40–44 finalization pack
