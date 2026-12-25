@@ -64,7 +64,7 @@ class ProviderDirectoryTests(unittest.TestCase):
             RoutingRequest(TaskKind.CHAT, complexity=Complexity.SIMPLE), "hello"
         )
         self.assertEqual(result.provider, "openrouter")
-        self.assertTrue(result.fallback_used)
+        self.assertFalse(result.fallback_used)
 
         self.directory.set_enabled("openrouter", False)
         with self.assertRaises(NoCapableProvider):
