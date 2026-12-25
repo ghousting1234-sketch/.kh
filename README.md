@@ -104,3 +104,38 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Versão Android: 4.6.0 / versionCode 52. Validação local corrigida: 133 testes Core + 9 Sandbox e compileall — PASS.
 - O CI corrigido desta integração está em execução; não confundir com o build verde anterior, que só recompilou o pacote sem a implementação da síntese.
 - Relatório: [PHASE46_REPORT.md](PHASE46_REPORT.md). Especificação: [docs/PHASE-46-RESEARCH-SYNTHESIS.md](docs/PHASE-46-RESEARCH-SYNTHESIS.md).
+
+
+## Phase 47 — Mapeamento de afirmações e evidências
+- Adiciona `POST /v1/research/{id}/claims/check` para mapear uma afirmação a trechos candidatos de páginas consultadas pelo Core.
+- Cada trecho inclui citação [S{id}], URL, SHA-256, horário, termos correspondentes e cobertura lexical.
+- Fontes manuais não verificadas são excluídas; ausência de correspondência retorna `insufficient_evidence` e não significa falsidade.
+- Cada resultado é cifrado, isolado por dispositivo/pesquisa, limitado aos 20 mais recentes e marcado como desatualizado após mudanças no conjunto de fontes.
+- A interface Android permite inserir uma afirmação e revisar os trechos com citações; exige leitura humana e não produz veredito verdadeiro/falso.
+- Versão Android: 4.7.0 / versionCode 53.
+- Validação CI Phase 47 #51720214981: 137 testes Core + 9 Sandbox, APK Android, Docker da API e runner isolado — PASS. Teste físico no Moto G20 e deploy Railway não realizados.
+- Relatório: [PHASE47_REPORT.md](PHASE47_REPORT.md). Especificação: [docs/PHASE-47-CLAIM-EVIDENCE-MAP.md](docs/PHASE-47-CLAIM-EVIDENCE-MAP.md).
+
+
+## Phase 48 — Orquestrador de ferramentas autorizadas
+- Adiciona catálogo versionado e fechado com cinco ferramentas de leitura/pesquisa; ferramentas desconhecidas e capacidades de shell, código arbitrário, HTTP genérico, acesso a credenciais e escrita de arquivos são bloqueadas.
+- Cada solicitação valida exatamente os parâmetros da ferramenta, autenticação do dispositivo, vínculo do recurso, TTL de 1–30 minutos e limites por dispositivo.
+- A autorização é vinculada a ferramenta, parâmetros normalizados, finalidade e versão da política por SHA-256; o payload fica cifrado em repouso.
+- Aprovação exige a frase exata `AUTORIZAR FERRAMENTA`; rejeitar, revogar e expirar são estados distintos. Uso máximo é um e não há endpoint executor nesta fase.
+- Auditoria registra apenas metadados, sem finalidade, argumentos, prompts ou segredos.
+- Android adiciona aba Ferramentas para catálogo, solicitação, revisão e aprovação. A interface declara que nenhuma ação externa é executada.
+- Versão Android: 4.8.0 / versionCode 54.
+- Validação local: 144 testes Core + 9 Sandbox e compileall — PASS. CI Phase 48 #51721244424 e #51721340870: APK Android, Docker do Core, Docker do runner e smoke test do container isolado — PASS.
+- Relatório: [PHASE48_REPORT.md](PHASE48_REPORT.md). Especificação: [docs/PHASE-48-AUTHORIZED-TOOL-ORCHESTRATOR.md](docs/PHASE-48-AUTHORIZED-TOOL-ORCHESTRATOR.md).
+
+
+## Phase 49 — Execução supervisionada de ferramentas
+- Habilita execução apenas das cinco ferramentas fixas da Phase 48, por dispatch explícito para handlers internos.
+- Exige aprovação anterior e segunda confirmação literal `EXECUTAR FERRAMENTA`; cada autorização é consumida uma vez antes do início.
+- Revalida dispositivo, propriedade do recurso, parâmetros canônicos, versão da política, validade e SHA-256 do escopo antes de executar.
+- Protege execuções concorrentes com transação SQLite `BEGIN IMMEDIATE` e atualização condicional.
+- Armazena resultados criptografados, digest SHA-256 e status `executing` / `completed` / `failed`; não repete autorizações consumidas.
+- Marca execuções abandonadas por mais de 300 segundos como falhas sem repetição e preserva autorizações ativas durante a limpeza de registros terminais.
+- Android 4.9.0 / versionCode 55 adiciona confirmação final exata, sem trim, e consulta de resultado. Shell, código arbitrário, HTTP genérico, credenciais e escrita de arquivos continuam bloqueados.
+- Validação local: 151 testes Core + 9 Sandbox e compileall — PASS. CI #51724685964 (run 369): reconstrução, testes, APK Android, Docker do Core, Docker do runner e smoke test — PASS. APK SHA-256 `b709197621d5330c4c2798d44f8dc6c126b2b6c4679b9796a931797074511c40`. Teste físico Moto G20 e deploy Railway não realizados.
+- Relatório: [PHASE49_REPORT.md](PHASE49_REPORT.md). Especificação: [docs/PHASE-49-SUPERVISED-TOOL-EXECUTION.md](docs/PHASE-49-SUPERVISED-TOOL-EXECUTION.md).
