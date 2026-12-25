@@ -2,7 +2,7 @@ import unittest
 
 from genesis_foundation import (
     ApprovalError, Complexity, FailureKind, IntentOrchestrator, IntelligentRouter,
-    ModelCapability, PlanError, PlanStatus, PlanStep, RoutingRequest,
+    ModelCapability, NoCapableProvider, PlanError, PlanStatus, PlanStep, RoutingRequest,
     Sensitivity, StepStatus, TaskKind, ToolEffect, ToolExecutionError,
     ToolRegistry, ToolSpec,
 )
