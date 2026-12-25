@@ -2,7 +2,9 @@
 - Executes only the five fixed Phase 48 tools after the separate exact phrase `EXECUTAR FERRAMENTA`; the earlier `AUTORIZAR FERRAMENTA` approval alone never executes them.
 - Atomically consumes approved authorizations, revalidates device/resource scope and prevents concurrent duplicate execution.
 - Encrypts execution results at rest and exposes bounded, device-scoped status/result retrieval.
-- Adds Android execution confirmation and result viewer; arbitrary code, shell, generic HTTP, secrets and filesystem writes remain blocked.
+- Marks abandoned executions as failed after 300 seconds without retry; terminal retention removes linked encrypted result rows while preserving active authorizations.
+- Adds Android execution confirmation and result viewer; exact confirmation is preserved without client-side trimming. Arbitrary code, shell, generic HTTP, secrets and filesystem writes remain blocked.
+- Local validation: 151 backend tests + 9 sandbox tests and compileall PASS; Phase49 patch dry-run/apply PASS. Android/Docker CI pending.
 
 ## 4.8.0 — Phase 48 Authorized Tool Orchestrator
 - Adds a versioned fixed allowlist of five research/memory/project read tools.
