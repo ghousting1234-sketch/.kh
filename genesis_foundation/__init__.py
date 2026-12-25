@@ -1,4 +1,5 @@
 """JARVIS GENESIS Foundation 1.0 — isolated, testable orchestration kernel."""
+from .adapters import HTTPResponse, OllamaChatAdapter, OpenAICompatibleAdapter, UrllibTransport
 from .capability_catalog import (
     CapabilityCatalog, CapabilityComposition, CatalogTerm, TOTAL_CAPABILITIES,
 )
@@ -16,9 +17,11 @@ from .router import IntelligentRouter, NoCapableProvider
 __all__ = [
     "ApprovalError", "CapabilityCatalog", "CapabilityComposition",
     "CatalogTerm", "Complexity", "FailureKind", "GatewayResult",
-    "IntentOrchestrator", "IntelligentRouter", "ModelCapability",
-    "NoCapableProvider", "PlanError", "PlanStatus", "PlanStep",
+    "HTTPResponse", "IntentOrchestrator", "IntelligentRouter",
+    "ModelCapability", "NoCapableProvider", "OllamaChatAdapter",
+    "OpenAICompatibleAdapter", "PlanError", "PlanStatus", "PlanStep",
     "ProviderCallError", "ProviderGateway", "ProviderTarget",
     "RoutingRequest", "Sensitivity", "StepStatus", "TOTAL_CAPABILITIES",
-    "TaskKind", "ToolEffect", "ToolExecutionError", "ToolRegistry", "ToolSpec",
+    "TaskKind", "ToolEffect", "ToolExecutionError", "ToolRegistry",
+    "ToolSpec", "UrllibTransport",
 ]
