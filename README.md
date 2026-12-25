@@ -127,3 +127,14 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Versão Android: 4.8.0 / versionCode 54.
 - Validação local: 144 testes Core + 9 Sandbox e compileall — PASS. CI Android/Docker pendente.
 - Relatório: [PHASE48_REPORT.md](PHASE48_REPORT.md). Especificação: [docs/PHASE-48-AUTHORIZED-TOOL-ORCHESTRATOR.md](docs/PHASE-48-AUTHORIZED-TOOL-ORCHESTRATOR.md).
+
+
+## Phase 49 — Execução supervisionada de ferramentas
+- Habilita execução apenas das cinco ferramentas fixas da Phase 48, por dispatch explícito para handlers internos.
+- Exige aprovação anterior e segunda confirmação literal `EXECUTAR FERRAMENTA`; cada autorização é consumida uma vez antes do início.
+- Revalida dispositivo, propriedade do recurso, parâmetros canônicos, versão da política, validade e SHA-256 do escopo antes de executar.
+- Protege execuções concorrentes com transação SQLite `BEGIN IMMEDIATE` e atualização condicional.
+- Armazena resultados criptografados, digest SHA-256 e status `executing` / `completed` / `failed`; não repete autorizações consumidas.
+- Android 4.9.0 / versionCode 55 adiciona confirmação final e consulta de resultado. Shell, código arbitrário, HTTP genérico, credenciais e escrita de arquivos continuam bloqueados.
+- Validação local: 149 testes Core + 9 Sandbox e compileall — PASS. GitHub Actions Android/Docker pendente; teste Moto G20 e deploy Railway não realizados.
+- Relatório: [PHASE49_REPORT.md](PHASE49_REPORT.md). Especificação: [docs/PHASE-49-SUPERVISED-TOOL-EXECUTION.md](docs/PHASE-49-SUPERVISED-TOOL-EXECUTION.md).
