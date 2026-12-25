@@ -104,3 +104,14 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Versão Android: 4.6.0 / versionCode 52. Validação local corrigida: 133 testes Core + 9 Sandbox e compileall — PASS.
 - O CI corrigido desta integração está em execução; não confundir com o build verde anterior, que só recompilou o pacote sem a implementação da síntese.
 - Relatório: [PHASE46_REPORT.md](PHASE46_REPORT.md). Especificação: [docs/PHASE-46-RESEARCH-SYNTHESIS.md](docs/PHASE-46-RESEARCH-SYNTHESIS.md).
+
+
+## Phase 47 — Mapeamento de afirmações e evidências
+- Adiciona `POST /v1/research/{id}/claims/check` para mapear uma afirmação a trechos candidatos de páginas consultadas pelo Core.
+- Cada trecho inclui citação [S{id}], URL, SHA-256, horário, termos correspondentes e cobertura lexical.
+- Fontes manuais não verificadas são excluídas; ausência de correspondência retorna `insufficient_evidence` e não significa falsidade.
+- Cada resultado é cifrado, isolado por dispositivo/pesquisa, limitado aos 20 mais recentes e marcado como desatualizado após mudanças no conjunto de fontes.
+- A interface Android permite inserir uma afirmação e revisar os trechos com citações; exige leitura humana e não produz veredito verdadeiro/falso.
+- Versão Android: 4.7.0 / versionCode 53.
+- Validação local: 137 testes Core + 9 Sandbox e compileall — PASS. Compilação Android/Docker via CI pendente.
+- Relatório: [PHASE47_REPORT.md](PHASE47_REPORT.md). Especificação: [docs/PHASE-47-CLAIM-EVIDENCE-MAP.md](docs/PHASE-47-CLAIM-EVIDENCE-MAP.md).
