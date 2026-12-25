@@ -17,10 +17,10 @@
 ## 2. Repositório e proteção de escopo
 
 - **Repositório:** `ghousting1234-sketch/.kh`.
-- **Base integrada:** main, commit 531b48e08dacc0038e8e8b454084b765cb44188f (Phases 53–57).
-- **Integração anterior:** PR #64 mesclada; CI da main run 51755155768 — SUCCESS.
-- **Fase em andamento:** PR #65, branch jarvis-genesis/phase58-overlay-capture-privacy, derivada do commit integrado; manter sem merge até CI e revisão.
-- **Não fazer deploy Railway nem alterar o volume persistente como parte desta fase.**
+- **Base integrada:** main, commit 779cf9055a67ec4630829aee0e497cdc32085bab (Phase 58).
+- **Integrações anteriores:** PR #64 (Phases 53–57) e PR #65 (Phase 58) mescladas; CI de ambas passou.
+- **Fase em andamento:** jarvis-genesis/phase59-command-center-engine-boost; rota raiz, Command Center web e resiliência do Neural Core.
+- **Não fazer deploy Railway ou alterar o volume persistente até a CI e a revisão da Phase 59 passarem.**
 - Preserve o volume Railway `myx-frs-data` em `/mnt/frs-data`. Não apagar, recriar ou migrar esse volume como parte de uma fase Android.
 - O repositório `Discord.bot` é outro projeto. Não editar, renomear, implantar nem usar como destino de alterações do JARVIS.
 - Nunca colocar API keys, tokens, códigos de pareamento, prompts privados, dados pessoais, conteúdo de conversa ou segredos em código, commits, README, relatórios ou logs.
@@ -73,6 +73,7 @@ O runner Python é um serviço separado do Core. Não recebe segredos nem o volu
 | 56 | Complete-turn Recall | Recupera turnos user/assistant completos quando cabem no orçamento; mensagens sem par permanecem unidades individuais. Android 4.16.0 / versionCode 62. |
 | 57 | Multimodal Privacy & Screen Consent | Captura privada por padrão; usa visão local quando configurada e só autoriza envio de quadros ao provedor remoto mediante allow_remote_screen_vision explícito. Contratos /v1/chat e /v1/chat/stream exigem include_screen junto do consentimento remoto; Mini Chat e wake-word propagam a mesma preferência. Android 4.17.0 / versionCode 63; CI integrada PASS. |
 | 58 | Mini Chat Capture Privacy | Aplica FLAG_SECURE apenas à janela do Mini Chat enquanto MediaProjection está ativa e remove a flag ao parar. O Android pode substituir a camada protegida por preto; visibilidade do app subjacente exige teste físico Moto G20/Android 11. Android 4.18.0 / versionCode 64; CI pendente na branch. |
+| 59 | Command Center + Engine Resilience | Rota / para /console; painel HUD navy/ciano alimentado por telemetria real do Core; diagnóstico sanitizado e cooldown de 45 s para falhas transitórias do provedor primário com fallback local elegível. Não treina pesos, não fabrica agentes nem mascara erros de auth/config. Core/web; CI e deploy pendentes. |
 
 ## 5. Limites que não devem ser apresentados como recursos prontos
 
@@ -99,14 +100,16 @@ O registro de capacidades do Command Center deve informar `available`, `limited`
 
 ## 7. Estado de validação conhecido (25/12/2026)
 
-- main está no commit 531b48e08dacc0038e8e8b454084b765cb44188f, resultado da PR #64 que integrou Phases 53–57.
-- GitHub Actions run 51755155768 (run #572, push em main) concluiu com SUCCESS: restauração da fonte Phase 51, aplicação das Phases 52–57, 203 testes backend, 9 testes do runner, APK Debug + SHA-256, Docker Core, Docker do runner e smoke test endurecido.
-- Artefatos dessa execução: APK Debug 17835933354 (1.072.642 bytes) e fonte reconstruída 17835474245. Não é APK release assinado.
-- A aba Cérebro permanece autenticada e somente leitura em GET /v1/brain/overview; não executa planos, altera código ou monitora GitHub Actions.
-- A Phase 58 está em desenvolvimento na branch jarvis-genesis/phase58-overlay-capture-privacy. O patch adiciona FLAG_SECURE ao painel/bolha do Mini Chat durante a captura, sincroniza mudanças do estado de compartilhamento e remove a flag ao encerrar.
-- A proteção de janela não prova que a região subjacente ficará visível: algumas implementações Android podem renderizar camadas seguras como área preta. O quadro real precisa ser conferido no Moto G20 / Android 11.
-- Ainda não há aceite físico Moto G20/Android 11, APK release assinado, chamada live autenticada com TurboRouter ou novo deploy Railway declarado.
-- O sandbox continua serviço separado e exige isolamento de produção e testes adversariais antes de uso real.
+- main está no commit 779cf9055a67ec4630829aee0e497cdc32085bab, resultado da integração Phase 58 pela PR #65.
+- A CI da Phase 58 validou reconstrução Phases 31–58, backend, runner, APK Debug, checksum e imagens Docker/smoke test. APK Debug artefato 17837452171; fonte artefato 17837114811. Não é release assinada.
+- A produção Railway recebeu o commit da Phase 58 e o deployment mais recente observado era SUCCESS; endpoint `/console` foi verificado em navegador e `/` ainda retornava 404 antes da Phase 59.
+- O diagnóstico do Core reportou `provider_reachable=false` para TurboRouter/FABLE; `/health` reportava serviço online e modelo local pronto. Isso não prova que uma geração remota funcione.
+- A Phase 59 está em desenvolvimento nesta branch. O patch altera `server/app/main.py`, `server/app/neural/providers.py`, `server/app/static/control-center.html` e testes associados.
+- Validação local da Phase 59: `compileall`, 206 testes backend, `node --check` no JavaScript embutido do painel, auditoria de referências DOM e `patch --dry-run` sobre a fonte Phase 58 — PASS.
+- A CI da Phase 59 deve aplicar o patch com SHA-256 c7f07d299229c709de75903bdfb3926d8f4ff7531eaff85b4b25acc6608dec38, executar toda a suíte de backend/runner, compilar o APK Debug e construir Docker Core/runner.
+- O circuit breaker reduz tentativas remotas repetidas durante uma indisponibilidade transitória; não corrige credenciais inválidas, configuração ausente ou indisponibilidade persistente do provedor.
+- Ainda não há aceite visual no Moto G20, teste autenticado de geração live TurboRouter, release APK assinada ou nova validação Railway da Phase 59.
+- O volume `myx-frs-data` em `/mnt/frs-data` e o repositório separado `Discord.bot` permanecem fora do escopo de modificação.
 ## 8. Protocolo obrigatório para os três chats
 
 Antes de propor ou implementar uma fase:
