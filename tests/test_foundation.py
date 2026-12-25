@@ -2,7 +2,7 @@ import unittest
 
 from genesis_foundation import (
     ApprovalError, Complexity, FailureKind, IntentOrchestrator, IntelligentRouter,
-    ModelCapability, PlanError, PlanStatus, PlanStep, RoutingRequest,
+    ModelCapability, NoCapableProvider, PlanError, PlanStatus, PlanStep, RoutingRequest,
     Sensitivity, StepStatus, TaskKind, ToolEffect, ToolExecutionError,
     ToolRegistry, ToolSpec,
 )
@@ -32,6 +32,35 @@ class RouterTests(unittest.TestCase):
         decision = self.router.decide(request)
         self.assertEqual(decision.selected.mode, "local")
         self.assertEqual(decision.fallbacks, ())
+
+    def test_secret_current_information_fails_closed(self):
+        request = RoutingRequest(
+            TaskKind.RESEARCH,
+            sensitivity=Sensitivity.SECRET,
+            needs_current_info=True,
+        )
+        with self.assertRaises(NoCapableProvider):
+            self.router.decide(request)
+
+    def test_personal_current_information_requires_remote_permission(self):
+        request = RoutingRequest(
+            TaskKind.RESEARCH,
+            sensitivity=Sensitivity.PERSONAL,
+            needs_current_info=True,
+            allow_remote_for_personal=False,
+        )
+        with self.assertRaises(NoCapableProvider):
+            self.router.decide(request)
+
+    def test_personal_current_information_routes_remote_after_explicit_permission(self):
+        request = RoutingRequest(
+            TaskKind.RESEARCH,
+            sensitivity=Sensitivity.PERSONAL,
+            needs_current_info=True,
+            allow_remote_for_personal=True,
+        )
+        decision = self.router.decide(request)
+        self.assertEqual(decision.selected.mode, "remote")
 
     def test_offline_forces_local(self):
         request = RoutingRequest(TaskKind.REASONING, internet_available=False)
