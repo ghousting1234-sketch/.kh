@@ -157,25 +157,25 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Provedor exclusivamente remoto falha de forma segura para esses marcadores quando não existe fallback local.
 - O comportamento foi integrado aos caminhos de resposta e streaming; solicitações públicas preservam o provedor configurado.
 - HUD nativo do reator ganhou anéis concêntricos, varredura e nós de telemetria.
-- Android 4.13.0 / versionCode 59. Testes backend locais: 174 PASS. Build CI e teste físico Moto G20 são gates ainda pendentes.
+- Android 4.13.0 / versionCode 59. O stack integrado 53–56 foi validado no CI #542: backend, runner isolado, APK Debug e Docker — PASS. Aceite físico Moto G20 pendente.
 
 ## Phase 54 — Recuperação contextual de memória local
 - Troca a busca por ocorrência simples por ranking BM25 lexical executado no próprio Core, com normalização de acentos, cobertura da consulta, correspondência de expressões e tamanho dos documentos.
 - Usa recência e fatos explicitamente salvos apenas como desempates moderados; relevância textual continua predominante.
 - Preserva o isolamento por dispositivo/projeto e a configuração de memória de cada projeto; não usa embeddings nem envia conteúdo de memória para provedores remotos.
-- Android 4.14.0 / versionCode 60. Validação local: 182 testes backend e compileall — PASS; GitHub Actions/APK e testes Docker pendentes.
+- Android 4.14.0 / versionCode 60. Integrada à stack 53–56: CI #542 — backend, runner, APK Debug e Docker PASS.
 - Limite: o mecanismo é lexical aprimorado, não busca vetorial ou entendimento semântico completo. Ver [PHASE54_REPORT.md](PHASE54_REPORT.md).
 
 ## Phase 55 — Recuperação contextual do histórico
 - Seleciona mensagens antigas relevantes para a pergunta atual quando a conversa ultrapassa o orçamento, sem descartar as duas mensagens mais recentes.
 - Usa o ranker local da Phase 54 e mantém cronologia, limites de tokens/caracteres e fallback de recência quando não há correspondência.
 - Não mistura sessões nem dispositivos e não injeta papéis de sistema/developer vindos do histórico.
-- Android 4.15.0 / versionCode 61. Validação local: 185 testes backend + compileall — PASS; CI APK/Docker pendente.
+- Android 4.15.0 / versionCode 61. Integrada à stack 53–56: CI #542 — backend, runner, APK Debug e Docker PASS.
 - Limite: recuperação lexical aprimorada, não busca vetorial. Ver [PHASE55_REPORT.md](PHASE55_REPORT.md).
 
 ## Phase 56 — Recuperação por troca completa
 - Agrupa a pergunta do usuário com a resposta seguinte e ranqueia o conjunto, evitando recuperar só metade de uma conversa antiga.
 - Só adiciona trocas antigas completas que cabem no orçamento; mantém as mensagens recentes, a cronologia e o fallback de recência.
 - Mensagens sem par continuam suportadas como unidades individuais.
-- Android 4.16.0 / versionCode 62. Validação local: 188 testes backend + compileall — PASS; CI APK/Docker pendente.
+- Android 4.16.0 / versionCode 62. Integrada à stack 53–56: CI #542 — backend, runner, APK Debug e Docker PASS.
 - Limite: agrupamento por sequência de papéis e ranking lexical. Ver [PHASE56_REPORT.md](PHASE56_REPORT.md).
