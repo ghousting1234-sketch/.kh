@@ -149,3 +149,12 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Não presumir disponibilidade de crawling irrestrito, 132 conectores de pesquisa, múltiplos agentes independentes, shell geral, controle Android irrestrito ou provedores de imagem/vídeo não configurados.
 - Preserve o volume `myx-frs-data` em `/mnt/frs-data`. O projeto separado `Discord.bot` permanece fora do escopo do JARVIS.
 
+
+
+## Phase 53 — Local-first Privacy Router + Reactor HUD
+
+- Solicitações com marcadores explícitos de senha, token, API key, credenciais, CPF/CNPJ e dados bancários são roteadas para Ollama local antes da inferência remota quando há fallback local configurado.
+- Provedor exclusivamente remoto falha de forma segura para esses marcadores quando não existe fallback local.
+- O comportamento foi integrado aos caminhos de resposta e streaming; solicitações públicas preservam o provedor configurado.
+- HUD nativo do reator ganhou anéis concêntricos, varredura e nós de telemetria.
+- Android 4.13.0 / versionCode 59. Testes backend locais: 174 PASS. Build CI e teste físico Moto G20 são gates ainda pendentes.
