@@ -41,6 +41,11 @@ class RouterTests(unittest.TestCase):
         request = RoutingRequest(TaskKind.RESEARCH, needs_current_info=True)
         self.assertEqual(self.router.decide(request).selected.mode, "remote")
 
+    def test_current_information_without_internet_fails_closed(self):
+        request = RoutingRequest(TaskKind.RESEARCH, needs_current_info=True, internet_available=False)
+        with self.assertRaises(Exception):
+            self.router.decide(request)
+
     def test_authentication_failure_never_falls_back(self):
         decision = self.router.decide(RoutingRequest(TaskKind.CHAT, complexity=Complexity.SIMPLE))
         self.assertIsNone(self.router.fallback_after(decision, FailureKind.AUTHENTICATION))
