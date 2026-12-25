@@ -94,11 +94,13 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Relatório: [PHASE45_REPORT.md](PHASE45_REPORT.md). Especificação: [docs/PHASE-45-VERIFIED-RESEARCH.md](docs/PHASE-45-VERIFIED-RESEARCH.md).
 
 
-## Phase 46 — Síntese de evidências e citações
-- Fecha a integração Android da síntese já disponível no Core: tela mostra trechos relevantes, referências e marcação de relatório desatualizado.
-- O endpoint gera extração determinística por palavras-chave apenas de páginas consultadas pelo servidor; referências manuais não verificadas são excluídas.
-- Cada trecho tem citação [S{id}], URL, SHA-256 e horário de consulta. Sem correspondência, retorna insufficient_evidence.
-- Relatórios ficam cifrados, são isolados por dispositivo/pesquisa e limitados aos 20 mais recentes.
-- A lista de fontes é comparada por snapshot hash para sinalizar relatórios antigos após alterações.
-- Validação local: 131 testes Core + 9 Sandbox e compileall — PASS. Build Android/Docker via CI ainda pendente.
+## Phase 46 — Síntese documental e citações rastreáveis (integração corrigida)
+- O Core oferece `POST /v1/research/{id}/synthesize`, extraindo até oito frases relevantes exclusivamente de páginas marcadas `fetched_public_page`.
+- Cada trecho inclui citação [S{id}], URL, título, SHA-256, horário de consulta, termos correspondentes e pontuação determinística.
+- Referências manuais não verificadas são excluídas; sem trecho correspondente, o estado é `insufficient_evidence` — isso não significa que a afirmação seja falsa.
+- Relatórios ficam cifrados, isolados por dispositivo/pesquisa e limitados aos 20 mais recentes.
+- O detalhe da pesquisa sinaliza `is_stale` quando o conjunto de fontes muda.
+- A tela Android tem ação para gerar a síntese e exibe os trechos, citações e limitações.
+- Versão Android: 4.6.0 / versionCode 52. Validação local corrigida: 133 testes Core + 9 Sandbox e compileall — PASS.
+- O CI corrigido desta integração está em execução; não confundir com o build verde anterior, que só recompilou o pacote sem a implementação da síntese.
 - Relatório: [PHASE46_REPORT.md](PHASE46_REPORT.md). Especificação: [docs/PHASE-46-RESEARCH-SYNTHESIS.md](docs/PHASE-46-RESEARCH-SYNTHESIS.md).
