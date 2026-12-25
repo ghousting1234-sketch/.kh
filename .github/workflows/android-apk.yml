@@ -1,7 +1,7 @@
 name: JARVIS GENESIS Android APK
 on:
   push:
-    branches: [main, 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback', 'jarvis-genesis/phase29-overlay-fallback']
+    branches: [main, 'jarvis-genesis/phase-31-conversations-memory', 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback', 'jarvis-genesis/phase29-overlay-fallback']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -85,28 +85,103 @@ jobs:
           cat .jarvis-overlay/phase28-mini-chat-core.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase29-mini-chat.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase30-response-fallback.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test all backend regressions, Phase 30 invalid-response fallback, and Portuguese speech accuracy
+          base64 -d .jarvis-overlay/phase31-sessions-memory.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase32-response-contract.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase33-diagnostics.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase34-session-sync.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase35-project-memory.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase35-android-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase36-capture-resilience.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase37-research-ledger.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase38-task-graph.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase39-code-forge.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          cat .jarvis-overlay/phase40-44-finalization.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+          base64 -d .jarvis-overlay/phase40-44-runner-env-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test backend regressions across Phases 31–44
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
-          python -m compileall -q app tests
+          python -m compileall -q app tests ../sandbox_runner
           python -m unittest discover -s tests -v
+      - name: Test isolated sandbox runner
+        working-directory: source/JARVIS-GENESIS/sandbox_runner
+        run: python -m unittest -v
       - name: Build debug APK
         run: gradle --no-daemon -p source/JARVIS-GENESIS assembleDebug -PjarvisCoreUrl="https://web-production-995f3f24.up.railway.app"
+      - name: Generate APK SHA-256 checksum
+        run: |
+          APK=source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
+          sha256sum "$APK" > "$APK.sha256"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase30-debug-apk
-          path: source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
+          name: jarvis-genesis-phase44-debug-apk
+          path: |
+            source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
+            source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase30-source-inspection
+          name: jarvis-genesis-phase44-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase30-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase44-ci .
+      - name: Build isolated sandbox runner image
+        run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
+      - name: Smoke test hardened sandbox container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker rm -f jarvis-sandbox-ci >/dev/null 2>&1 || true
+          trap 'docker rm -f jarvis-sandbox-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name jarvis-sandbox-ci \
+            --network none --read-only \
+            --cap-drop ALL --cap-add SETUID --cap-add SETGID \
+            --security-opt no-new-privileges:true --pids-limit 16 \
+            --memory 256m --cpus 0.50 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m \
+            -e JARVIS_SANDBOX_TOKEN=phase40-ci-token-not-a-production-secret-0123456789 \
+            jarvis-genesis-sandbox:phase40-ci
+          docker exec -i jarvis-sandbox-ci python - <<'PY'
+          import json
+          import time
+          import urllib.error
+          import urllib.request
+
+          base = "http://127.0.0.1:8080"
+          token = "phase40-ci-token-not-a-production-secret-0123456789"
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen(base + "/health", timeout=1) as response:
+                      health = json.loads(response.read())
+                  if health.get("ready") is True:
+                      break
+              except (OSError, urllib.error.URLError):
+                  time.sleep(0.2)
+          else:
+              raise SystemExit("sandbox health did not become ready")
+
+          payload = {
+              "language": "python",
+              "timeout_seconds": 2,
+              "code": "import os; print(os.getuid()); print('token=' + str('JARVIS_SANDBOX_TOKEN' in os.environ))",
+          }
+          request = urllib.request.Request(
+              base + "/v1/execute",
+              data=json.dumps(payload).encode(),
+              headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=5) as response:
+              result = json.loads(response.read())
+          assert result["status"] == "completed", result
+          assert result["exit_code"] == 0, result
+          assert result["stdout"].splitlines()[0] == "65534", result
+          assert result["stdout"].splitlines()[1] == "token=False", result
+          print("sandbox container isolation smoke test: PASS")
+          PY

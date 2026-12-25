@@ -39,9 +39,25 @@ COPY .jarvis-overlay/phase27-voice-quality.patch.xz.b64 /tmp/phase27-voice-quali
 COPY .jarvis-overlay/phase28-mini-chat-core.patch.xz.b64.part-* /tmp/phase28-mini-chat-core/
 COPY .jarvis-overlay/phase29-mini-chat.patch.xz.b64 /tmp/phase29-mini-chat.patch.xz.b64
 COPY .jarvis-overlay/phase30-response-fallback.patch.xz.b64 /tmp/phase30-response-fallback.patch.xz.b64
+COPY .jarvis-overlay/phase31-sessions-memory.patch.xz.b64 /tmp/phase31-sessions-memory.patch.xz.b64
+COPY .jarvis-overlay/phase32-response-contract.patch.xz.b64 /tmp/phase32-response-contract.patch.xz.b64
+COPY .jarvis-overlay/phase33-diagnostics.patch.xz.b64 /tmp/phase33-diagnostics.patch.xz.b64
+# Phase 34 retest includes the corrected Kotlin client and restored Phase 32 regressions.
+COPY .jarvis-overlay/phase34-session-sync.patch.xz.b64 /tmp/phase34-session-sync.patch.xz.b64
+# Phase 35 Android form strings and EditText flags were corrected after Kotlin CI feedback.
+COPY .jarvis-overlay/phase35-project-memory.patch.xz.b64 /tmp/phase35-project-memory.patch.xz.b64
+COPY .jarvis-overlay/phase35-android-hotfix.patch.xz.b64 /tmp/phase35-android-hotfix.patch.xz.b64
+# Phase 36 rotates the virtual display and applies bounded capture cadence.
+# Phase 36 patch uses a/app and b/app headers for the workflow's -p1 strip level.
+COPY .jarvis-overlay/phase36-capture-resilience.patch.xz.b64 /tmp/phase36-capture-resilience.patch.xz.b64
+COPY .jarvis-overlay/phase37-research-ledger.patch.xz.b64 /tmp/phase37-research-ledger.patch.xz.b64
+COPY .jarvis-overlay/phase38-task-graph.patch.xz.b64 /tmp/phase38-task-graph.patch.xz.b64
+COPY .jarvis-overlay/phase39-code-forge.patch.xz.b64 /tmp/phase39-code-forge.patch.xz.b64
+COPY .jarvis-overlay/phase40-44-finalization.patch.xz.b64.part-* /tmp/phase40-44/
+COPY .jarvis-overlay/phase40-44-runner-env-hotfix.patch.xz.b64 /tmp/phase40-44-runner-env-hotfix.patch.xz.b64
 
 RUN set -eux; \
-    mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests; \
+    mkdir -p /opt/jarvis/source/JARVIS-GENESIS/server/tests /tmp/phase40-44; \
     cat /tmp/jarvis-payload/part-*.b64 | base64 -d > /tmp/jarvis-source.tar.xz; \
     tar -xJf /tmp/jarvis-source.tar.xz -C /opt/jarvis/source; \
     xz -dc /tmp/updates.patch.xz | patch -p4 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
@@ -76,7 +92,19 @@ RUN set -eux; \
     cat /tmp/phase28-mini-chat-core/phase28-mini-chat-core.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     base64 -d /tmp/phase29-mini-chat.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     base64 -d /tmp/phase30-response-fallback.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase7 /tmp/phase8 /tmp/phase9 /tmp/phase10 /tmp/phase11 /tmp/phase12 /tmp/phase13 /tmp/phase14 /tmp/phase15 /tmp/phase16 /tmp/phase17 /tmp/phase18 /tmp/phase19 /tmp/phase20 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/phase21.patch.xz.b64 /tmp/phase21-hotfix.patch /tmp/phase22.patch.xz.b64 /tmp/phase23 /tmp/phase23-hotfix.patch /tmp/phase25-wake /tmp/phase25-voice-profile.patch /tmp/phase26-voice-stability.patch.xz.b64 /tmp/phase27-voice-quality.patch.xz.b64 /tmp/phase28-mini-chat-core /tmp/jarvis-source.tar.xz
+    base64 -d /tmp/phase31-sessions-memory.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase32-response-contract.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase33-diagnostics.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase34-session-sync.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase35-project-memory.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase35-android-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase36-capture-resilience.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase37-research-ledger.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase38-task-graph.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase39-code-forge.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    cat /tmp/phase40-44/phase40-44-finalization.patch.xz.b64.part-* | base64 -d | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    base64 -d /tmp/phase40-44-runner-env-hotfix.patch.xz.b64 | xz -dc | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/jarvis-payload /tmp/phase5 /tmp/phase6 /tmp/phase7 /tmp/phase8 /tmp/phase9 /tmp/phase10 /tmp/phase11 /tmp/phase12 /tmp/phase13 /tmp/phase14 /tmp/phase15 /tmp/phase16 /tmp/phase17 /tmp/phase18 /tmp/phase19 /tmp/phase20 /tmp/phase5-hotfix.patch /tmp/updates.patch.xz /tmp/phase3.patch.xz.b64 /tmp/phase4.patch.xz.b64 /tmp/phase21.patch.xz.b64 /tmp/phase21-hotfix.patch /tmp/phase22.patch.xz.b64 /tmp/phase23 /tmp/phase23-hotfix.patch /tmp/phase25-wake /tmp/phase25-voice-profile.patch /tmp/phase26-voice-stability.patch.xz.b64 /tmp/phase27-voice-quality.patch.xz.b64 /tmp/phase28-mini-chat-core /tmp/phase31-sessions-memory.patch.xz.b64 /tmp/phase32-response-contract.patch.xz.b64 /tmp/phase33-diagnostics.patch.xz.b64 /tmp/phase34-session-sync.patch.xz.b64 /tmp/phase35-project-memory.patch.xz.b64 /tmp/phase35-android-hotfix.patch.xz.b64 /tmp/phase36-capture-resilience.patch.xz.b64 /tmp/phase37-research-ledger.patch.xz.b64 /tmp/phase38-task-graph.patch.xz.b64 /tmp/phase39-code-forge.patch.xz.b64 /tmp/phase40-44 /tmp/phase40-44-runner-env-hotfix.patch.xz.b64 /tmp/jarvis-source.tar.xz
 
 WORKDIR /opt/jarvis/source/JARVIS-GENESIS/server
 

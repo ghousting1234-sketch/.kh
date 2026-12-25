@@ -1,21 +1,95 @@
-# JARVIS GENESIS — Phase 30
+# JARVIS GENESIS — Phases 31–39 development branch
 
-O nome oficial continua sendo **JARVIS GENESIS**.
+O nome oficial continua sendo **JARVIS GENESIS**. Esta branch implementa módulos testáveis do Master Roadmap sem alterar main ou o deploy de produção.
 
-## Phase 30 — Contingência para respostas remotas inválidas
+## Phase 31 — Conversas e memória remota
+- CRUD autenticado de sessões e memórias por dispositivo.
+- Aba Memória no Android, renomeação local e sincronização remota best-effort.
 
-- Quando o provedor remoto responde HTTP 200, mas entrega conteúdo vazio ou incompatível, o backend tenta o modelo local de contingência.
-- O mesmo comportamento vale para streaming, desde que nenhum token remoto tenha sido exibido.
-- Se o provedor já transmitiu parte da resposta, o backend não inicia uma segunda resposta e evita misturar conteúdos.
-- Falhas de autenticação continuam sem fallback silencioso.
-- Nenhuma mensagem do usuário, resposta do modelo ou chave de API é adicionada aos logs por esta correção.
+## Phase 32 — Contrato do Neural Core
+- Valida respostas OpenAI-compatible mesmo com HTTP 200.
+- Normaliza texto/multimodal, recusa e SSE; exige [DONE] e rejeita streams truncados.
+- Fallback não mistura respostas depois do primeiro token remoto.
 
-## Compatibilidade e validação
+## Phase 33 — Diagnósticos Android
+- Mostra resultado, perfil rápido/aprofundado, duração, fila, latência e classe de erro sanitizada.
+- Telemetria não inclui prompts, respostas ou exceções brutas.
 
-- A alteração é somente no backend; o APK Phase 29 já instalado continua compatível e não precisa ser reinstalado por causa desta correção.
-- Testes locais do backend: 86 aprovados, incluindo casos específicos para payload vazio e streaming inválido.
-- O resultado final de CI e o deploy de produção serão considerados concluídos somente após as respectivas verificações.
+## Phase 34 — Sincronização de sessões
+- Registra sessões locais vazias e reconcilia IDs depois do pareamento.
+- IDs idempotentes por dispositivo, sem transferência de mensagens entre aparelhos.
+- CI PR #204: 96 testes backend, APK e Docker — PASS.
+
+## Phase 35 — Memória por projeto
+- Cria, lista, atualiza e exclui projetos por dispositivo.
+- Cada projeto inicia com memória contextual desligada; ativação é explícita.
+- Classifica memórias como fato, preferência, decisão, requisito ou tarefa.
+- Vincula conversas a projetos; chat, streaming e planejamento usam o escopo da conversa.
+- Memórias e lembranças explícitas de um chat vinculado ficam no projeto; desativar memória pausa recuperação sem apagar dados.
+- Excluir projeto apaga suas memórias e desvincula conversas; históricos permanecem preservados.
+
+## Validação atual
+- Phase 31–34: workflows aprovados conforme os relatórios de cada fase.
+- Phase 35 local: compileall e 105 testes backend — PASS.
+- Phase 35 CI #224: 105 testes backend, APK Android e imagem Docker — PASS.
+- Teste físico Moto G20, chamada live TurboRouter e deploy Railway: não realizados.
+
+## Phase 36 — Resiliência da captura de tela
+- Redimensiona o VirtualDisplay e troca o ImageReader ao detectar mudanças na tela/orientação.
+- Limita a conversão de quadros a um intervalo de 3,5 segundos e descarta frames enquanto um upload está ativo.
+- Libera o listener de display e o reader ao encerrar a projeção.
+- O painel informa a resolução atual da captura.
+- CI #241: 105 testes, APK Android e Docker — PASS. Validação física no Moto G20 ainda não realizada.
+- O Mini Chat ainda aparece nos pixels capturados; o modelo recebe instrução para ignorá-lo semanticamente. Exclusão física do overlay ainda não foi demonstrada.
+
+## Phase 37 — Registro de pesquisa e evidências
+- Espaços de pesquisa por dispositivo, com título, pergunta, projeto opcional e referências anexadas.
+- Referências manuais incluem URL HTTPS, tipo, data de publicação e notas; os metadados são cifrados em repouso.
+- Cada referência começa como **NÃO VERIFICADA**. Esta fase não abre nem busca páginas automaticamente e não permite que o cliente altere esse estado.
+- Excluir projeto desvincula as pesquisas mas preserva o registro; excluir pesquisa remove apenas suas próprias referências.
+- Phase 37 CI #248: 110 testes backend, APK Android e Docker — PASS. APK artifact 17786385614; source artifact 17785828108.
+
+## Phase 38 — Grafo de tarefas e aprovação supervisionada
+- Cria planos com objetivo, 1–30 passos e dependências entre etapas anteriores, formando um DAG acíclico.
+- Cada plano pode ser ligado a um projeto/conversa do dispositivo; o plano herda o projeto da conversa e não pode misturar escopos.
+- Estados: rascunho, aguardando aprovação, aprovado, rejeitado ou cancelado.
+- Aprovação exige a frase exata **APROVAR PLANO** e registra somente a decisão.
+- Cada passo permanece `not_executed`; não existe executor de shell, plugins, ferramentas ou ações externas nesta fase.
+- Phase 38 CI #268: 118 testes backend, APK Android e Docker — PASS. APK artifact 17786528464; source artifact 17786239981.
 
 ## Recursos protegidos
+Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque tokens, API Keys, códigos de pareamento, prompts ou conteúdo privado em commits/logs.
 
-Preserve o volume persistente `myx-frs-data` em `/mnt/frs-data`. O projeto separado Discord.bot não faz parte do JARVIS e não deve ser alterado. Nunca coloque `JARVIS_CONTROL_TOKEN`, API Keys, códigos de pareamento ou tokens em commits, APKs, HTML ou logs.
+
+## Phase 39 — Code Forge por projeto
+- Adiciona arquivos de texto UTF-8 por projeto, com importação pelo seletor Android, edição e exclusão.
+- Conteúdo e snapshots de revisão são criptografados em repouso; o backend registra SHA-256, tamanho, tipo MIME e revisão.
+- Mantém as últimas 20 revisões por arquivo e apresenta diff unificado entre versões.
+- Edições exigem expected_revision; conflitos concorrentes retornam HTTP 409 sem sobrescrever a versão atual.
+- Limites: 256 KiB por arquivo, 50 arquivos e 5 MiB por projeto. Caminhos absolutos, traversal, duplicatas e conteúdo além do limite são rejeitados.
+- Remover um projeto remove seus arquivos e snapshots. Logs de auditoria não contêm conteúdo nem diffs.
+- Não executa código, scripts, comandos ou builds no backend.
+- Phase 39 CI #277 (run 51652925606): 123 testes backend, APK Android e Docker — PASS. APK artifact 17794363547; source artifact 17795122668. Teste físico no Moto G20 ainda não realizado.
+
+
+## Phase 40–44 — pacote de finalização 4.4.0
+
+- **Phase 40 — Sandbox isolado:** runner separado para Python com limites de CPU/RAM/tempo/saída e encerramento de grupo de processos. Imagem Docker própria; requer deploy separado com isolamento de rede/filesystem/capabilities antes de uso real. Não recebe segredos nem volume do Core.
+- **Phase 41 — Revisão por agentes:** três passes de arquitetura, segurança e verificação através do mesmo provedor/modelo Neural Core. Não executa ferramentas nem representa agentes baseados em modelos independentes.
+- **Phase 42 — Perfil de voz:** ajuste persistente de pitch e velocidade, usando vozes pt-BR já instaladas no Android. Não é TTS proprietário nem clonagem de voz.
+- **Phase 43 — Laboratório de dados:** análise local de CSV e arrays JSON com estatísticas básicas e limites de tamanho; nenhum dado é enviado ao servidor. XLSX e geração de mídia dependem de provedores/bibliotecas não configurados.
+- **Phase 44 — Hardening:** headers de segurança, no-store nas rotas autenticadas e versão Android 4.4.0 / code 50.
+- Validação local: 126 testes Core + 8 testes do runner, compileall PASS. CI Phases 40–44: em execução. APK debug apenas; sem assinatura release.
+
+**Gates restantes antes de produção:** deploy dedicado do sandbox com controles de isolamento e teste adversarial; TTS proprietário se exigido; provedores de imagem/vídeo; APK release assinado; aceitação física no Moto G20/Android 11 e teste autenticado end-to-end. Nenhum deploy Railway ou alteração em main foi realizado.
+
+## Phases 40–44 — pacote de finalização 4.4.0
+- **Phase 40 — Sandbox isolado:** serviço Python separado, não conectado ao Core. Limites de código/saída, tempo, CPU, memória, arquivos, processos e token; troca para UID/GID 65534 quando inicia como root; encerra grupo de processos após timeout e término normal. Imagem própria; smoke test em contêiner com rede desligada, raiz somente leitura, capabilities reduzidas, no-new-privileges e limites de recursos.
+- **Phase 41 — Revisão por agentes:** passes de arquitetura, segurança e verificação pelo mesmo Neural Core configurado. Sem ferramentas, ações externas ou histórico salvo.
+- **Phase 42 — Perfil de voz:** preferências de pitch/velocidade e seleção best-effort de voz pt-BR instalada no Android. Não é TTS proprietário nem clonagem de voz.
+- **Phase 43 — Data Lab local:** análise de CSV e arrays JSON no aparelho, com limites de linhas/colunas/tamanho; conteúdo não é enviado ao servidor. XLSX e geração de mídia continuam sem provedor.
+- **Phase 44 — Hardening:** headers de segurança, no-store na API autenticada e Android 4.4.0 / versionCode 50.
+- Validação local: compileall, 126 testes Core e 9 testes de runner — PASS.
+- GitHub Actions PR #321 (run 51663163035, commit 06f175dec78ac773e7a74038abddff0ebb1570d4): 126 Core tests + 9 sandbox tests, Android debug APK, SHA-256, Core Docker, sandbox Docker e smoke test do contêiner endurecido — PASS. APK artifact 17798638608; source artifact 17798852987.
+
+**Ainda não é aceite de produção:** faltam implantação separada e testes adversariais do sandbox, teste autenticado ponta a ponta, aceite físico Moto G20/Android 11, TTS proprietário se exigido, provedor de imagem/vídeo, APK release assinado e plano de rollback.
