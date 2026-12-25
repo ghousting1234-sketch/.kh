@@ -12,16 +12,17 @@ from .orchestrator import (
     ToolRegistry, ToolSpec,
 )
 from .providers import GatewayResult, ProviderCallError, ProviderGateway, ProviderTarget
+from .resilience import CircuitBreaker, CircuitState
 from .router import IntelligentRouter, NoCapableProvider
 
 __all__ = [
     "ApprovalError", "CapabilityCatalog", "CapabilityComposition",
-    "CatalogTerm", "Complexity", "FailureKind", "GatewayResult",
-    "HTTPResponse", "IntentOrchestrator", "IntelligentRouter",
-    "ModelCapability", "NoCapableProvider", "OllamaChatAdapter",
-    "OpenAICompatibleAdapter", "PlanError", "PlanStatus", "PlanStep",
-    "ProviderCallError", "ProviderGateway", "ProviderTarget",
-    "RoutingRequest", "Sensitivity", "StepStatus", "TOTAL_CAPABILITIES",
-    "TaskKind", "ToolEffect", "ToolExecutionError", "ToolRegistry",
-    "ToolSpec", "UrllibTransport",
+    "CatalogTerm", "CircuitBreaker", "CircuitState", "Complexity",
+    "FailureKind", "GatewayResult", "HTTPResponse", "IntentOrchestrator",
+    "IntelligentRouter", "ModelCapability", "NoCapableProvider",
+    "OllamaChatAdapter", "OpenAICompatibleAdapter", "PlanError",
+    "PlanStatus", "PlanStep", "ProviderCallError", "ProviderGateway",
+    "ProviderTarget", "RoutingRequest", "Sensitivity", "StepStatus",
+    "TOTAL_CAPABILITIES", "TaskKind", "ToolEffect", "ToolExecutionError",
+    "ToolRegistry", "ToolSpec", "UrllibTransport",
 ]
