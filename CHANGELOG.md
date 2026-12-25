@@ -1,3 +1,11 @@
+## 4.19.0 — Phase 59 Command Center + Engine Resilience
+- Redirects the public root route to the authenticated Control Center.
+- Refreshes the web console with a reference-inspired navy/cyan Reactor HUD and responsive operational cards driven by real Core telemetry.
+- Exposes sanitized primary-provider reachability, local fallback readiness, inference queue/latency, failure and cooldown state.
+- Adds a 45-second transient-failure circuit breaker around the remote primary provider, using an eligible local fallback during cooldown and coordinating a single retry after the window.
+- Preserves explicit errors for authentication/configuration failures and never switches provider mid-stream after the first token.
+- Adds a settings preset for higher context/output budgets; operator validation is still required and higher budgets may increase latency/resource use.
+- Android app version is unchanged; this is a Core/API and web Control Center phase. CI and production deployment pending.
 ## 4.18.0 — Phase 58 Mini Chat Capture Privacy
 - Applies Android FLAG_SECURE to the Mini Chat panel and bubble only while MediaProjection screen sharing is active.
 - Synchronizes already-visible and newly-created overlay windows with capture state; removes the flag when sharing stops.
