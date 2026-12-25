@@ -1,7 +1,7 @@
 name: JARVIS GENESIS Android APK
 on:
   push:
-    branches: [main, 'jarvis-genesis/phase-31-conversations-memory', 'jarvis-genesis/phase45-verified-research', 'jarvis-genesis/phase46-research-synthesis', 'jarvis-genesis/phase47-claim-evidence-map', 'jarvis-genesis/phase48-authorized-tool-orchestrator', 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback', 'jarvis-genesis/phase29-overlay-fallback']
+    branches: [main, 'jarvis-genesis/phase-31-conversations-memory', 'jarvis-genesis/phase45-verified-research', 'jarvis-genesis/phase46-research-synthesis', 'jarvis-genesis/phase47-claim-evidence-map', 'jarvis-genesis/phase48-authorized-tool-orchestrator', 'jarvis-genesis/phase49-supervised-tool-execution', 'jarvis-genesis/phase-3-private-api', 'jarvis-genesis/phase-4-neural-core', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center', 'jarvis-genesis/phase-17-pairing-code', 'jarvis-genesis/phase-18-visual-vision', 'jarvis-genesis/phase-19-device-reset', 'jarvis-genesis/phase-20-turborouter', 'jarvis-genesis/phase-21-device-pairing-slider', 'jarvis-genesis/phase-23-workbench', 'jarvis-genesis/phase24-screen-frame-stream', 'jarvis-genesis/phase28-mini-chat-core-fallback', 'jarvis-genesis/phase29-overlay-fallback']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -10,7 +10,7 @@ on:
       - 'Dockerfile'
   workflow_dispatch:
   pull_request:
-    branches: [main, 'jarvis-genesis/phase45-verified-research', 'jarvis-genesis/phase46-research-synthesis', 'jarvis-genesis/phase47-claim-evidence-map', 'jarvis-genesis/phase48-authorized-tool-orchestrator', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center']
+    branches: [main, 'jarvis-genesis/phase45-verified-research', 'jarvis-genesis/phase46-research-synthesis', 'jarvis-genesis/phase47-claim-evidence-map', 'jarvis-genesis/phase48-authorized-tool-orchestrator', 'jarvis-genesis/phase49-supervised-tool-execution', 'jarvis-genesis/phase-5-reasoning-mini-chat', 'jarvis-genesis/phase-6-file-forge', 'jarvis-genesis/phase-7-adaptive-engine', 'jarvis-genesis/phase-8-neural-health-reactor', 'jarvis-genesis/phase-9-streaming-responses', 'jarvis-genesis/phase-10-stream-cancellation', 'jarvis-genesis/phase-11-neural-telemetry', 'jarvis-genesis/phase-12-bounded-inference-queue', 'jarvis-genesis/phase-13-stream-heartbeats', 'jarvis-genesis/phase-14-cold-start-recovery', 'jarvis-genesis/phase-15-consented-screen-vision', 'jarvis-genesis/phase-16-control-center']
     paths:
       - '.jarvis-payload/**'
       - '.jarvis-overlay/**'
@@ -101,7 +101,8 @@ jobs:
           cat .jarvis-overlay/phase46-corrected.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           cat .jarvis-overlay/phase47-claims.part-* | base64 -d | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
           base64 -d .jarvis-overlay/phase48-authorized-tools.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
-      - name: Test backend regressions across Phases 31–48
+          base64 -d .jarvis-overlay/phase49-supervised-tool-execution.patch.xz.b64 | xz -dc | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Test backend regressions across Phases 31–49
         working-directory: source/JARVIS-GENESIS/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -119,7 +120,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase48-debug-apk
+          name: jarvis-genesis-phase49-debug-apk
           path: |
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -128,13 +129,13 @@ jobs:
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase48-source-inspection
+          name: jarvis-genesis-phase49-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 3
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase48-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase49-ci .
       - name: Build isolated sandbox runner image
         run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
       - name: Smoke test hardened sandbox container
