@@ -233,14 +233,8 @@ RUN set -eux; \
 
 
 # Phase 83 — 18,000 quality-improvement objectives, Reactor HUD and voice identity.
-COPY .jarvis-overlay/phase79-release-version.patch /tmp/phase79-release-version.patch
 COPY .jarvis-overlay/phase83-quality-improvements.patch.xz.b64.part-* /tmp/phase83-parts/
 RUN set -eux; \
-    patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS < /tmp/phase79-release-version.patch; \
-    patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS < /tmp/phase79-release-version.patch; \
-    sed -i 's/versionCode = 65/versionCode = 66/' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
-    sed -i 's/versionName = "4.19.0"/versionName = "4.20.0"/' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
-    sed -i 's/android:label="JARVIS GENESIS 4.19.0"/android:label="JARVIS GENESIS 4.20.0"/' /opt/jarvis/source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml; \
     grep -Fq 'versionCode = 66' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
     grep -Fq 'versionName = "4.20.0"' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
     cat /tmp/phase83-parts/phase83-quality-improvements.patch.xz.b64.part-* > /tmp/phase83-quality-improvements.patch.xz.b64; \
@@ -249,4 +243,4 @@ RUN set -eux; \
     xz -t /tmp/phase83-quality-improvements.patch.xz; \
     xz -dc /tmp/phase83-quality-improvements.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     xz -dc /tmp/phase83-quality-improvements.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    rm -rf /tmp/phase79-release-version.patch /tmp/phase83-parts /tmp/phase83-quality-improvements.patch.xz.b64 /tmp/phase83-quality-improvements.patch.xz
+    rm -rf /tmp/phase83-parts /tmp/phase83-quality-improvements.patch.xz.b64 /tmp/phase83-quality-improvements.patch.xz
