@@ -247,3 +247,15 @@ RUN set -eux; \
     xz -dc /tmp/phase83-quality-improvements.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     xz -dc /tmp/phase83-quality-improvements.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     rm -rf /tmp/phase83-parts /tmp/phase83-quality-improvements.patch.xz.b64 /tmp/phase83-quality-improvements.patch.xz
+
+
+# Phase 84 — deterministic response integrity and privacy-safe quality telemetry.
+COPY .jarvis-overlay/phase84-response-integrity.patch.xz.b64.part-* /tmp/phase84-parts/
+RUN set -eux; \
+    cat /tmp/phase84-parts/phase84-response-integrity.patch.xz.b64.part-* > /tmp/phase84-response-integrity.patch.xz.b64; \
+    base64 -d /tmp/phase84-response-integrity.patch.xz.b64 > /tmp/phase84-response-integrity.patch.xz; \
+    echo 'b3fe6fc357f4492fc82ce667d913d38116e4812d6100488c28d61d24cc612276  /tmp/phase84-response-integrity.patch.xz' | sha256sum -c -; \
+    xz -t /tmp/phase84-response-integrity.patch.xz; \
+    xz -dc /tmp/phase84-response-integrity.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    xz -dc /tmp/phase84-response-integrity.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/phase84-parts /tmp/phase84-response-integrity.patch.xz.b64 /tmp/phase84-response-integrity.patch.xz
