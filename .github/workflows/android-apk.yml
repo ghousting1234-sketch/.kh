@@ -230,6 +230,23 @@ jobs:
           gzip -t /tmp/phase79-provider-health-history.patch.gz
           gzip -dc /tmp/phase79-provider-health-history.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
 
+      - name: Fix sandbox runner procfs exit race
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
+          patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
+
+      - name: Set Phase 79 baseline Android app version 4.19.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
+          patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
+          grep -Fq 'versionCode = 65' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'versionName = "4.19.0"' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'android:label="JARVIS GENESIS 4.19.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
+
       - name: Apply Phase 82 TrustedRouter migration
         shell: bash
         run: |
@@ -242,19 +259,9 @@ jobs:
           grep -Fq 'versionCode = 66' source/JARVIS-GENESIS/app/build.gradle.kts
           grep -Fq 'versionName = "4.20.0"' source/JARVIS-GENESIS/app/build.gradle.kts
           grep -Fq 'android:label="JARVIS GENESIS 4.20.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
-      - name: Fix sandbox runner procfs exit race
-        shell: bash
-        run: |
-          set -euo pipefail
-          patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
-          patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
-
-      - name: Set consolidated Android app version 4.20.0
-        shell: bash
-        run: |
-          set -euo pipefail
-          patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
-          patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-release-version.patch
+          sed -i 's/versionCode = 65/versionCode = 66/' source/JARVIS-GENESIS/app/build.gradle.kts
+          sed -i 's/versionName = "4.19.0"/versionName = "4.20.0"/' source/JARVIS-GENESIS/app/build.gradle.kts
+          sed -i 's/android:label="JARVIS GENESIS 4.19.0"/android:label="JARVIS GENESIS 4.20.0"/' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
           grep -Fq 'versionCode = 66' source/JARVIS-GENESIS/app/build.gradle.kts
           grep -Fq 'versionName = "4.20.0"' source/JARVIS-GENESIS/app/build.gradle.kts
           grep -Fq 'android:label="JARVIS GENESIS 4.20.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
