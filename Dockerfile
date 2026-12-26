@@ -230,3 +230,15 @@ RUN set -eux; \
     xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     rm -f /tmp/phase82-trustedrouter-migration.patch.xz /tmp/phase82-trustedrouter-migration.patch.xz.b64
+
+
+# Phase 83 — 18,000 quality-improvement objectives, Reactor HUD and voice identity.
+COPY .jarvis-overlay/phase83-quality-improvements.patch.xz.b64.part-* /tmp/phase83-parts/
+RUN set -eux; \
+    cat /tmp/phase83-parts/phase83-quality-improvements.patch.xz.b64.part-* > /tmp/phase83-quality-improvements.patch.xz.b64; \
+    base64 -d /tmp/phase83-quality-improvements.patch.xz.b64 > /tmp/phase83-quality-improvements.patch.xz; \
+    echo '75ef60f95c7ebc6d4038c6de1aaba85a3529500dc9cab332116ab1d6834e7f96  /tmp/phase83-quality-improvements.patch.xz' | sha256sum -c -; \
+    xz -t /tmp/phase83-quality-improvements.patch.xz; \
+    xz -dc /tmp/phase83-quality-improvements.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    xz -dc /tmp/phase83-quality-improvements.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/phase83-parts /tmp/phase83-quality-improvements.patch.xz.b64 /tmp/phase83-quality-improvements.patch.xz
