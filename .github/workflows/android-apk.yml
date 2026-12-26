@@ -230,6 +230,18 @@ jobs:
           gzip -t /tmp/phase79-provider-health-history.patch.gz
           gzip -dc /tmp/phase79-provider-health-history.patch.gz | patch -p1 -d source/JARVIS-GENESIS --batch
 
+      - name: Apply Phase 82 TrustedRouter migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase82-trustedrouter-migration.patch.xz.b64 > /tmp/phase82-trustedrouter-migration.patch.xz
+          echo '73d752038d780ba51373a237d861af300d543838be9fff044e9d50b14200c40b  /tmp/phase82-trustedrouter-migration.patch.xz' | sha256sum -c -
+          xz -t /tmp/phase82-trustedrouter-migration.patch.xz
+          xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch --dry-run -p1 -d source/JARVIS-GENESIS --batch
+          xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+          grep -Fq 'versionCode = 66' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'versionName = "4.20.0"' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'android:label="JARVIS GENESIS 4.20.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
       - name: Fix sandbox runner procfs exit race
         shell: bash
         run: |
@@ -259,7 +271,7 @@ jobs:
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase79-source-inspection
+          name: jarvis-genesis-phase82-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 90
@@ -273,7 +285,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase79-debug-apk
+          name: jarvis-genesis-phase82-debug-apk
           path: |
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -281,7 +293,7 @@ jobs:
           retention-days: 14
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase79-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase82-ci .
       - name: Build isolated sandbox runner image
         run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
       - name: Smoke test hardened sandbox container
