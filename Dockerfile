@@ -235,6 +235,9 @@ RUN set -eux; \
 # Phase 83 — 18,000 quality-improvement objectives, Reactor HUD and voice identity.
 COPY .jarvis-overlay/phase83-quality-improvements.patch.xz.b64.part-* /tmp/phase83-parts/
 RUN set -eux; \
+    sed -i 's/versionCode = 65/versionCode = 66/' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
+    sed -i 's/versionName = "4.19.0"/versionName = "4.20.0"/' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
+    sed -i 's/android:label="JARVIS GENESIS 4.19.0"/android:label="JARVIS GENESIS 4.20.0"/' /opt/jarvis/source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml; \
     grep -Fq 'versionCode = 66' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
     grep -Fq 'versionName = "4.20.0"' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
     cat /tmp/phase83-parts/phase83-quality-improvements.patch.xz.b64.part-* > /tmp/phase83-quality-improvements.patch.xz.b64; \
