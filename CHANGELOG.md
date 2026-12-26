@@ -1,3 +1,12 @@
+## 4.20.0 — Phase 82 TrustedRouter migration
+- Retires the dedicated TurboRouter integration and removes its exclusive API routes and Android client methods.
+- Adds TrustedRouter as the official OpenAI-compatible profile preset: `https://api.trustedrouter.com/v1`, initial model `trustedrouter/cheap`, model catalog `GET /models`, and chat `POST /chat/completions`.
+- Keeps API keys out of source code and APK; operators enter the key in the protected Control Center form.
+- Requires a valid OpenAI-compatible catalog envelope and non-empty model IDs before the profile can be considered ready.
+- Startup migration clears legacy TurboRouter active credentials and explicitly labeled TurboRouter profiles, preserves unrelated provider profiles, and leaves local Ollama active until TrustedRouter is tested and explicitly applied.
+- Android app version 4.20.0 / versionCode 66.
+- Local verification: compileall, 218 backend tests and Control Center JavaScript syntax — PASS. GitHub Actions CI, live TrustedRouter catalog/chat, Railway rollout and physical Moto G20 acceptance remain pending.
+
 ## 4.19.0 — Phase 59 Command Center + Engine Resilience
 - Redirects the public root route to the authenticated Control Center.
 - Refreshes the web console with a reference-inspired navy/cyan Reactor HUD and responsive operational cards driven by real Core telemetry.
