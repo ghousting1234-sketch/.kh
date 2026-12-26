@@ -286,6 +286,15 @@ jobs:
           xz -t /tmp/phase84-response-integrity.patch.xz
           xz -dc /tmp/phase84-response-integrity.patch.xz | patch --dry-run -p1 -d source/JARVIS-GENESIS --batch
           xz -dc /tmp/phase84-response-integrity.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Apply Phase 85 integrity telemetry to Control Center
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase85-integrity-hud.patch.xz.b64 > /tmp/phase85-integrity-hud.patch.xz
+          echo 'c331ce2a2081da6fe3bdfa2c87944f05ce3f0524384453cfab6a4f4308257d9d  /tmp/phase85-integrity-hud.patch.xz' | sha256sum -c -
+          xz -t /tmp/phase85-integrity-hud.patch.xz
+          xz -dc /tmp/phase85-integrity-hud.patch.xz | patch --dry-run -p1 -d source/JARVIS-GENESIS --batch
+          xz -dc /tmp/phase85-integrity-hud.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
       - name: Run backend regression suite on reconstructed source
         working-directory: source/JARVIS-GENESIS/server
         run: |
