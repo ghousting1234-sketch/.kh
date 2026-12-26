@@ -262,3 +262,14 @@ RUN set -eux; \
     xz -dc /tmp/phase84-response-integrity.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     xz -dc /tmp/phase84-response-integrity.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     rm -rf /tmp/phase84-parts /tmp/phase84-response-integrity.patch.xz.b64 /tmp/phase84-response-integrity.patch.xz
+
+
+# Phase 85 — show response presentation integrity in the Control Center.
+COPY .jarvis-overlay/phase85-integrity-hud.patch.xz.b64 /tmp/phase85-integrity-hud.patch.xz.b64
+RUN set -eux; \
+    base64 -d /tmp/phase85-integrity-hud.patch.xz.b64 > /tmp/phase85-integrity-hud.patch.xz; \
+    echo 'c331ce2a2081da6fe3bdfa2c87944f05ce3f0524384453cfab6a4f4308257d9d  /tmp/phase85-integrity-hud.patch.xz' | sha256sum -c -; \
+    xz -t /tmp/phase85-integrity-hud.patch.xz; \
+    xz -dc /tmp/phase85-integrity-hud.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    xz -dc /tmp/phase85-integrity-hud.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -f /tmp/phase85-integrity-hud.patch.xz.b64 /tmp/phase85-integrity-hud.patch.xz
