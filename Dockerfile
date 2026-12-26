@@ -233,14 +233,24 @@ RUN set -eux; \
 
 
 # Phase 83 — 18,000 quality-improvement objectives, Reactor HUD and voice identity.
-COPY .jarvis-overlay/phase79-release-version.patch /tmp/phase79-release-version.patch
 COPY .jarvis-overlay/phase83-quality-improvements.patch.xz.b64.part-* /tmp/phase83-parts/
 RUN set -eux; \
-    patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS < /tmp/phase79-release-version.patch; \
-    patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS < /tmp/phase79-release-version.patch; \
-    sed -i 's/versionCode = 65/versionCode = 66/' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
-    sed -i 's/versionName = "4.19.0"/versionName = "4.20.0"/' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
-    sed -i 's/android:label="JARVIS GENESIS 4.19.0"/android:label="JARVIS GENESIS 4.20.0"/' /opt/jarvis/source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml; \
+    python3 - <<'PY'
+from pathlib import Path
+import re
+root = Path("/opt/jarvis/source/JARVIS-GENESIS")
+gradle = root / "app/build.gradle.kts"
+manifest = root / "app/src/main/AndroidManifest.xml"
+g = gradle.read_text(encoding="utf-8")
+m = manifest.read_text(encoding="utf-8")
+g, code_count = re.subn(r"(?m)^(\\s*versionCode\\s*=\\s*)\\d+", r"\\g<1>66", g)
+g, name_count = re.subn(r'(?m)^(\\s*versionName\\s*=\\s*)"[0-9]+\\.[0-9]+\\.[0-9]+"', r'\\g<1>"4.20.0"', g)
+m, label_count = re.subn(r'android:label="JARVIS GENESIS [^"]+"', 'android:label="JARVIS GENESIS 4.20.0"', m)
+if (code_count, name_count, label_count) != (1, 1, 1):
+    raise SystemExit(f"Unexpected Android version fields: code={code_count}, name={name_count}, label={label_count}")
+gradle.write_text(g, encoding="utf-8")
+manifest.write_text(m, encoding="utf-8")
+PY
     grep -Fq 'versionCode = 66' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
     grep -Fq 'versionName = "4.20.0"' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
     cat /tmp/phase83-parts/phase83-quality-improvements.patch.xz.b64.part-* > /tmp/phase83-quality-improvements.patch.xz.b64; \
@@ -249,7 +259,7 @@ RUN set -eux; \
     xz -t /tmp/phase83-quality-improvements.patch.xz; \
     xz -dc /tmp/phase83-quality-improvements.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     xz -dc /tmp/phase83-quality-improvements.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
-    rm -f /tmp/phase79-release-version.patch; rm -rf /tmp/phase83-parts /tmp/phase83-quality-improvements.patch.xz.b64 /tmp/phase83-quality-improvements.patch.xz
+    rm -rf /tmp/phase83-parts /tmp/phase83-quality-improvements.patch.xz.b64 /tmp/phase83-quality-improvements.patch.xz
 
 
 # Phase 84 — deterministic response integrity and privacy-safe quality telemetry.
