@@ -230,3 +230,41 @@ RUN set -eux; \
     xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     rm -f /tmp/phase82-trustedrouter-migration.patch.xz /tmp/phase82-trustedrouter-migration.patch.xz.b64
+
+
+# Phase 83 — 18,000 quality-improvement objectives, Reactor HUD and voice identity.
+COPY .jarvis-overlay/phase83-quality-improvements.patch.xz.b64.part-* /tmp/phase83-parts/
+RUN set -eux; \
+    python3 -c 'from pathlib import Path; import re; root=Path("/opt/jarvis/source/JARVIS-GENESIS"); gp=root/"app/build.gradle.kts"; mp=root/"app/src/main/AndroidManifest.xml"; g=gp.read_text(); m=mp.read_text(); g,a=re.subn(r"(?m)^(\s*versionCode\s*=\s*)\d+",r"\g<1>66",g); g,b=re.subn(r"(?m)^(\s*versionName\s*=\s*)\"[0-9]+\.[0-9]+\.[0-9]+\"",r"\g<1>\"4.20.0\"",g); m,c=re.subn(r"android:label=\"JARVIS GENESIS [^\"]+\"",r"android:label=\"JARVIS GENESIS 4.20.0\"",m); assert (a,b,c)==(1,1,1),(a,b,c); gp.write_text(g); mp.write_text(m)' \
+    grep -Fq 'versionCode = 66' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
+    grep -Fq 'versionName = "4.20.0"' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
+    cat /tmp/phase83-parts/phase83-quality-improvements.patch.xz.b64.part-* > /tmp/phase83-quality-improvements.patch.xz.b64; \
+    base64 -d /tmp/phase83-quality-improvements.patch.xz.b64 > /tmp/phase83-quality-improvements.patch.xz; \
+    echo '75ef60f95c7ebc6d4038c6de1aaba85a3529500dc9cab332116ab1d6834e7f96  /tmp/phase83-quality-improvements.patch.xz' | sha256sum -c -; \
+    xz -t /tmp/phase83-quality-improvements.patch.xz; \
+    xz -dc /tmp/phase83-quality-improvements.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    xz -dc /tmp/phase83-quality-improvements.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/phase83-parts /tmp/phase83-quality-improvements.patch.xz.b64 /tmp/phase83-quality-improvements.patch.xz
+
+
+# Phase 84 — deterministic response integrity and privacy-safe quality telemetry.
+COPY .jarvis-overlay/phase84-response-integrity.patch.xz.b64.part-* /tmp/phase84-parts/
+RUN set -eux; \
+    cat /tmp/phase84-parts/phase84-response-integrity.patch.xz.b64.part-* > /tmp/phase84-response-integrity.patch.xz.b64; \
+    base64 -d /tmp/phase84-response-integrity.patch.xz.b64 > /tmp/phase84-response-integrity.patch.xz; \
+    echo 'b3fe6fc357f4492fc82ce667d913d38116e4812d6100488c28d61d24cc612276  /tmp/phase84-response-integrity.patch.xz' | sha256sum -c -; \
+    xz -t /tmp/phase84-response-integrity.patch.xz; \
+    xz -dc /tmp/phase84-response-integrity.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    xz -dc /tmp/phase84-response-integrity.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -rf /tmp/phase84-parts /tmp/phase84-response-integrity.patch.xz.b64 /tmp/phase84-response-integrity.patch.xz
+
+
+# Phase 85 — show response presentation integrity in the Control Center.
+COPY .jarvis-overlay/phase85-integrity-hud.patch.xz.b64 /tmp/phase85-integrity-hud.patch.xz.b64
+RUN set -eux; \
+    base64 -d /tmp/phase85-integrity-hud.patch.xz.b64 > /tmp/phase85-integrity-hud.patch.xz; \
+    echo 'c331ce2a2081da6fe3bdfa2c87944f05ce3f0524384453cfab6a4f4308257d9d  /tmp/phase85-integrity-hud.patch.xz' | sha256sum -c -; \
+    xz -t /tmp/phase85-integrity-hud.patch.xz; \
+    xz -dc /tmp/phase85-integrity-hud.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    xz -dc /tmp/phase85-integrity-hud.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -f /tmp/phase85-integrity-hud.patch.xz.b64 /tmp/phase85-integrity-hud.patch.xz
