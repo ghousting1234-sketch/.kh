@@ -235,7 +235,7 @@ RUN set -eux; \
 # Phase 83 — 18,000 quality-improvement objectives, Reactor HUD and voice identity.
 COPY .jarvis-overlay/phase83-quality-improvements.patch.xz.b64.part-* /tmp/phase83-parts/
 RUN set -eux; \
-    python3 -c 'from pathlib import Path; import re; root=Path("/opt/jarvis/source/JARVIS-GENESIS"); gp=root/"app/build.gradle.kts"; mp=root/"app/src/main/AndroidManifest.xml"; g=gp.read_text(); m=mp.read_text(); g,a=re.subn(r"(?m)^(\s*versionCode\s*=\s*)\d+",r"\g<1>66",g); g,b=re.subn(r"(?m)^(\s*versionName\s*=\s*)\"[0-9]+\.[0-9]+\.[0-9]+\"",r"\g<1>\"4.20.0\"",g); m,c=re.subn(r"android:label=\"JARVIS GENESIS [^\"]+\"",r"android:label=\"JARVIS GENESIS 4.20.0\"",m); assert (a,b,c)==(1,1,1),(a,b,c); gp.write_text(g); mp.write_text(m)'; \
+    python3 -c 'from pathlib import Path; import re; root=Path("/opt/jarvis/source/JARVIS-GENESIS"); gp=root/"app/build.gradle.kts"; mp=root/"app/src/main/AndroidManifest.xml"; g=gp.read_text(); m=mp.read_text(); g,a=re.subn(r"(?m)^(\s*versionCode\s*=\s*)\d+",r"\g<1>66",g); g,b=re.subn(r"(?m)^(\s*versionName\s*=\s*)\"[0-9]+\.[0-9]+\.[0-9]+\"",r"\g<1>\"4.20.0\"",g); m,c=re.subn(r"android:label=\"JARVIS GENESIS [^\"]+\"",r"android:label=\"JARVIS GENESIS 4.20.0\"",m); assert (a,b,c)==(1,1,1),(a,b,c); gp.write_text(g); mp.write_text(m)' \
     grep -Fq 'versionCode = 66' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
     grep -Fq 'versionName = "4.20.0"' /opt/jarvis/source/JARVIS-GENESIS/app/build.gradle.kts; \
     cat /tmp/phase83-parts/phase83-quality-improvements.patch.xz.b64.part-* > /tmp/phase83-quality-improvements.patch.xz.b64; \
