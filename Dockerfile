@@ -219,3 +219,14 @@ EXPOSE 8000
 
 ENTRYPOINT ["/bin/bash"]
 CMD ["/opt/jarvis/source/JARVIS-GENESIS/server/start.sh"]
+
+
+# Phase 82 — migrate the retired TurboRouter integration to TrustedRouter.
+COPY .jarvis-overlay/phase82-trustedrouter-migration.patch.xz.b64 /tmp/phase82-trustedrouter-migration.patch.xz.b64
+RUN set -eux; \
+    base64 -d /tmp/phase82-trustedrouter-migration.patch.xz.b64 > /tmp/phase82-trustedrouter-migration.patch.xz; \
+    echo 'd818f272ec411292c872d89e6bbeaeab48fae3a8d8c64e84a620e77f5d4c8e75  /tmp/phase82-trustedrouter-migration.patch.xz' | sha256sum -c -; \
+    xz -t /tmp/phase82-trustedrouter-migration.patch.xz; \
+    xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -f /tmp/phase82-trustedrouter-migration.patch.xz /tmp/phase82-trustedrouter-migration.patch.xz.b64

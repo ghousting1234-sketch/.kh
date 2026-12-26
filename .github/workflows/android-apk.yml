@@ -237,7 +237,7 @@ jobs:
           patch --dry-run -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
           patch -p1 -d source/JARVIS-GENESIS < .jarvis-overlay/phase79-runner-proc-race.patch
 
-      - name: Set consolidated Android app version 4.19.0
+      - name: Set Phase 79 baseline Android app version 4.19.0
         shell: bash
         run: |
           set -euo pipefail
@@ -246,6 +246,22 @@ jobs:
           grep -Fq 'versionCode = 65' source/JARVIS-GENESIS/app/build.gradle.kts
           grep -Fq 'versionName = "4.19.0"' source/JARVIS-GENESIS/app/build.gradle.kts
           grep -Fq 'android:label="JARVIS GENESIS 4.19.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
+
+      - name: Apply Phase 82 TrustedRouter migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase82-trustedrouter-migration.patch.xz.b64 > /tmp/phase82-trustedrouter-migration.patch.xz
+          echo 'd818f272ec411292c872d89e6bbeaeab48fae3a8d8c64e84a620e77f5d4c8e75  /tmp/phase82-trustedrouter-migration.patch.xz' | sha256sum -c -
+          xz -t /tmp/phase82-trustedrouter-migration.patch.xz
+          xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch --dry-run -p1 -d source/JARVIS-GENESIS --batch
+          xz -dc /tmp/phase82-trustedrouter-migration.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+          sed -i 's/versionCode = 65/versionCode = 66/' source/JARVIS-GENESIS/app/build.gradle.kts
+          sed -i 's/versionName = "4.19.0"/versionName = "4.20.0"/' source/JARVIS-GENESIS/app/build.gradle.kts
+          sed -i 's/android:label="JARVIS GENESIS 4.19.0"/android:label="JARVIS GENESIS 4.20.0"/' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
+          grep -Fq 'versionCode = 66' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'versionName = "4.20.0"' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'android:label="JARVIS GENESIS 4.20.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
 
       - name: Run backend regression suite on reconstructed source
         working-directory: source/JARVIS-GENESIS/server
@@ -259,7 +275,7 @@ jobs:
       - name: Upload reconstructed source for phase verification
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase79-source-inspection
+          name: jarvis-genesis-phase82-source-inspection
           path: source/JARVIS-GENESIS/
           if-no-files-found: error
           retention-days: 90
@@ -273,7 +289,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-genesis-phase79-debug-apk
+          name: jarvis-genesis-phase82-debug-apk
           path: |
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk
             source/JARVIS-GENESIS/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -281,7 +297,7 @@ jobs:
           retention-days: 14
 
       - name: Build production Docker image
-        run: docker build --pull=false -t jarvis-genesis:phase79-ci .
+        run: docker build --pull=false -t jarvis-genesis:phase82-ci .
       - name: Build isolated sandbox runner image
         run: docker build --pull=false -f source/JARVIS-GENESIS/sandbox_runner/Dockerfile -t jarvis-genesis-sandbox:phase40-ci source/JARVIS-GENESIS/sandbox_runner
       - name: Smoke test hardened sandbox container

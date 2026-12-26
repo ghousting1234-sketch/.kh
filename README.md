@@ -204,3 +204,14 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - O preset Potência ampliada apenas preenche parâmetros sugeridos no painel; o operador precisa validar e aplicar. Maior contexto/tokens pode aumentar latência e consumo, especialmente no modelo local pequeno. Não altera pesos do modelo.
 - Validação local desta branch: compileall, 206 testes backend, `node --check`, IDs referenciados no DOM e `patch --dry-run` — PASS. CI integrada, deploy e teste visual físico ainda pendentes.
 - Relatório: [PHASE59_REPORT.md](PHASE59_REPORT.md). Especificação: [docs/PHASE-59-COMMAND-CENTER-ENGINE.md](docs/PHASE-59-COMMAND-CENTER-ENGINE.md).
+
+## Phase 82 — migração definitiva para TrustedRouter
+- Remove a integração dedicada ao TurboRouter e seus endpoints exclusivos.
+- Promove TrustedRouter como perfil OpenAI-compatible oficial: base URL `https://api.trustedrouter.com/v1`, modelo inicial `trustedrouter/cheap`, catálogo `GET /models` e chat `POST /chat/completions`.
+- Adiciona preset no Control Center para preencher o perfil sem embutir API key no app ou no repositório; a chave deve ser inserida diretamente no campo protegido do Console.
+- Endurece validação do catálogo: resposta deve conter `data` como lista de objetos com `id` não vazio.
+- Migra configurações antigas do TurboRouter para Ollama local, limpando segredo antigo e removendo perfis explicitamente identificados como TurboRouter; outros perfis são preservados.
+- Mantém fallback local ativo até o operador salvar, testar catálogo, testar geração e ativar TrustedRouter explicitamente.
+- Android: remove métodos específicos antigos; versão 4.20.0 / versionCode 66.
+- Não afirma conexão real sem chave válida. O catálogo, o teste de geração e o uso físico no Moto G20 dependem da validação operacional após o deploy.
+- Testes locais da branch: 218 testes backend, compileall e verificação JS do painel — PASS. CI da integração — pendente.
