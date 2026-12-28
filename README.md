@@ -215,3 +215,13 @@ Preserve o volume myx-frs-data em /mnt/frs-data. O projeto separado Discord.bot 
 - Android: remove métodos específicos antigos; versão 4.20.0 / versionCode 66.
 - Não afirma conexão real sem chave válida. O catálogo, o teste de geração e o uso físico no Moto G20 dependem da validação operacional após o deploy.
 - Testes locais da branch: 218 testes backend, compileall e verificação JS do painel — PASS. CI da integração — pendente.
+
+
+## Phase 86 — OpenRouter como gateway remoto principal
+- Adiciona preset OpenRouter ao Control Center, usando `https://openrouter.ai/api/v1` e o roteador `openrouter/auto` como ponto inicial.
+- Preserva o adaptador OpenAI-compatible existente: catálogo real via `GET /models`, inferência via `POST /chat/completions`, streaming e entrada multimodal conforme os recursos do modelo escolhido.
+- Inclui `X-Title: JARVIS GENESIS` nas chamadas OpenRouter para identificação da aplicação.
+- A chave é digitada apenas no Control Center autenticado e permanece criptografada no Core; não é embutida no APK, HTML, patch ou repositório.
+- O preset não ativa automaticamente o provedor: é necessário salvar, consultar o catálogo, selecionar um ID existente, testar o modelo e aplicar explicitamente. O fallback Ollama permanece disponível até a ativação válida.
+- Não promete modelos pagos gratuitamente, cota ilimitada, nem disponibilidade de identificadores Fable/Opus/GPT sem confirmação no catálogo da conta.
+- Android 4.22.0 / versionCode 68. Testes locais: 236 testes backend aprovados, incluindo dois testes de contrato OpenRouter; CI/APK/Docker e chamada autenticada real pendentes.
