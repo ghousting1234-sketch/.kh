@@ -317,6 +317,18 @@ jobs:
           xz -t /tmp/phase85-integrity-hud.patch.xz
           xz -dc /tmp/phase85-integrity-hud.patch.xz | patch --dry-run -p1 -d source/JARVIS-GENESIS --batch
           xz -dc /tmp/phase85-integrity-hud.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+      - name: Apply Phase 86 OpenRouter gateway
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d .jarvis-overlay/phase86-openrouter.patch.xz.b64 > /tmp/phase86-openrouter.patch.xz
+          echo '4b49172d533a8725e2c8241d24c83576a1625bd33280d38b9a0fcd59555f4090  /tmp/phase86-openrouter.patch.xz' | sha256sum -c -
+          xz -t /tmp/phase86-openrouter.patch.xz
+          xz -dc /tmp/phase86-openrouter.patch.xz | patch --dry-run -p1 -d source/JARVIS-GENESIS --batch
+          xz -dc /tmp/phase86-openrouter.patch.xz | patch -p1 -d source/JARVIS-GENESIS --batch
+          grep -Fq 'versionCode = 68' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'versionName = "4.22.0"' source/JARVIS-GENESIS/app/build.gradle.kts
+          grep -Fq 'android:label="JARVIS GENESIS 4.22.0"' source/JARVIS-GENESIS/app/src/main/AndroidManifest.xml
       - name: Run backend regression suite on reconstructed source
         working-directory: source/JARVIS-GENESIS/server
         run: |
