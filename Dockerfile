@@ -268,3 +268,13 @@ RUN set -eux; \
     xz -dc /tmp/phase85-integrity-hud.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     xz -dc /tmp/phase85-integrity-hud.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
     rm -f /tmp/phase85-integrity-hud.patch.xz.b64 /tmp/phase85-integrity-hud.patch.xz
+
+# Phase 86 — OpenRouter preset and provider attribution.
+COPY .jarvis-overlay/phase86-openrouter.patch.xz.b64 /tmp/phase86-openrouter.patch.xz.b64
+RUN set -eux; \
+    base64 -d /tmp/phase86-openrouter.patch.xz.b64 > /tmp/phase86-openrouter.patch.xz; \
+    echo '4b49172d533a8725e2c8241d24c83576a1625bd33280d38b9a0fcd59555f4090  /tmp/phase86-openrouter.patch.xz' | sha256sum -c -; \
+    xz -t /tmp/phase86-openrouter.patch.xz; \
+    xz -dc /tmp/phase86-openrouter.patch.xz | patch --dry-run -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    xz -dc /tmp/phase86-openrouter.patch.xz | patch -p1 -d /opt/jarvis/source/JARVIS-GENESIS --batch; \
+    rm -f /tmp/phase86-openrouter.patch.xz.b64 /tmp/phase86-openrouter.patch.xz
